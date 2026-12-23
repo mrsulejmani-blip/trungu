@@ -27,6 +27,8 @@ async function addFonts(doc){for(const [fam,list] of Object.entries(FONTF))for(c
 const L=o=>o[TF.lang]||o.de||o.sq;
 const sepiaOf=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
   for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];p[i]=Math.min(255,r*.393+g*.769+b*.189);p[i+1]=Math.min(255,r*.349+g*.686+b*.168);p[i+2]=Math.min(255,r*.272+g*.534+b*.131)}x.putImageData(d,0,0);ok(c.toDataURL('image/jpeg',.9))};im.onerror=no;im.src=src});
+/* Wer das Buch gebaut hat: steht immer auf dem Umschlag und unten auf jeder Seite */
+const MADE=()=>({sq:'Përgatitur nga JS',de:'Erstellt von JS',en:'Prepared by JS',fr:'Préparé par JS',it:'Preparato da JS'})[TF.lang]||'Përgatitur nga JS';
 const BX=()=>(window.TF_BOOKTXT&&window.TF_BOOKTXT[TF.lang])||window.TF_BOOKTXT.sq;const BL=()=>BX().L;
 // Nur Zeichen, die die PDF-Standardschriften kennen
 const SAFE=s=>String(s??'').replace(/[^\u0000-\u017F\u0218-\u021B\u2013\u2014\u2018-\u201E\u2022\u2026\u20AC\u00B7]/g,'');
@@ -153,7 +155,7 @@ function viewer(book,pdfName){const LB=BL();const role=TF.S.role||'';const canDl
   render()}
 async function makeBook(progress){
   const lib=await window.TF_loadJsPDF();const st=STY[B.style]||STY.filigran;const F=st.font;
-  const raw=new lib.jsPDF({unit:'mm',format:'a4',compress:true});await addFonts(raw);const REC=recorder(raw);const doc=REC.doc;const PW=210,PH=297,M=20;
+  const raw=new lib.jsPDF({unit:'mm',format:'a4',compress:true});await addFonts(raw);try{raw.setProperties({author:'JS',creator:'Trungu Familjar · '+MADE()})}catch(e){}const REC=recorder(raw);const doc=REC.doc;const PW=210,PH=297,M=20;
   const fam=famName();const village=S.meta.village||'';const vg=village.replace(/ë$/,'ës').replace(/([^s])$/,'$1');
   const ids=members();const gens=generations(ids);const toc=[];const index=[];let pageNo=1;const links=[];
   const hidS=n=>TF.L5(n===1?'1 fëmijë nën 18 vjeç nuk tregohet me emër.':`${n} fëmijë nën 18 vjeç nuk tregohen me emër.`,n===1?'1 Kind unter 18 Jahren steht nicht mit Namen da.':`${n} Kinder unter 18 Jahren stehen nicht mit Namen da.`,n===1?'1 child under 18 is not shown by name.':`${n} children under 18 are not shown by name.`,n===1?'1 enfant de moins de 18 ans n’est pas nommé.':`${n} enfants de moins de 18 ans ne sont pas nommés.`,n===1?'1 bambino o ragazzo sotto i 18 anni non è indicato per nome.':`${n} bambini e ragazzi sotto i 18 anni non sono indicati per nome.`);
@@ -177,7 +179,7 @@ async function makeBook(progress){
     else if(st.frame==='stars'){draw(st.acc);doc.setLineWidth(0.4);doc.rect(10,10,PW-20,PH-20);fill(st.gold);[[10,10],[PW-10,10],[10,PH-10],[PW-10,PH-10]].forEach(([x,y])=>star(x,y,2.2));fill(mix(st.acc,st.page,.5));[[PW/2,10],[PW/2,PH-10],[10,PH/2],[PW-10,PH/2]].forEach(([x,y])=>star(x,y,1.3))}
     else{draw(st.gold);doc.setLineWidth(0.5);doc.rect(10,10,PW-20,PH-20);doc.setLineWidth(0.18);doc.rect(12,12,PW-24,PH-24);fill(st.gold);[[12,12],[PW-12,12],[12,PH-12],[PW-12,PH-12]].forEach(([x,y])=>{doc.triangle(x-1.6,y,x,y-1.6,x+1.6,y,'F');doc.triangle(x-1.6,y,x,y+1.6,x+1.6,y,'F')})}
     if(title){doc.setFont(F,'italic');doc.setFontSize(9);col(st.soft);T(title,PW/2,18.5,{align:'center'})}
-    doc.setFont(F,'normal');doc.setFontSize(9.5);col(st.soft);T(String(pageNo),PW/2,PH-15,{align:'center'})};
+    doc.setFont(F,'normal');doc.setFontSize(9.5);col(st.soft);T(String(pageNo),PW/2,PH-15,{align:'center'});doc.setFontSize(7.5);T(MADE(),PW-24,PH-15,{align:'right'})};
   const newPage=(title)=>{const f0=doc.getFont(),s0=doc.getFontSize(),c0=curCol;doc.addPage('a4','p');pageNo++;deco(title);doc.setFont(f0.fontName,f0.fontStyle);doc.setFontSize(s0);if(c0)col(c0)};
   const ornament=(y,c)=>{c=c||st.gold;const cx=PW/2;draw(c);doc.setLineWidth(0.3);doc.line(cx-30,y,cx-9,y);doc.line(cx+9,y,cx+30,y);doc.setLineWidth(0.35);doc.circle(cx-4.5,y,2.2);doc.circle(cx+4.5,y,2.2);fill(st.acc);doc.circle(cx,y,0.9,'F');fill(c);doc.circle(cx-9,y,0.7,'F');doc.circle(cx+9,y,0.7,'F')};
   let WM=null;try{WM=await window.TF_toData((window.TF_AS||(x=>x))('art/wm_ink.png'))}catch(e){}
@@ -206,6 +208,7 @@ async function makeBook(progress){
   T(`${nG} ${nG===1?LB.g1:LB.gN} · ${ids.length} ${ids.length===1?LB.m1:LB.mN} · ${dateL(dt.getDate(),dt.getMonth()+1,dt.getFullYear())}`,PW/2,228,{align:'center'});
   doc.setFont(F,'italic');doc.setFontSize(13);T(LB.archive+' · '+LB.village+' '+village,PW/2,PH-52,{align:'center'});
   doc.setFont(F,'normal');doc.setFontSize(10.5);if(B.author)T(LB.by+' '+B.author,PW/2,PH-42,{align:'center'});
+  if(!B.author||B.author!==((S.meta||{}).author||'')){doc.setFont(F,'normal');doc.setFontSize(9);T(MADE(),PW/2,PH-32,{align:'center'})}
 
   /* Inhalt (wird am Ende gefüllt) */
   newPage('');const tocPage=pageNo;
@@ -358,7 +361,7 @@ TF.RV.libri=()=>{const g=TF.guard();if(g)return g;
   <div class="bk-top"><button class="btn big" id="bk_go2" style="min-height:56px;font-size:16px">${ico('book')}${esc(BL().view)}</button><span class="muted" id="bk_st2" style="font-size:14px"></span></div>
   <div class="bookwrap">
     <div class="bcover tap ${st.frame==='filigree'?'fil':''}" id="bk_cov" role="button" tabindex="0" aria-label="${esc(BL().view)}" style="background:${cbg};color:${cink}"><div class="bc-in">${coverPhoto?`<img src="${coverPhoto}" alt="">`:`<img class="bc-art${st.plate?' plate':''}" src="${window.TF_artSrc?window.TF_artSrc(st.art):''}" alt="">`}
-      <b>${esc(BL().bookOf)}</b><strong class="bc-fams">${esc(famsTitle())}</strong><svg class="orn" viewBox="0 0 240 24" style="color:${cink};margin:4px auto"><path d="M4 12H90M150 12H236"/><path d="M94 12c6-9 13-9 18 0 5 9 12 9 18 0 6-9 13-9 18 0M94 12c6 9 13 9 18 0 5-9 12-9 18 0 6 9 13 9 18 0"/><circle cx="121" cy="12" r="2"/></svg><i class="bc-fis">${esc(BL().fis+' '+fisName())}</i><small>${gens.length} ${esc(BL().gN)} · ${ids.length} ${esc(BL().mN)}</small><em>${esc(BL().archive+' · '+BL().village+' '+(S.meta.village||''))}</em>${B.author?`<small>${esc(BL().by+' '+B.author)}</small>`:''}</div></div>
+      <b>${esc(BL().bookOf)}</b><strong class="bc-fams">${esc(famsTitle())}</strong><svg class="orn" viewBox="0 0 240 24" style="color:${cink};margin:4px auto"><path d="M4 12H90M150 12H236"/><path d="M94 12c6-9 13-9 18 0 5 9 12 9 18 0 6-9 13-9 18 0M94 12c6 9 13 9 18 0 5-9 12-9 18 0 6 9 13 9 18 0"/><circle cx="121" cy="12" r="2"/></svg><i class="bc-fis">${esc(BL().fis+' '+fisName())}</i><small>${gens.length} ${esc(BL().gN)} · ${ids.length} ${esc(BL().mN)}</small><em>${esc(BL().archive+' · '+BL().village+' '+(S.meta.village||''))}</em>${B.author?`<small>${esc(BL().by+' '+B.author)}</small>`:''}${!B.author||B.author!==((S.meta||{}).author||'')?`<small class="bc-made">${esc(MADE())}</small>`:''}</div></div>
     <div class="ctl">
       <section><h4>${esc(t('po_style'))}</h4><div class="seg bstyles">${Object.entries(STY).map(([k,v])=>`<button data-bs="${k}" class="${B.style===k?'on':''}">${esc(L(v))}</button>`).join('')}</div></section>
       <section><h4>${esc(t('bk_content'))}</h4>

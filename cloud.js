@@ -104,10 +104,68 @@ const W={
  push_apk:['Në aplikacionin APK nuk ka njoftime. Hape faqen në Chrome dhe instaloje nga atje.','In der APK gibt es keine Meldungen. Öffne die Seite in Chrome und installiere sie von dort.','The APK cannot show notifications. Open the page in Chrome and install it from there.','L\'APK ne gère pas les notifications. Ouvrez la page dans Chrome et installez-la depuis là.','L\'APK non supporta le notifiche. Apri la pagina in Chrome e installala da lì.'],
  push_denied:['Njoftimet janë bllokuar te cilësimet e shfletuesit.','Meldungen sind in den Browser-Einstellungen gesperrt.','Notifications are blocked in the browser settings.','Les notifications sont bloquées dans les réglages du navigateur.','Le notifiche sono bloccate nelle impostazioni del browser.']
 };
-const L=(k,...a)=>{let s=(W[k]||[k])[LANGS.indexOf(lang)]??W[k][0];a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s};
+const L=(k,...a)=>{const lg=!box.isConnected&&window.TF&&LANGS.includes(window.TF.lang)?window.TF.lang:lang;let s=(W[k]||[k])[LANGS.indexOf(lg)]??(W[k]||[k])[0];a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- Verbindung ---------- */
+Object.assign(W,{
+ or:['ose','oder','or','ou','oppure'],
+ demo:['Shiko si duket – pa kod','So sieht es aus – ohne Code','See how it looks – no code','Voir à quoi ça ressemble – sans code','Guarda com’è – senza codice'],
+ demoT:['Një familje shembull me emra të sajuar. Asgjë nga familja jonë.','Eine Beispiel-Familie mit erfundenen Namen. Nichts von unserer Familie.','An example family with made-up names. Nothing from our family.','Une famille d’exemple aux noms inventés. Rien de notre famille.','Una famiglia di esempio con nomi inventati. Niente della nostra famiglia.'],
+ demoTag:['Shembull','Beispiel','Example','Exemple','Esempio'],
+ demoBar:['· emrat janë të sajuar','· erfundene Namen','· made-up names','· noms inventés','· nomi inventati'],
+ demoOut:['Hyr me kod','Mit Code anmelden','Sign in with code','Se connecter','Accedi con codice'],
+ demoWho:['Shembull','Beispiel','Example','Exemple','Esempio'],
+ demoNo:['Në shembull nuk dërgohet asgjë.','Im Beispiel wird nichts gesendet.','Nothing is sent in the example.','Rien n’est envoyé dans l’exemple.','Nell’esempio non si invia nulla.'],
+ help:['Nuk hyn dot?','Kommst du nicht hinein?','Can’t get in?','Vous n’arrivez pas à entrer ?','Non riesci a entrare?'],
+ helpT:['Shkruaj emrin tënd dhe emrin e babait. Administratori të dërgon në WhatsApp një lidhje të re për të hyrë.','Gib deinen Namen und den Vornamen deines Vaters ein. Der Admin schickt dir per WhatsApp einen neuen Link zum Hineinkommen.','Enter your name and your father’s first name. The admin will send you a new sign-in link on WhatsApp.','Saisissez votre nom et le prénom de votre père. L’administrateur vous enverra un nouveau lien par WhatsApp.','Inserisci il tuo nome e il nome di tuo padre. L’amministratore ti manda un nuovo link su WhatsApp.'],
+ helpNote:['Numri yt i WhatsApp-it ose dy fjalë (nuk është e detyrueshme)','Deine WhatsApp-Nummer oder ein paar Worte (freiwillig)','Your WhatsApp number or a few words (optional)','Votre numéro WhatsApp ou quelques mots (facultatif)','Il tuo numero WhatsApp o due parole (facoltativo)'],
+ helpGo:['Dërgo kërkesën','Anfrage senden','Send request','Envoyer la demande','Invia la richiesta'],
+ helpOk:['Faleminderit! Kërkesa u dërgua. Së shpejti merr një lidhje në WhatsApp.','Danke! Die Anfrage ist gesendet. Du bekommst bald einen Link per WhatsApp.','Thank you! The request has been sent. You will soon get a link on WhatsApp.','Merci ! La demande est envoyée. Vous recevrez bientôt un lien par WhatsApp.','Grazie! Richiesta inviata. Presto riceverai un link su WhatsApp.'],
+ helpBadge:['Nuk hyn dot','Kommt nicht hinein','Can’t get in','N’arrive pas à entrer','Non riesce a entrare'],
+ e_link:['Kjo lidhje nuk vlen më. Kërko një të re.','Dieser Link gilt nicht mehr. Bitte um einen neuen.','This link is no longer valid. Ask for a new one.','Ce lien n’est plus valable. Demandez-en un nouveau.','Questo link non vale più. Chiedine uno nuovo.'],
+ e_qlink:['Kjo lidhje me pyetje nuk vlen më.','Dieser Fragen-Link gilt nicht mehr.','This question link is no longer valid.','Ce lien de questions n’est plus valable.','Questo link di domande non vale più.'],
+ linkIn:['Po hyn me lidhjen…','Anmeldung mit dem Link…','Signing in with the link…','Connexion avec le lien…','Accesso con il link…'],
+ forgot:['Harrove fjalëkalimin?','Passwort vergessen?','Forgot your password?','Mot de passe oublié ?','Password dimenticata?'],
+ rescueT:['Përdor një nga kodet e emergjencës që i ke në letër. Çdo kod vlen vetëm një herë.','Nimm einen der Notfall-Codes, die du auf Papier hast. Jeder Code gilt nur einmal.','Use one of the emergency codes you keep on paper. Each code works only once.','Utilisez un des codes de secours gardés sur papier. Chaque code ne sert qu’une fois.','Usa uno dei codici di emergenza che hai su carta. Ogni codice vale una volta sola.'],
+ rescueCode:['Kodi i emergjencës','Notfall-Code','Emergency code','Code de secours','Codice di emergenza'],
+ e_rescue:['Emri ose kodi i emergjencës nuk është i saktë.','Name oder Notfall-Code stimmt nicht.','Name or emergency code is not correct.','Nom ou code de secours incorrect.','Nome o codice di emergenza non corretto.'],
+ codeKeep:['Kodi mbetet i njëjtë derisa ta ndryshosh ti.','Der Code bleibt gleich, bis du ihn änderst.','The code stays the same until you change it.','Le code reste le même jusqu’à ce que vous le changiez.','Il codice resta lo stesso finché non lo cambi tu.'],
+ sendLink:['Dërgo hyrje të re','Neuen Zugang schicken','Send new access','Envoyer un nouvel accès','Invia nuovo accesso'],
+ sendLinkT:['Lidhja vlen 24 orë dhe vetëm një herë. Pajisjet e vjetra të këtij personi dalin nga llogaria.','Der Link gilt 24 Stunden und nur einmal. Die alten Geräte dieser Person werden abgemeldet.','The link is valid for 24 hours and only once. This person’s old devices are signed out.','Le lien vaut 24 heures et une seule fois. Les anciens appareils de cette personne sont déconnectés.','Il link vale 24 ore e una sola volta. I vecchi dispositivi di questa persona vengono disconnessi.'],
+ linkMsg:['Përshëndetje {0}! Kjo është lidhja jote e re për Trungu Familjar. Shtyp mbi të dhe je brenda. Vlen 24 orë dhe vetëm një herë:\n{1}','Hallo {0}! Das ist dein neuer Link für Trungu Familjar. Tippe darauf, dann bist du drin. Er gilt 24 Stunden und nur einmal:\n{1}','Hello {0}! This is your new link for Trungu Familjar. Tap it and you are in. It is valid for 24 hours and only once:\n{1}','Bonjour {0} ! Voici votre nouveau lien pour Trungu Familjar. Touchez-le et vous êtes connecté. Il vaut 24 heures et une seule fois :\n{1}','Ciao {0}! Ecco il tuo nuovo link per Trungu Familjar. Toccalo e sei dentro. Vale 24 ore e una sola volta:\n{1}'],
+ linkReady:['Lidhja është gati','Der Link ist bereit','The link is ready','Le lien est prêt','Il link è pronto'],
+ resT:['Kodet e emergjencës','Notfall-Codes','Emergency codes','Codes de secours','Codici di emergenza'],
+ resX:['Nëse e harron fjalëkalimin, hyn me një nga këto kode. Shkruaji në letër dhe ruaji në shtëpi, jo vetëm në telefon.','Wenn du das Passwort vergisst, kommst du mit einem dieser Codes hinein. Schreib sie auf Papier und bewahre sie zu Hause auf, nicht nur auf dem Handy.','If you forget your password, you can get in with one of these codes. Write them on paper and keep them at home, not only on your phone.','Si vous oubliez le mot de passe, vous entrez avec un de ces codes. Notez-les sur papier et gardez-les chez vous, pas seulement sur le téléphone.','Se dimentichi la password, entri con uno di questi codici. Scrivili su carta e conservali a casa, non solo sul telefono.'],
+ resLeft:['Kode të mbetura: {0}','Übrige Codes: {0}','Codes left: {0}','Codes restants : {0}','Codici rimasti: {0}'],
+ resNew:['Krijo kode të reja','Neue Codes erstellen','Create new codes','Créer de nouveaux codes','Crea nuovi codici'],
+ resOld:['Kodet e vjetra nuk vlejnë më pas kësaj.','Die alten Codes gelten danach nicht mehr.','The old codes will then no longer work.','Les anciens codes ne fonctionneront plus.','I vecchi codici poi non valgono più.'],
+ resShow:['Shkruaji tani këto 10 kode. Nuk tregohen më.','Schreib dir diese 10 Codes jetzt auf. Sie werden nicht nochmals gezeigt.','Write down these 10 codes now. They will not be shown again.','Notez ces 10 codes maintenant. Ils ne seront plus affichés.','Scrivi ora questi 10 codici. Non verranno più mostrati.'],
+ print:['Printo','Drucken','Print','Imprimer','Stampa'],
+ t_q:['Pyetjet','Fragen','Questions','Questions','Domande'],
+ ask:['Pyet për këtë person','Zu dieser Person fragen','Ask about this person','Poser des questions','Chiedi di questa persona'],
+ askT:['I afërmi merr një lidhje dhe përgjigjet me një prekje. Lidhja tregon vetëm këtë person, pa emra fëmijësh dhe pa data lindjeje të të gjallëve.','Der Verwandte bekommt einen Link und antwortet mit einem Tipp. Der Link zeigt nur diese Person, keine Kindernamen und keine Geburtsdaten von Lebenden.','The relative gets a link and answers with one tap. The link shows only this person, no children’s names and no birth dates of living people.','Le proche reçoit un lien et répond d’un geste. Le lien ne montre que cette personne, sans prénoms d’enfants ni dates de naissance de vivants.','Il parente riceve un link e risponde con un tocco. Il link mostra solo questa persona, senza nomi di bambini né date di nascita di persone in vita.'],
+ askOwn:['Pyetje tjetër (shkruaje vetë)','Eigene Frage (selbst schreiben)','Your own question','Votre propre question','Una domanda tua'],
+ askTo:['Kë pyet? (vetëm për ty)','Wen fragst du? (nur für dich)','Whom are you asking? (just for you)','Qui demandez-vous ? (pour vous)','Chi chiedi? (solo per te)'],
+ askLang:['Gjuha e pyetjeve','Sprache der Fragen','Language of the questions','Langue des questions','Lingua delle domande'],
+ askGo:['Krijo lidhjen','Link erstellen','Create link','Créer le lien','Crea il link'],
+ askNone:['Zgjidh të paktën një pyetje.','Wähle mindestens eine Frage.','Choose at least one question.','Choisissez au moins une question.','Scegli almeno una domanda.'],
+ askReady:['Dërgoje në WhatsApp te personi që di. Lidhja vlen 30 ditë.','Schick ihn per WhatsApp an die Person, die es weiss. Der Link gilt 30 Tage.','Send it on WhatsApp to the person who knows. The link is valid for 30 days.','Envoyez-le par WhatsApp à la personne qui sait. Le lien vaut 30 jours.','Mandalo su WhatsApp alla persona che lo sa. Il link vale 30 giorni.'],
+ q_none:['Ende nuk ke pyetur askënd. Hap profilin e një personi dhe shtyp «Pyet për këtë person».','Du hast noch niemanden gefragt. Öffne das Profil einer Person und tippe auf «Zu dieser Person fragen».','You haven’t asked anyone yet. Open a person’s profile and tap «Ask about this person».','Vous n’avez encore rien demandé. Ouvrez le profil d’une personne et touchez « Poser des questions ».','Non hai ancora chiesto niente. Apri il profilo di una persona e tocca «Chiedi di questa persona».'],
+ q_new:['Pyetje e re','Neue Frage','New question','Nouvelle question','Nuova domanda'],
+ st_open:['Në pritje','Wartet','Waiting','En attente','In attesa'],st_answered:['U përgjigj','Beantwortet','Answered','Répondu','Risposto'],st_done:['U krye','Erledigt','Done','Terminé','Fatto'],st_expired:['Skadoi','Abgelaufen','Expired','Expiré','Scaduto'],st_revoked:['Mbyllur','Gesperrt','Closed','Fermé','Chiuso'],
+ q_take:['Merr në pemë','Übernehmen','Apply','Appliquer','Applica'],q_taken:['U mor në pemë','Übernommen','Applied','Appliqué','Applicato'],
+ q_doneBtn:['U krye','Erledigt','Done','Terminé','Fatto'],q_resend:['Lidhje e re','Neuer Link','New link','Nouveau lien','Nuovo link'],q_revoke:['Mbyll lidhjen','Link sperren','Close link','Fermer le lien','Chiudi il link'],
+ q_open:['Hap profilin','Profil öffnen','Open profile','Ouvrir le profil','Apri profilo'],a_yes:['E saktë','Stimmt','Correct','Correct','Giusto'],a_idk:['Nuk e di','Weiss nicht','Doesn’t know','Ne sait pas','Non sa'],
+ q_to:['Pyetur','Gefragt','Asked','Demandé','Chiesto'],q_by:['Përgjigjur nga','Geantwortet von','Answered by','Répondu par','Risposto da'],q_wait:['Ende pa përgjigje','Noch keine Antwort','No answer yet','Pas encore de réponse','Ancora nessuna risposta'],
+ q_remind:['Pa përgjigje prej 7 ditësh – dërgoji një lidhje të re si kujtesë.','Seit 7 Tagen keine Antwort – schick einen neuen Link als Erinnerung.','No answer for 7 days – send a new link as a reminder.','Pas de réponse depuis 7 jours – envoyez un nouveau lien pour rappel.','Nessuna risposta da 7 giorni – manda un nuovo link come promemoria.'],
+ n_q:['u përgjigj në pyetjet','hat die Fragen beantwortet','answered the questions','a répondu aux questions','ha risposto alle domande'],n_help:['nuk hyn dot','kommt nicht hinein','can’t get in','n’arrive pas à entrer','non riesce a entrare'],
+ e_passlen:['Fjalëkalimi duhet të ketë të paktën 8 shenja.','Das Passwort braucht mindestens 8 Zeichen.','The password needs at least 8 characters.','Le mot de passe doit avoir au moins 8 caractères.','La password deve avere almeno 8 caratteri.'],
+ e_items:['Diçka nuk shkoi me pyetjet.','Mit den Fragen stimmt etwas nicht.','Something is wrong with the questions.','Problème avec les questions.','Qualcosa non va con le domande.'],
+ e_person:['Ky person nuk u gjet.','Diese Person wurde nicht gefunden.','This person was not found.','Personne introuvable.','Persona non trovata.']
+});
+['codeX'].forEach(k=>{W[k]=W[k].map((s,i)=>W.codeKeep[i]+' '+s)});
+
 async function rpc(fn,args){let r;try{r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})})}catch(e){const er=new Error('net');er.code='net';throw er}
   const tx=await r.text();if(!r.ok){let m='error';try{m=JSON.parse(tx).message||m}catch(e){}const er=new Error(m);er.code=m;throw er}return tx?JSON.parse(tx):null}
 let SESS=get(LSK);const tok=()=>SESS&&SESS.token;
@@ -138,7 +196,7 @@ function render(msg,good){const m=msg?`<p class="${good?'lg-ok':'lg-err'}" role=
       ${field('lg_father',L('father'),'text',`autocomplete="off" value="${vv('father')}"`)}<p class="lg-hint">${esc(L('fatherT'))}</p>
       <button class="lg-btn" type="submit">${esc(L('go'))}</button></form>
     ${LG.offer?`<button class="lg-link" data-mode="req">${esc(L('req'))}</button>`:''}
-    <button class="lg-link" data-mode="admin">${esc(L('admin'))}</button>`);
+    ${V5?`<button class="lg-link" data-mode="help">${esc(L('help'))}</button>`:''}<button class="lg-link" data-mode="admin">${esc(L('admin'))}</button>${demoBtn()}`);
   else if(mode==='choose')box.innerHTML=shell(`<h1>${esc(L('choose'))}</h1><p class="lg-lead">${esc(L('chooseT'))}</p>${m}
     <div class="lg-cands">${LG.cand.map(c=>`<button class="lg-cand" data-pick="${esc(c.id)}"><b>${esc([c.n,c.ln].filter(Boolean).join(' '))}</b><small>${esc([c.fa?L('fa')+': '+c.fa:'',c.gfa?L('gfa')+': '+c.gfa:''].filter(Boolean).join(' · '))}</small></button>`).join('')}</div>
     <button class="lg-link" data-mode="req">${esc(L('noneOf'))}</button><button class="lg-link" data-mode="main">${esc(L('back'))}</button>`);
@@ -152,11 +210,18 @@ function render(msg,good){const m=msg?`<p class="${good?'lg-ok':'lg-err'}" role=
       <label class="lg-f"><span>${esc(L('reqNote'))}</span><textarea id="lr_note" maxlength="300" rows="3"></textarea></label>
       <button class="lg-btn" type="submit">${esc(L('req'))}</button></form><button class="lg-link" data-mode="main">${esc(L('back'))}</button>`);
   else if(mode==='admin')box.innerHTML=shell(`<h1>${esc(L('admin'))}</h1>${m}<form id="lg_admin">${field('la_name',L('aname'),'text','autocomplete="username" required')}${field('la_pass',L('pass'),'password','autocomplete="current-password" required')}<button class="lg-btn" type="submit">${esc(L('go'))}</button></form>
-    <button class="lg-link" data-mode="invite">${esc(L('invite'))}</button><button class="lg-link" data-mode="main">${esc(L('back'))}</button>`);
+    ${V5?`<button class="lg-link" data-mode="rescue">${esc(L('forgot'))}</button>`:''}<button class="lg-link" data-mode="invite">${esc(L('invite'))}</button><button class="lg-link" data-mode="main">${esc(L('back'))}</button>`);
   else if(mode==='invite')box.innerHTML=shell(`<h1>${esc(L('invite'))}</h1>${m}<form id="lg_inv">${field('li_name',L('aname'),'text','autocomplete="username" required')}${field('li_code',L('invcode'),'text','autocomplete="off" required')}${field('li_pass',L('newpass'),'password','autocomplete="new-password" minlength="8" required')}<button class="lg-btn" type="submit">${esc(L('go'))}</button></form><button class="lg-link" data-mode="admin">${esc(L('back'))}</button>`);
+  else if(mode==='help')box.innerHTML=shell(`<h1>${esc(L('help'))}</h1><p class="lg-lead">${esc(L('helpT'))}</p>${m}
+    <form id="lg_help"><div class="lg-row">${field('lh_first',L('first'),'text',`required value="${vv('first')}"`)}${field('lh_last',L('last'),'text',`value="${vv('last')}"`)}</div>
+      ${field('lh_father',L('father'),'text',`required value="${vv('father')}"`)}${field('lh_note',L('helpNote'),'text','maxlength="120" autocomplete="tel"')}
+      <button class="lg-btn" type="submit">${esc(L('helpGo'))}</button></form><button class="lg-link" data-mode="main">${esc(L('back'))}</button>`);
+  else if(mode==='rescue')box.innerHTML=shell(`<h1>${esc(L('forgot'))}</h1><p class="lg-lead">${esc(L('rescueT'))}</p>${m}<form id="lg_rescue">${field('lr2_name',L('aname'),'text','autocomplete="username" required')}${field('lr2_code',L('rescueCode'),'text','autocomplete="off" required')}${field('lr2_pass',L('newpass'),'password','autocomplete="new-password" minlength="8" required')}<button class="lg-btn" type="submit">${esc(L('go'))}</button></form>
+    <button class="lg-link" data-mode="admin">${esc(L('back'))}</button>`);
+  else if(mode==='q')box.innerHTML=qHTML();
   else box.innerHTML=shell(`<h1>${esc(L('setup'))}</h1><p class="lg-lead">${esc(L('setupT'))}</p>${m}<form id="lg_setup">${field('ls_name',L('aname'),'text','autocomplete="username" required')}${field('ls_pass',L('newpass'),'password','autocomplete="new-password" minlength="8" required')}${field('ls_code',L('newcode'),'text','autocomplete="off" minlength="6" required')}<button class="lg-btn" type="submit">${esc(L('go'))}</button></form>`);
   const f=[...box.querySelectorAll('input')].find(i=>!i.value);f&&setTimeout(()=>f.focus(),50)}
-box.addEventListener('click',e=>{const l=e.target.closest('[data-ll]');if(l){lang=l.dataset.ll;put('tf.lang',lang);IMP?importScreen():render();return}
+box.addEventListener('click',e=>{if(e.target.closest('#lg_demo')){startDemo();return}if(qClick(e))return;const l=e.target.closest('[data-ll]');if(l){lang=l.dataset.ll;put('tf.lang',lang);IMP?importScreen():render();return}
   const pk=e.target.closest('[data-pick]');if(pk){LG.pick=pk.dataset.pick;mode='sib';render();return}
   const md=e.target.closest('[data-mode]');if(md){mode=md.dataset.mode;render()}});
 function signedIn(r,isSetup){SESS=r;put(LSK,r);if(isSetup)history.replaceState(null,'',location.pathname);boot()}
@@ -170,6 +235,10 @@ box.addEventListener('submit',async e=>{e.preventDefault();const v=id=>((box.que
     if(id==='lg_req'){const code=LG.code||(box.querySelector('#lr_code')||{}).value||'';Object.assign(LG,{first:v('lr_first'),last:v('lr_last'),father:v('lr_father')});
       if(!LG.first||!LG.father){render(L('e_name'));return}
       await rpc('tf_access_add',{p_code:code,p_first:LG.first,p_last:LG.last,p_father:LG.father,p_note:v('lr_note')});LG.code=code;LG.offer=false;mode='main';render(L('reqOk'),true);return}
+    if(id==='lg_help'){const f=v('lh_first'),fa=v('lh_father');Object.assign(LG,{first:f,last:v('lh_last'),father:fa});if(!f||!fa){render(L('e_name'));return}
+      await rpc('tf_help_add',{p_first:f,p_last:v('lh_last'),p_father:fa,p_note:v('lh_note')});mode='main';render(L('helpOk'),true);return}
+    if(id==='lg_rescue'){r=await rpc('tf_admin_rescue',{p_name:v('lr2_name'),p_code:v('lr2_code'),p_new:(box.querySelector('#lr2_pass')||{}).value||''});signedIn(r);return}
+    if(id==='q_send'){Q.name=v('q_name');await rpc('tf_q_answer',{p_link:Q.link,p_answers:Q.ans.filter(a=>a.v),p_name:Q.name});Q.sent=true;render();return}
     if(id==='lg_admin')r=await rpc('tf_admin_login',{p_name:v('la_name'),p_pass:(box.querySelector('#la_pass')||{}).value||''});
     else if(id==='lg_inv')r=await rpc('tf_admin_join',{p_name:v('li_name'),p_invite:v('li_code'),p_pass:(box.querySelector('#li_pass')||{}).value||''});
     else r=await rpc('tf_setup',{p_key:new URLSearchParams(location.search).get('setup'),p_name:v('ls_name'),p_pass:(box.querySelector('#ls_pass')||{}).value||'',p_code:v('ls_code')});
@@ -177,26 +246,30 @@ box.addEventListener('submit',async e=>{e.preventDefault();const v=id=>((box.que
   catch(x){if(x.code==='family'){LG.offer=true}render(errText(x))}});
 
 /* ---------- Daten-Brücke (gleiche Schnittstelle wie in der Artefakt-Version) ---------- */
-let DATA=null;const subs={meta:[],persons:[],kontribute:[],pershtypje:[]};const extra={kontribute:[],pershtypje:[]};
+let DATA=null;const subs={meta:[],persons:[],kontribute:[],pershtypje:[],zerat:[]};const extra={kontribute:[],pershtypje:[]};
 const snap=(id,d)=>({id,exists:!!d,data:()=>d,metadata:{fromCache:false}});
 const kidName=p=>window.TF&&window.TF.kidW?window.TF.kidW(p):window.TF&&window.TF.t?window.TF.t('kid_hidden'):'Fëmijë';
 function persons(){return DATA.persons.map(p=>p.hid?{...p,n:kidName(p)}:p)}
 function emit(k){if(k==='meta'){subs.meta.forEach(cb=>cb(snap('info',DATA.meta)));return}
-  const list=k==='persons'?persons():extra[k];const docs=list.map(x=>snap(x.id,x));subs[k].forEach(cb=>cb({docs,size:docs.length,metadata:{fromCache:false}}))}
-async function reload(){const d=await call('tf_data');DATA=d;emit('meta');emit('persons');if(SESS.role==='admin'){try{extra.kontribute=await call('tf_contrib_list');extra.pershtypje=await call('tf_fb_list');emit('kontribute');emit('pershtypje')}catch(e){}}else if(SESS.role==='family'){try{extra.kontribute=await call('tf_contrib_mine');emit('kontribute')}catch(e){}}}
+  const list=k==='persons'?persons():k==='zerat'?(DATA.zerat||[]):extra[k];const docs=list.map(x=>snap(x.id,x));subs[k].forEach(cb=>cb({docs,size:docs.length,metadata:{fromCache:false}}))}
+async function reload(){const d=await call('tf_data');DATA=d;emit('meta');emit('persons');emit('zerat');if(SESS.role==='admin'){try{extra.kontribute=await call('tf_contrib_list');extra.pershtypje=await call('tf_fb_list');emit('kontribute');emit('pershtypje')}catch(e){}}else if(SESS.role==='family'){try{extra.kontribute=await call('tf_contrib_mine');emit('kontribute')}catch(e){}}}
 const fail=()=>Promise.reject(new Error('forbidden'));
 const db={
   doc(path){const [col,id]=path.split('/');return{
     onSnapshot(cb){if(col==='meta'){subs.meta.push(cb);setTimeout(()=>cb(snap('info',DATA.meta)),0)}return()=>{}},
     get(){return Promise.resolve(col==='meta'?snap('info',DATA.meta):snap(id,(DATA.persons.find(p=>p.id===id))||null))},
     async set(data){
+      if(DEMO){setTimeout(()=>window.TF&&window.TF.toast(L('demoNo')),80);return}
+      if(col==='zerat'){const z=DATA.zerat=(DATA.zerat||[]).filter(x=>x.id!==id);z.unshift({...data,id});emit('zerat');return}
       if(col==='persons'){await call('tf_put',{p_id:id,p_data:data});const i=DATA.persons.findIndex(p=>p.id===id);const row={...data,id};if(i>=0)DATA.persons[i]=row;else DATA.persons.push(row);emit('persons');return}
       if(col==='meta'){const ch={};for(const k in data)if(JSON.stringify(data[k])!==JSON.stringify(DATA.meta[k]))ch[k]=data[k];if(!Object.keys(ch).length)return;await call('tf_meta_set',{p_meta:ch});DATA.meta={...DATA.meta,...ch};emit('meta');return}
       if(col==='kontribute'){await call('tf_contrib_add',{p_id:id,p_data:data});if(SESS.role==='family'){extra.kontribute=[{...data,id,st:'pending'},...extra.kontribute.filter(x=>x.id!==id)];emit('kontribute')}if(SESS.role==='admin'){const i=extra.kontribute.findIndex(x=>x.id===id);const row={...data,id};if(i>=0)extra.kontribute[i]=row;else extra.kontribute.unshift(row);emit('kontribute')}return}
-      if(col==='pershtypje'){await call('tf_fb_add',{p_id:id,p_data:data});if(SESS.role==='admin'){extra.pershtypje.unshift({...data,id});emit('pershtypje')}return}
+      if(col==='pershtypje'){await call(SESS.role==='admin'&&V5?'tf_fb_set':'tf_fb_add',{p_id:id,p_data:data});if(SESS.role==='admin'){const i=extra.pershtypje.findIndex(x=>x.id===id);const row={...data,id};if(i>=0)extra.pershtypje[i]=row;else extra.pershtypje.unshift(row);emit('pershtypje')}return}
       return fail()},
     update(data){return this.set(data)},
     async delete(){
+      if(DEMO)return;
+      if(col==='zerat'){DATA.zerat=(DATA.zerat||[]).filter(x=>x.id!==id);emit('zerat');return}
       if(col==='persons'){await call('tf_del',{p_id:id});DATA.persons=DATA.persons.filter(p=>p.id!==id);emit('persons');return}
       if(col==='kontribute'){await call('tf_contrib_del',{p_id:id});extra.kontribute=extra.kontribute.filter(x=>x.id!==id);emit('kontribute');return}
       if(col==='pershtypje'){await call('tf_fb_del',{p_id:id});extra.pershtypje=extra.pershtypje.filter(x=>x.id!==id);emit('pershtypje');return}
@@ -206,6 +279,101 @@ const db={
 const dl={save(o){const b=o.data instanceof Blob?o.data:new Blob([o.data],{type:o.mimeType||''});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=String(o.filename);document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},5000);return Promise.resolve({status:'saved'})}};
 const user={canEdit:()=>Promise.resolve(SESS.role==='admin'),can:k=>Promise.resolve(SESS.role!=='guest'),isOwner:()=>Promise.resolve(!!SESS.main)};
 window.TF_SHIM={use:n=>Promise.resolve(n==='db'?db:n==='downloads'?(SESS.role==='guest'?null:dl):n==='user'?user:null)};
+
+/* ---------- Runde 5: Beispiel ohne Code, Zugang vergessen, Fragen-Link, Notfall-Codes ---------- */
+const V5=!!CFG.v5;let DEMO=false;
+const QW={
+ qTitle:['Pyetje për pemën e familjes','Fragen zum Familienbaum','Questions about the family tree','Questions sur l’arbre de famille','Domande sull’albero di famiglia'],
+ qLead:['{0} të pyet për {1} gjëra. Përgjigju me një prekje. Nuk të duhet kod.','{0} fragt dich {1} Dinge. Antworte mit einem Tipp. Du brauchst keinen Code.','{0} asks you {1} things. Answer with one tap. No code needed.','{0} vous pose {1} questions. Répondez d’un geste. Pas besoin de code.','{0} ti fa {1} domande. Rispondi con un tocco. Non serve il codice.'],
+ qStart:['Fillo','Los geht’s','Start','Commencer','Inizia'],
+ qNow:['Në pemë tani:','Im Baum steht:','In the tree now:','Dans l’arbre :','Nell’albero ora:'],
+ qYes:['Po, është e saktë','Ja, stimmt','Yes, that’s right','Oui, c’est juste','Sì, è giusto'],
+ qNo:['Jo, e saktë është …','Nein, richtig ist …','No, it should be …','Non, c’est plutôt …','No, è giusto …'],
+ qIdk:['Nuk e di','Weiss ich nicht','I don’t know','Je ne sais pas','Non lo so'],
+ qNext:['Vazhdo','Weiter','Next','Suivant','Avanti'],
+ qBack:['Prapa','Zurück','Back','Retour','Indietro'],
+ qType:['Shkruaj këtu…','Hier schreiben…','Write here…','Écrivez ici…','Scrivi qui…'],
+ qName:['Emri yt (që të dihet kush u përgjigj)','Dein Name (damit man weiss, wer geantwortet hat)','Your name (so we know who answered)','Votre nom (pour savoir qui a répondu)','Il tuo nome (per sapere chi ha risposto)'],
+ qSend:['Dërgo përgjigjet','Antworten senden','Send answers','Envoyer les réponses','Invia le risposte'],
+ qThanks:['Faleminderit!','Danke!','Thank you!','Merci !','Grazie!'],
+ qThanksT:['Përgjigjet arritën. Falë teje pema bëhet më e plotë.','Die Antworten sind angekommen. Dank dir wird der Baum vollständiger.','Your answers have arrived. Thanks to you the tree is more complete.','Vos réponses sont arrivées. Grâce à vous, l’arbre est plus complet.','Le risposte sono arrivate. Grazie a te l’albero è più completo.'],
+ qAgain:['Këto pyetje i ke përgjigjur më parë. Mund t’i ndryshosh.','Diese Fragen hast du schon beantwortet. Du kannst die Antworten ändern.','You already answered these questions. You can change your answers.','Vous avez déjà répondu. Vous pouvez modifier vos réponses.','Hai già risposto. Puoi cambiare le risposte.'],
+ qClosed:['Këto pyetje janë mbyllur. Faleminderit!','Diese Fragen sind abgeschlossen. Danke!','These questions are closed. Thank you!','Ces questions sont closes. Merci !','Queste domande sono chiuse. Grazie!'],
+ qOpen:['Hap aplikacionin','App öffnen','Open the app','Ouvrir l’application','Apri l’app'],
+ qOf:['{0} nga {1}','{0} von {1}','{0} of {1}','{0} sur {1}','{0} di {1}'],
+ qFa:['Babai: {0}','Vater: {0}','Father: {0}','Père : {0}','Padre: {0}'],qMo:['Nëna: {0}','Mutter: {0}','Mother: {0}','Mère : {0}','Madre: {0}'],
+ askMsg:['Përshëndetje! Kam disa pyetje të shkurtra për pemën e familjes. Hape lidhjen dhe përgjigju me një prekje:\n{0}','Hallo! Ich habe ein paar kurze Fragen zum Familienbaum. Öffne den Link und antworte mit einem Tipp:\n{0}','Hello! I have a few short questions about the family tree. Open the link and answer with one tap:\n{0}','Bonjour ! J’ai quelques petites questions sur l’arbre de famille. Ouvrez le lien et répondez d’un geste :\n{0}','Ciao! Ho alcune brevi domande sull’albero di famiglia. Apri il link e rispondi con un tocco:\n{0}'],
+ n:['A është emri i saktë?','Ist der Name richtig?','Is the name correct?','Le nom est-il correct ?','Il nome è corretto?'],
+ by:['Në cilin vit ka lindur ky person?','In welchem Jahr ist diese Person geboren?','In which year was this person born?','En quelle année cette personne est-elle née ?','In che anno è nata questa persona?'],
+ dy:['A është gjallë? Nëse jo, në cilin vit ka ndërruar jetë?','Lebt diese Person noch? Wenn nicht, in welchem Jahr ist sie gestorben?','Is this person still alive? If not, in which year did they pass away?','Cette personne est-elle encore en vie ? Sinon, en quelle année est-elle décédée ?','Questa persona è ancora in vita? Se no, in che anno è morta?'],
+ sp:['Si quhet bashkëshorti ose bashkëshortja?','Wie heisst der Ehepartner oder die Ehepartnerin?','What is the name of the husband or wife?','Comment s’appelle le conjoint ?','Come si chiama il coniuge?'],
+ kids:['Sa fëmijë ka dhe si quhen?','Wie viele Kinder hat diese Person und wie heissen sie?','How many children does this person have, and what are their names?','Combien d’enfants a cette personne et comment s’appellent-ils ?','Quanti figli ha questa persona e come si chiamano?'],
+ res:['Ku jeton sot?','Wo wohnt diese Person heute?','Where does this person live today?','Où vit cette personne aujourd’hui ?','Dove vive oggi questa persona?'],
+ job:['Çfarë pune bën ose ka bërë?','Welchen Beruf hat oder hatte diese Person?','What is or was this person’s job?','Quel est ou était son métier ?','Che lavoro fa o faceva?']};
+const QL=(lg,k,...a)=>{let s=(QW[k]||[k])[LANGS.indexOf(lg)]??QW[k][0];a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s};
+function demoBtn(){return `<div class="lg-or"><span>${esc(L('or'))}</span></div><button class="lg-demo" type="button" id="lg_demo"><b>${esc(L('demo'))}</b><small>${esc(L('demoT'))}</small></button>`}
+async function startDemo(){box.innerHTML=`<div class="lg-wait"><div class="lg-wm">Trungu <b>Familjar</b></div><p>${esc(L('loading'))}</p></div>`;
+  try{if(!window.TF_DEMO)await loadScript(CFG.demo||'demo.js')}catch(e){render(L('e_net'));return}
+  const D=window.TF_DEMO;DEMO=true;DATA={role:'guest',name:'',main:false,meta:D.meta,persons:D.persons,zerat:D.zerat||[],me:D.me,me_how:'own'};
+  SESS={role:'guest',demo:true,name:L('demoWho')};window.TF_BOOKTXT=D.book;
+  window.TF_navAllow=v=>['ballina','pema','anetaret','lidhja','posteri','libri','statistika','datat'].includes(v);window.TF_dlMode='none';
+  document.documentElement.dataset.role='guest';document.documentElement.dataset.demo='1';
+  for(const s of CFG.scripts)await loadScript(s);box.remove();extend();
+  if(window.TF){const S2=window.TF.S;S2.me=D.me;S2.meHow='own';S2.meGuess='';if(S2.loaded)try{window.TF.renderChrome();window.TF.renderView(false)}catch(e){}}
+  const bar=document.createElement('div');bar.className='demobar';bar.innerHTML=`<span><b>${esc(L('demoTag'))}</b> ${esc(L('demoBar'))}</span><button type="button">${esc(L('demoOut'))}</button>`;
+  bar.querySelector('button').onclick=()=>location.reload();document.body.appendChild(bar)}
+/* Zugang per einmaligem Link */
+async function linkLogin(k){box.innerHTML=`<div class="lg-wait"><div class="lg-wm">Trungu <b>Familjar</b></div><p>${esc(L('linkIn'))}</p></div>`;history.replaceState(null,'',location.pathname);
+  try{const r=await rpc('tf_link_login',{p_link:k});signedIn(r)}catch(e){mode='main';render(e.code==='link'?L('e_link'):errText(e))}}
+/* Fragen-Seite für Verwandte: ohne Anmeldung, nur die nötigen Namen */
+const Q={link:'',d:null,i:-1,ans:[],name:'',no:false,sent:false};
+async function qStart(link){Q.link=link;mode='q';box.innerHTML=`<div class="lg-wait"><div class="lg-wm">Trungu <b>Familjar</b></div><p>${esc(L('loading'))}</p></div>`;
+  try{Q.d=await rpc('tf_q_get',{p_link:link});if(LANGS.includes(Q.d.lang)&&!get('tf.lang'))lang=Q.d.lang;
+    Q.ans=(Q.d.items||[]).map((it,i)=>{const a=(Q.d.answers||[]).find(x=>x.i===i);return a?{...a}:{i,v:'',txt:''}});Q.name=Q.d.name||'';Q.i=-1;render()}
+  catch(e){Q.d=null;box.innerHTML=shell(`<h1>${esc(QL(lang,'qTitle'))}</h1><p class="lg-err" role="alert">${esc(e.code==='qlink'?L('e_qlink'):errText(e))}</p><a class="lg-btn" href="${esc(location.pathname)}">${esc(QL(lang,'qOpen'))}</a>`)}}
+function qHTML(){const d=Q.d;if(!d)return shell('');const it=d.items||[],n=it.length,lg=lang;
+  if(Q.sent)return shell(`<div class="q-done"><div class="q-ok">✓</div><h1>${esc(QL(lg,'qThanks'))}</h1><p class="lg-lead">${esc(QL(lg,'qThanksT'))}</p><a class="lg-btn" href="${esc(location.pathname)}">${esc(QL(lg,'qOpen'))}</a></div>`);
+  if(d.status==='done')return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1><p class="lg-lead">${esc(QL(lg,'qClosed'))}</p><a class="lg-btn" href="${esc(location.pathname)}">${esc(QL(lg,'qOpen'))}</a>`);
+  if(Q.i<0)return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1>${d.title?`<p class="q-fis">${esc(d.title)}</p>`:''}<p class="lg-lead">${esc(QL(lg,'qLead',d.from||'',n))}</p>${d.status==='answered'?`<p class="lg-ok">${esc(QL(lg,'qAgain'))}</p>`:''}<button class="lg-btn" data-q="start">${esc(QL(lg,'qStart'))}</button>`);
+  if(Q.i>=n)return shell(`<h1>${esc(QL(lg,'qSend'))}</h1><form id="q_send">${field('q_name',QL(lg,'qName'),'text',`autocomplete="name" maxlength="80" value="${esc(Q.name)}"`)}<button class="lg-btn" type="submit">${esc(QL(lg,'qSend'))}</button></form><button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`);
+  const x=it[Q.i],a=Q.ans[Q.i]||{},chk=x.kind==='check'&&x.cur;const showTx=!chk||a.v==='no'||Q.no;
+  return shell(`<div class="q-step"><span>${esc(QL(lg,'qOf',Q.i+1,n))}</span><b><i style="width:${Math.round((Q.i+1)/n*100)}%"></i></b></div>
+    <div class="q-who"><b>${esc(x.who||'')}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</div><h1 class="q-q">${esc(x.q||'')}</h1>
+    ${x.cur?`<div class="q-cur"><small>${esc(QL(lg,'qNow'))}</small><b>${esc(x.cur)}</b></div>`:''}
+    <div class="q-btns">${chk?`<button class="q-b yes${a.v==='yes'?' on':''}" data-q="yes">✓ ${esc(QL(lg,'qYes'))}</button><button class="q-b no${a.v==='no'?' on':''}" data-q="no">✎ ${esc(QL(lg,'qNo'))}</button>`:''}
+      ${showTx?`<label class="lg-f q-tx"><textarea id="q_txt" rows="${x.k==='kids'||x.k==='own'?4:2}" maxlength="500" placeholder="${esc(QL(lg,'qType'))}">${esc(a.txt||'')}</textarea></label><button class="lg-btn" data-q="next">${esc(QL(lg,'qNext'))}</button>`:''}
+      <button class="q-b idk${a.v==='idk'?' on':''}" data-q="idk">? ${esc(QL(lg,'qIdk'))}</button></div>
+    <button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`)}
+function qClick(e){const b=e.target.closest('[data-q]');if(!b||mode!=='q')return false;const a=b.dataset.q;const cur=Q.ans[Q.i];const tx=()=>((box.querySelector('#q_txt')||{}).value||'').trim();
+  if(a==='start'){Q.i=0;Q.no=false}
+  else if(a==='back'){Q.i=Math.max(-1,Q.i-1);Q.no=false}
+  else if(a==='yes'){cur.v='yes';cur.txt='';Q.i++;Q.no=false}
+  else if(a==='no'){cur.v='no';Q.no=true;render();setTimeout(()=>{const t=box.querySelector('#q_txt');t&&t.focus()},50);return true}
+  else if(a==='idk'){cur.v='idk';cur.txt='';Q.i++;Q.no=false}
+  else if(a==='next'){const t=tx();if(!t){const el=box.querySelector('#q_txt');el&&el.focus();return true}cur.v=cur.v==='no'?'no':'txt';cur.txt=t;Q.i++;Q.no=false}
+  render();return true}
+/* Admin: Fragen stellen */
+const QF=['n','by','dy','sp','kids','res','job'];
+function qWho(p){const TF=window.TF;const par=TF.P(p.p);const fa=p.ft?String(p.ft).split(' ')[0]:par&&par.g!=='f'?par.n:'';const mo=par&&par.g==='f'?par.n:'';return {who:TF.fullName(p),sub:fa?['qFa',fa]:mo?['qMo',mo]:null}}
+function askQ(pid){const TF=window.TF;const p=TF.P(pid);if(!p||p.hid||TF.isMinor(p))return;let ql=TF.lang;const al=TF.alive(p);
+  const curOf=k=>k==='n'?TF.fullName(p):k==='by'?(al?'':p.by||''):k==='dy'?(al?'':p.dy||''):k==='sp'?p.sp||'':k==='res'?p.res||'':k==='job'?p.job||'':'';
+  const list=()=>QF.map(k=>`<label class="aq"><input type="checkbox" data-aq="${k}"><span><b>${esc(QL(ql,k))}</b>${curOf(k)?`<small>${esc(QL(ql,'qNow'))} ${esc(curOf(k))}</small>`:''}</span></label>`).join('');
+  TF.dialog({title:L('ask'),body:`<div class="aq-p">${TF.av(pid,44)}<span><b>${esc(TF.fullName(p))}</b><small>${esc(L('askT'))}</small></span></div><div class="aqlist" id="aq_list">${list()}</div>
+    <label class="f"><span>${esc(L('askOwn'))}</span><textarea id="aq_own" rows="2" maxlength="300"></textarea></label>
+    <label class="f"><span>${esc(L('askTo'))}</span><input id="aq_to" type="text" maxlength="60"></label>
+    <div class="f"><span>${esc(L('askLang'))}</span><div class="seg wrap" id="aq_l">${LANGS.map(l=>`<button type="button" data-aql="${l}" class="${l===ql?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>`,
+    actions:[{label:TF.t('cancel'),kind:'line'},{label:L('askGo'),icon:'chat',fn:w=>{const sel=[...w.querySelectorAll('[data-aq]:checked')].map(c=>c.dataset.aq);const own=w.querySelector('#aq_own').value.trim();
+      if(!sel.length&&!own){TF.toast(L('askNone'));return false}const wq=qWho(p);const sub=wq.sub?QL(ql,wq.sub[0],wq.sub[1]):'';
+      const items=sel.map(k=>{const c=curOf(k);return {k,pid,who:wq.who,sub,q:QL(ql,k),cur:k==='kids'?'':c,kind:c&&k!=='kids'?'check':'text'}});if(own)items.push({k:'own',pid,who:wq.who,sub,q:own,cur:'',kind:'text'});
+      (async()=>{try{const l=await call('tf_q_create',{p_person:pid,p_to:w.querySelector('#aq_to').value.trim(),p_lang:ql,p_items:items});qShare(l,ql);qCache(null)}catch(e){TF.toast(errText(e))}})();return true}}],
+    onMount:w=>{w.querySelector('#aq_l').onclick=e=>{const b=e.target.closest('[data-aql]');if(!b)return;const on=new Set([...w.querySelectorAll('[data-aq]:checked')].map(c=>c.dataset.aq));ql=b.dataset.aql;
+      w.querySelectorAll('[data-aql]').forEach(x=>x.classList.toggle('on',x===b));w.querySelector('#aq_list').innerHTML=list();on.forEach(k=>{const c=w.querySelector(`[data-aq="${k}"]`);if(c)c.checked=true})}}})}
+function qShare(l,ql){const TF=window.TF;const url=location.origin+location.pathname+'?q='+encodeURIComponent(l);const msg=QL(ql,'askMsg',url);
+  TF.dialog({title:L('linkReady'),body:`<p class="muted">${esc(L('askReady'))}</p><pre class="ivtxt">${esc(msg)}</pre><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">${TF.ico('chat')}WhatsApp</a><button class="btn line" id="qs_cp">${TF.ico('copy')}${esc(L('copy'))}</button></div>`,
+    actions:[{label:TF.t('close'),kind:'line'}],onMount:w=>{w.querySelector('#qs_cp').onclick=async()=>{try{await navigator.clipboard.writeText(msg);TF.toast(L('copied'))}catch(e){}}}})}
+let qCache=()=>{};
+window.TF_sheetExtra=p=>SESS&&SESS.role==='admin'&&V5&&!DEMO&&window.TF&&!p.hid&&!window.TF.isMinor(p)?`<button class="btn line sm pf-ask" data-askq="${esc(p.id)}">${window.TF.ico('chat')}${esc(L('ask'))}</button>`:'';
+document.addEventListener('click',e=>{const b=e.target.closest('[data-askq]');if(b){e.preventDefault();askQ(b.dataset.askq)}});
 
 /* ---------- Start nach der Anmeldung ---------- */
 const ALLOW={guest:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria'],family:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria','kontribute','statistika','datat']};
@@ -261,13 +429,13 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   const logRows=()=>{const all=cache.log||[];const vis=all.filter(x=>!!x.hid===logHid);return {all,vis,list:vis.filter(x=>logF==='all'||logCat(x)===logF)}};
   const VIEWT=['kontribute','importo','cilesimet'];
   const nCount={contrib:0,acc:0,fb:0};
-  const ADM=()=>[['log',L('t_log')],['kontribute',TF.t('nav_kontribute')],['acc',L('t_acc')],['importo',TF.t('nav_importo')],['inv',L('t_inv')],['logins',L('t_logins')],['admins',L('t_admins')],['bak',L('t_bak')],['cilesimet',TF.t('nav_cilesimet')]];
-  const AD5={log:['Ndryshimet e fundit në pemë','Letzte Änderungen im Baum','Latest changes in the tree','Dernières modifications','Ultime modifiche'],kontribute:['Propozime nga familja','Vorschläge der Familie','Suggestions from the family','Propositions de la famille','Proposte della famiglia'],acc:['Kërkesa për hyrje','Zugangsanfragen','Access requests','Demandes d’accès','Richieste di accesso'],importo:['Ngjit mesazhe nga WhatsApp','Nachrichten aus WhatsApp einlesen','Read messages from WhatsApp','Lire des messages WhatsApp','Leggi messaggi da WhatsApp'],inv:['Fto anëtarë të rinj','Neue Mitglieder einladen','Invite new members','Inviter de nouveaux membres','Invita nuovi membri'],logins:['Kush hyri dhe kur','Wer sich wann angemeldet hat','Who signed in and when','Qui s’est connecté et quand','Chi è entrato e quando'],admins:['Kush mund të ndihmojë','Wer mithelfen darf','Who may help','Qui peut aider','Chi può aiutare'],bak:['Kopje rezervë','Sicherungen','Backups','Sauvegardes','Backup'],cilesimet:['Emri, fshati, rregullat','Name, Dorf, Regeln','Name, village, rules','Nom, village, règles','Nome, villaggio, regole']};
+  const ADM=()=>[['log',L('t_log')],['kontribute',TF.t('nav_kontribute')],['acc',L('t_acc')],...(V5?[['q',L('t_q')]]:[]),['importo',TF.t('nav_importo')],['inv',L('t_inv')],['logins',L('t_logins')],['admins',L('t_admins')],['bak',L('t_bak')],['cilesimet',TF.t('nav_cilesimet')]];
+  const AD5={q:['Pyet të afërmit me një lidhje','Verwandte mit einem Link fragen','Ask relatives with a link','Interroger les proches par un lien','Chiedi ai parenti con un link'],log:['Ndryshimet e fundit në pemë','Letzte Änderungen im Baum','Latest changes in the tree','Dernières modifications','Ultime modifiche'],kontribute:['Propozime nga familja','Vorschläge der Familie','Suggestions from the family','Propositions de la famille','Proposte della famiglia'],acc:['Kërkesa për hyrje','Zugangsanfragen','Access requests','Demandes d’accès','Richieste di accesso'],importo:['Ngjit mesazhe nga WhatsApp','Nachrichten aus WhatsApp einlesen','Read messages from WhatsApp','Lire des messages WhatsApp','Leggi messaggi da WhatsApp'],inv:['Fto anëtarë të rinj','Neue Mitglieder einladen','Invite new members','Inviter de nouveaux membres','Invita nuovi membri'],logins:['Kush hyri dhe kur','Wer sich wann angemeldet hat','Who signed in and when','Qui s’est connecté et quand','Chi è entrato e quando'],admins:['Kush mund të ndihmojë','Wer mithelfen darf','Who may help','Qui peut aider','Chi può aiutare'],bak:['Kopje rezervë','Sicherungen','Backups','Sauvegardes','Backup'],cilesimet:['Emri, fshati, rregullat','Name, Dorf, Regeln','Name, village, rules','Nom, village, règles','Nome, villaggio, regole']};
   let admList=true,admLay=null;const admMob=()=>matchMedia('(max-width:760px)').matches;
-  const admCnt=k=>k==='kontribute'?nCount.contrib:k==='acc'?nCount.acc:0;
+  const admCnt=k=>k==='kontribute'?nCount.contrib:k==='acc'?nCount.acc+(nCount.help||0):k==='q'?(nCount.q||0):0;
   const admListHTML=()=>`<div class="ph"><div><h1>${esc(TF.t('nav_admini'))}</h1></div></div><div class="admlist">${ADM().map((x,i)=>[x,i]).sort((a,b)=>(admCnt(b[0][0])>0)-(admCnt(a[0][0])>0)||a[1]-b[1]).map(([[k,l]])=>`<button data-adm="${k}" data-admopen="1"><span><b>${esc(l)}</b><small>${esc((AD5[k]||[])[LANGS.indexOf(TF.lang)]||(AD5[k]||[''])[0])}</small></span>${admCnt(k)?`<span class="cnt">${admCnt(k)}</span>`:''}</button>`).join('')}</div>`;
   document.addEventListener('click',e=>{if(e.target.closest('[data-admlist]')){e.preventDefault();if(admLay){const f=admLay;admLay=null;f()}admList=true;renderView(false)}},true);
-  const admBar0=act=>`<div class="ph"><div><h1>${esc(TF.t('nav_admini'))}</h1></div></div><div class="seg admtabs" role="tablist">${ADM().map(([k,l])=>`<button data-adm="${k}" role="tab" aria-selected="${act===k}" class="${act===k?'on':''}">${esc(l)}${k==='kontribute'&&nCount.contrib?`<span class="cnt n">${nCount.contrib}</span>`:''}${k==='acc'&&nCount.acc?`<span class="cnt n">${nCount.acc}</span>`:''}</button>`).join('')}</div>`;
+  const admBar0=act=>`<div class="ph"><div><h1>${esc(TF.t('nav_admini'))}</h1></div></div><div class="seg admtabs" role="tablist">${ADM().map(([k,l])=>`<button data-adm="${k}" role="tab" aria-selected="${act===k}" class="${act===k?'on':''}">${esc(l)}${k==='kontribute'&&nCount.contrib?`<span class="cnt n">${nCount.contrib}</span>`:''}${k!=='kontribute'&&admCnt(k)?`<span class="cnt n">${admCnt(k)}</span>`:''}</button>`).join('')}</div>`;
   const admBar=act=>!admMob()?admBar0(act):admList?admListHTML():`<button class="admback" data-admlist="1">‹ ${esc(TF.t('nav_admini'))}</button><div class="ph" style="margin-top:0"><div><h1>${esc((ADM().find(x=>x[0]===act)||[0,''])[1])}</h1></div></div>`;
   const tabScroll=v=>{const b=v&&v.querySelector('.admtabs .on');if(b&&b.parentElement.scrollWidth>b.parentElement.clientWidth)b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.clientWidth/2+b.offsetWidth/2};
   window.TF_navHide=v=>SESS.role==='admin'&&VIEWT.includes(v);
@@ -280,7 +448,46 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   const pname=(x)=>{const d=x.after||x.before||{};return [d.n,d.ln].filter(Boolean).join(' ')};
   const diff=x=>{if(!x.before||!x.after)return '';const out=[];const ks=new Set([...Object.keys(x.before),...Object.keys(x.after)]);ks.forEach(k=>{if(['t','c','id'].includes(k))return;const a=x.before[k],b=x.after[k];if(JSON.stringify(a)!==JSON.stringify(b))out.push(`${k}: ${a??'–'} → ${b??'–'}`)});return out.slice(0,6).join(' · ')};
   const act=x=>x.action==='put'?(x.before?L('a_put'):L('a_new')):x.action==='del'?L('a_del'):x.action==='meta'?L('a_meta'):x.action==='undo'?L('a_undo'):((W.a_other[x.action]||[x.action])[LANGS.indexOf(TF.lang)]||x.action);
-  async function load(){try{if(tab==='acc')cache.acc=await call('tf_access_list');if(tab==='bak')cache.bak=await call('tf_backup_info');if(tab==='log')cache.log=await call('tf_log_list',{p_limit:400});if(tab==='logins')cache.logins=await call('tf_logins_list');if(tab==='admins')cache.admins=await call('tf_admins_list')}catch(e){toast(errText(e))}renderView(false)}
+  /* Runde 5: Fragen, neuer Zugang, Notfall-Codes */
+  qCache=x=>{cache.q=x};
+  const qTaken=()=>get('tf.qtaken')||{};
+  const qAns=(q,i)=>(q.answers||[]).find(a=>a.i===i)||null;
+  const qApplyOk=(it,a)=>!!(it&&a&&(a.v==='no'||a.v==='txt')&&a.txt&&['n','by','dy','sp','res','job'].includes(it.k)&&TF.P(it.pid));
+  function qAdminHTML(){const list=cache.q;const head=`<p class="muted">${esc(L('askT'))}</p><button class="btn sm" id="q_new" style="margin:4px 0 14px">${ico('plus')}${esc(L('q_new'))}</button>`;
+    if(!list)return head+'<p class="muted">…</p>';const tk=qTaken();
+    if(!list.length)return head+`<p class="muted">${esc(L('q_none'))}</p>`;
+    return head+`<div class="qadm">${list.map(q=>{const st=q.status;const old=st==='open'&&Date.now()-Date.parse(q.at)>7*864e5;const it0=q.items[0]||{};
+      return `<div class="card qa${st==='answered'&&!q.seen?' new':''}" data-qid="${q.id}"><div class="qa-h"><div><b>${esc(it0.who||q.to||'')}</b><small>${esc(L('q_to'))}: ${esc(q.to||'—')} · ${esc(fmt(q.at))}${q.name?` · ${esc(L('q_by'))} ${esc(q.name)}`:''}</small></div><span class="badge${st==='answered'?'':' ink'}">${esc(L('st_'+st))}</span></div>
+      ${q.items.map((it,i)=>{const a=qAns(q,i);const key=q.id+':'+i;const ans=!a||!a.v?`<i class="muted">${esc(L('q_wait'))}</i>`:a.v==='yes'?`<b class="qa-y">✓ ${esc(L('a_yes'))}</b>`:a.v==='idk'?`<span class="muted">? ${esc(L('a_idk'))}</span>`:`<b class="qa-n">${esc(a.txt)}</b>`;
+        return `<div class="qa-i"><div><small>${esc(it.q)}</small>${it.cur?`<span class="qa-cur">${esc(it.cur)}</span>`:''}<div>${ans}</div></div>${qApplyOk(it,a)?(tk[key]?`<span class="badge ink">✓ ${esc(L('q_taken'))}</span>`:`<button class="btn sm" data-qtake="${key}">${esc(L('q_take'))}</button>`):''}</div>`}).join('')}
+      ${old?`<p class="muted qa-rem">${esc(L('q_remind'))}</p>`:''}
+      <div class="qa-a">${it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${st!=='done'?`<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button>`:''}${st!=='done'?`<button class="btn line sm" data-qre="${q.id}">${ico('chat')}${esc(L('q_resend'))}</button>`:''}${st==='open'?`<button class="btn line sm" data-qst="${q.id}:revoked">${ico('x')}${esc(L('q_revoke'))}</button>`:''}</div></div>`}).join('')}</div>`}
+  function printCodes(codes){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
+    const d=f.contentDocument;d.open();d.write(`<!doctype html><meta charset="utf-8"><title>Trungu Familjar</title><body style="font:16px Arial,sans-serif;padding:30px"><h2>Trungu Familjar – ${esc(L('resT'))}</h2><p>${esc(SESS.name||'')} · ${esc(new Date().toLocaleDateString())}</p><ol style="font:22px monospace;line-height:1.8">${codes.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><p>${esc(L('resX'))}</p></body>`);d.close();
+    setTimeout(()=>{try{f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)},300)}
+  function admV5(v){if(!V5)return;
+    v.querySelector('#q_new')?.addEventListener('click',()=>TF.pickPerson({title:L('q_new'),onPick:pid=>{if(pid)setTimeout(()=>askQ(pid),60)}}));
+    v.querySelectorAll('[data-qopen]').forEach(b=>b.onclick=()=>TF.openProfile(b.dataset.qopen));
+    v.querySelectorAll('[data-qst]').forEach(b=>b.onclick=async()=>{const [id,st]=b.dataset.qst.split(':');try{await call('tf_q_set',{p_id:+id,p_status:st});cache.q=null;load()}catch(e){toast(errText(e))}});
+    v.querySelectorAll('[data-qre]').forEach(b=>b.onclick=async()=>{const q=(cache.q||[]).find(x=>x.id===+b.dataset.qre);if(!q)return;b.disabled=true;
+      try{const l=await call('tf_q_create',{p_person:q.person_id||'',p_to:q.to||'',p_lang:q.lang||'sq',p_items:q.items});if(q.status==='open'||q.status==='expired')await call('tf_q_set',{p_id:q.id,p_status:'revoked'});qShare(l,q.lang||'sq');cache.q=null;load()}catch(e){toast(errText(e));b.disabled=false}});
+    v.querySelectorAll('[data-qtake]').forEach(b=>b.onclick=async()=>{const key=b.dataset.qtake;const [id,i]=key.split(':');const q=(cache.q||[]).find(x=>x.id===+id);const it=q&&q.items[+i];const a=q&&qAns(q,+i);if(!qApplyOk(it,a))return;
+      const p={...TF.P(it.pid)};const before={...p};let val=a.txt.trim();
+      if(it.k==='by'||it.k==='dy'){const m=val.match(/\b(1[6-9]\d\d|20\d\d)\b/);if(!m){toast(L('e_items'));return}p[it.k]=m[1]}
+      else if(it.k==='n'){const w=val.split(/\s+/);if(w.length>1&&p.ln&&TF.norm(w[w.length-1])===TF.norm(p.ln))w.pop();p.n=w.join(' ')}
+      else p[it.k]=val;
+      if(await TF.put(p)){const tk=qTaken();tk[key]=1;put('tf.qtaken',tk);renderView(false);toast(L('q_taken'),async()=>{if(await TF.put(before)){const t2=qTaken();delete t2[key];put('tf.qtaken',t2);renderView(false)}})}});
+    v.querySelectorAll('.qa.new').forEach(c=>{const id=+c.dataset.qid;call('tf_q_set',{p_id:id,p_status:'seen'}).then(()=>{const q=(cache.q||[]).find(x=>x.id===id);if(q)q.seen=true;nPoll()}).catch(()=>{})});
+    v.querySelectorAll('[data-acclink]').forEach(b=>b.onclick=()=>TF.pickPerson({title:L('sendLink'),onPick:async pid=>{if(!pid)return;
+      try{const l=await call('tf_link_create',{p_person:pid,p_acc:b.dataset.acclink?+b.dataset.acclink:null});const url=location.origin+location.pathname+'?k='+encodeURIComponent(l);const p=TF.P(pid);const msg=L('linkMsg',p?p.n:'',url);
+        dialog({title:L('linkReady'),body:`<p class="muted">${esc(L('sendLinkT'))}</p><pre class="ivtxt">${esc(msg)}</pre><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">${ico('chat')}WhatsApp</a><button class="btn line" id="lk_cp">${ico('copy')}${esc(L('copy'))}</button></div>`,
+          actions:[{label:TF.t('close'),kind:'line'}],onMount:w=>{w.querySelector('#lk_cp').onclick=async()=>{try{await navigator.clipboard.writeText(msg);toast(L('copied'))}catch(e){}}}});cache.acc=null;load()}catch(e){toast(errText(e))}}}));
+    const rn=v.querySelector('#ad_resn');if(rn)call('tf_rescue_info').then(r=>{rn.textContent=L('resLeft',(r&&r.left)||0)}).catch(()=>{});
+    v.querySelector('#ad_resnew')?.addEventListener('click',()=>dialog({title:L('resNew'),body:`<p>${esc(L('resOld'))}</p>`,actions:[{label:TF.t('cancel'),kind:'line'},{label:L('resNew'),icon:'key',fn:()=>{(async()=>{try{const codes=await call('tf_rescue_new');const txt=codes.join('\n');
+      dialog({title:L('resT'),body:`<p><b>${esc(L('resShow'))}</b></p><pre class="rescodes">${esc(txt)}</pre><p class="muted">${esc(L('resX'))}</p>`,actions:[{label:L('copy'),kind:'line',fn:()=>{navigator.clipboard.writeText(txt).then(()=>toast(L('copied'))).catch(()=>{});return false}},{label:L('print'),fn:()=>{printCodes(codes);return false}},{label:TF.t('close'),kind:'line'}]});
+      const rn2=document.querySelector('#ad_resn');if(rn2)rn2.textContent=L('resLeft',codes.length)}catch(e){toast(errText(e))}})();return true}}]}))}
+
+  async function load(){try{if(tab==='q')cache.q=await call('tf_q_list');if(tab==='acc')cache.acc=await call('tf_access_list');if(tab==='bak')cache.bak=await call('tf_backup_info');if(tab==='log')cache.log=await call('tf_log_list',{p_limit:400});if(tab==='logins')cache.logins=await call('tf_logins_list');if(tab==='admins')cache.admins=await call('tf_admins_list')}catch(e){toast(errText(e))}renderView(false)}
   const invText=(code,langs)=>{const url=location.origin+location.pathname;const tt=(TF.S.meta&&TF.S.meta.title)||'';const c=code||'……';
     const M={sq:`Trungu Familjar${tt?' – '+tt:''}\nPema e familjes sonë tani është në internet.\n1. Hap lidhjen: ${url}\n2. Shkruaj kodin e familjes: ${c}\n3. Shkruaj emrin, mbiemrin dhe emrin e babait. Kështu hyn si anëtar i familjes dhe sheh gjithçka.\nNë telefon: «Shto në ekranin kryesor» – dhe e ke si aplikacion.`,
       de:`Trungu Familjar${tt?' – '+tt:''}\nUnser Familienbaum ist jetzt online.\n1. Öffne den Link: ${url}\n2. Gib den Familiencode ein: ${c}\n3. Gib Vorname, Nachname und den Vornamen deines Vaters ein. So kommst du als Familienmitglied hinein und siehst alles.\nAuf dem Handy: «Zum Home-Bildschirm» – dann hast du es wie eine App.`,
@@ -303,12 +510,13 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   RV.admini=()=>{const T=[['log','history',L('t_log')],['acc','llogaria',L('t_acc')],['inv','chat',L('t_inv')],['logins','llogaria',L('t_logins')],['admins','key',L('t_admins')],['bak','download',L('t_bak')]];
     let body='';
     if(tab==='acc'){const list=cache.acc;const pend=(list||[]).filter(a=>a.status==='pending'),done=(list||[]).filter(a=>a.status!=='pending');
-      body=`<p class="muted">${esc(L('accT'))}</p>`+(!list?'<p class="muted">…</p>':!list.length?`<p class="muted">${esc(L('noReq'))}</p>`:`<div class="lgl">${[...pend,...done].map(a=>`<div class="lgi"><div><b>${esc([a.first,a.last].filter(Boolean).join(' '))}</b> <span class="badge${a.status==='pending'?'':' ink'}">${esc(L('s_'+a.status))}</span><small>${esc(L('father'))}: ${esc(a.father)} · ${esc(fmt(a.at))}</small>${a.note?`<small class="df">${esc(a.note)}</small>`:''}${a.person_id&&TF.P(a.person_id)?`<small>→ ${esc(TF.fullName(TF.P(a.person_id)))}</small>`:''}</div>${a.status==='pending'?`<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn sm" data-acc="${a.id}">${ico('plus')}${esc(L('approve'))}</button><button class="btn line sm" data-accno="${a.id}">${esc(L('reject'))}</button></div>`:''}</div>`).join('')}</div>`)}
+      body=`<p class="muted">${esc(L('accT'))}</p>${V5?`<button class="btn line sm" data-acclink="" style="margin:4px 0 12px">${ico('chat')}${esc(L('sendLink'))}</button>`:''}`+(!list?'<p class="muted">…</p>':!list.length?`<p class="muted">${esc(L('noReq'))}</p>`:`<div class="lgl">${[...pend,...done].map(a=>`<div class="lgi"><div><b>${esc([a.first,a.last].filter(Boolean).join(' '))}</b>${a.kind==='help'?` <span class="badge">${esc(L('helpBadge'))}</span>`:''} <span class="badge${a.status==='pending'?'':' ink'}">${esc(L('s_'+a.status))}</span><small>${esc(L('father'))}: ${esc(a.father)} · ${esc(fmt(a.at))}</small>${a.note?`<small class="df">${esc(a.note)}</small>`:''}${a.person_id&&TF.P(a.person_id)?`<small>→ ${esc(TF.fullName(TF.P(a.person_id)))}</small>`:''}</div>${a.status==='pending'?`<div style="display:flex;gap:8px;flex-wrap:wrap">${a.kind==='help'&&V5?`<button class="btn sm" data-acclink="${a.id}">${ico('chat')}${esc(L('sendLink'))}</button>`:`<button class="btn sm" data-acc="${a.id}">${ico('plus')}${esc(L('approve'))}</button>`}<button class="btn line sm" data-accno="${a.id}">${esc(L('reject'))}</button></div>`:''}</div>`).join('')}</div>`)}
     if(tab==='inv'){const txt=invText(invCode,invLangs);body=`<p class="muted">${esc(L('invLead'))}</p>
       <div class="card" style="margin-top:12px"><label class="f"><span>${esc(L('invCode'))}</span><input type="text" id="iv_code" autocomplete="off" value="${esc(invCode)}"></label>
       <div class="f" style="display:grid;gap:6px;margin-top:8px"><span class="muted" style="font-size:14px;font-weight:600">${esc(L('invLang'))}</span><div class="seg wrap" id="iv_l">${LANGS.map(l=>`<button data-il="${l}" class="${invLangs.includes(l)?'on':''}" aria-pressed="${invLangs.includes(l)}">${l.toUpperCase()}</button>`).join('')}</div></div>
       <pre class="ivtxt" id="iv_txt">${esc(txt)}</pre>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="iv_wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">${ico('chat')}WhatsApp</a><button class="btn line" id="iv_cp">${ico('copy')}${esc(L('copy'))}</button><button class="btn line" id="iv_img">${ico('download')}${esc(L('img'))}</button></div></div>`}
+    if(tab==='q')body=qAdminHTML();
     if(tab==='bak'){const list=cache.bak;body=`<p class="muted">${esc(L('bakT'))}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn" id="bk_now">${ico('refresh')}${esc(L('bakNow'))}</button>${list&&list.length?`<button class="btn line" id="bk_dl">${ico('download')}${esc(L('bakDl'))}</button>`:''}${SESS.main?`<button class="btn line" id="bk_in">${ico('upload')}${esc(L('imp'))}</button>`:''}</div>`+
       (!list?'<p class="muted">…</p>':!list.length?`<p class="muted">${esc(L('bakNone'))}</p>`:`<div class="lgl">${list.map(b=>`<div class="lgi"><div><b>${esc(fmt(b.at))}</b><small>${b.n} ${esc(TF.t('k_members'))}</small></div></div>`).join('')}</div>`)}
     if(tab==='log'){const {all,vis,list}=logRows();const cnt=k=>vis.filter(x=>k==='all'||logCat(x)===k).length;const nHid=all.filter(x=>x.hid).length;
@@ -320,10 +528,11 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
     if(tab==='admins'){const list=cache.admins;body+=`<div class="lgl">${(list||[]).map(a=>`<div class="lgi"><div><b>${esc(a.name)}</b>${a.main?` <span class="badge">${esc(L('mainA'))}</span>`:''}<small>${esc(fmt(a.at))}${a.by&&a.by!=='setup'?' · '+esc(a.by):''}</small></div>${SESS.main&&!a.main?`<button class="btn line sm" data-rm="${esc(a.id)}">${ico('x')}${esc(L('remove'))}</button>`:''}</div>`).join('')}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${SESS.main?`<button class="btn" id="ad_inv">${ico('plus')}${esc(L('inviteBtn'))}</button>`:''}<button class="btn line" id="ad_pass">${ico('key')}${esc(L('changePass'))}</button></div>
       ${SESS.main?`<div class="card" style="margin-top:18px"><h3>${esc(L('codeT'))}</h3><small class="muted">${esc(L('codeX'))}</small><form id="ad_code" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input type="text" id="ad_codev" minlength="6" autocomplete="off" style="flex:1;min-width:180px" placeholder="${esc(L('newcode'))}"><button class="btn">${esc(L('setCode'))}</button></form></div>`:''}
+      ${V5?`<div class="card" id="ad_res" style="margin-top:18px"><h3>${esc(L('resT'))}</h3><p class="muted">${esc(L('resX'))}</p><p class="muted" id="ad_resn"></p><button class="btn line" id="ad_resnew">${ico('key')}${esc(L('resNew'))}</button></div>`:''}
       <div class="card" style="margin-top:18px"><h3>${esc(L('linkT'))}</h3><p class="muted" style="word-break:break-all">${esc(location.origin+location.pathname)}</p><a class="btn line sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Trungu Familjar: '+location.origin+location.pathname)}">${ico('chat')}${esc(L('share'))}</a></div>`}
     return admBar(tab)+(admMob()&&admList?'':body)};
   RV.admini_after=v=>{
-    tabScroll(v);pushCard(v.querySelector('#ad_push'));
+    tabScroll(v);pushCard(v.querySelector('#ad_push'));admV5(v);
     v.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{logF=b.dataset.lf;renderView(false)});
     v.querySelector('#lg_hid')?.addEventListener('click',()=>{logHid=!logHid;renderView(false)});
     const hideIds=async(ids,h)=>{if(!ids.length)return;try{await call('tf_log_hide',{p_ids:ids,p_hide:h});(cache.log||[]).forEach(x=>{if(ids.includes(x.id))x.hid=h});renderView(false);toast(h?L('lf_hidok'):L('lf_showok'))}catch(e){toast(errText(e))}};
@@ -353,21 +562,21 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   };
   /* Meldungen: Glocke + Push */
   const NOTE={items:[],now:null,seen:+(get('tf.nseen')||0),first:true};
-  const nTxt=i=>L(i.k==='acc'?'n_acc':i.k==='fb'?'n_fb':i.sub==='bd'?'n_bd':'n_contrib');
+  const nTxt=i=>L(i.k==='acc'?'n_acc':i.k==='fb'?'n_fb':i.k==='q'?'n_q':i.k==='help'?'n_help':i.sub==='bd'?'n_bd':'n_contrib');
   const nNew=()=>NOTE.items.filter(i=>Date.parse(i.at)>NOTE.seen);
   function nPaint(){const b=document.getElementById('nbtn');if(!b)return;const n=nNew().length;b.querySelector('.nb').textContent=n>9?'9+':String(n);b.classList.toggle('has',n>0);b.setAttribute('aria-label',L('n_title')+(n?' ('+n+')':''));b.title=L('n_title')}
   async function nPoll(){if(SESS.role!=='admin')return;try{const r=await call('tf_notify');const before=new Set(NOTE.items.map(i=>i.k+i.id));NOTE.items=r.items||[];NOTE.now=r.now;
-    nCount.contrib=NOTE.items.filter(i=>i.k==='contrib').length;nCount.acc=NOTE.items.filter(i=>i.k==='acc').length;nCount.fb=NOTE.items.filter(i=>i.k==='fb').length;
+    nCount.contrib=NOTE.items.filter(i=>i.k==='contrib').length;nCount.acc=NOTE.items.filter(i=>i.k==='acc').length;nCount.fb=NOTE.items.filter(i=>i.k==='fb').length;nCount.q=NOTE.items.filter(i=>i.k==='q').length;nCount.help=NOTE.items.filter(i=>i.k==='help').length;
     const fresh=NOTE.first?[]:NOTE.items.filter(i=>!before.has(i.k+i.id)&&Date.parse(i.at)>NOTE.seen);NOTE.first=false;
     if(fresh.length){const f=fresh[0];toast(`${f.who||''} ${nTxt(f)}${f.txt&&f.k!=='fb'?': '+f.txt:''}${fresh.length>1?' (+'+(fresh.length-1)+')':''}`);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
-      if(fresh.some(i=>i.k!=='acc'))reload().catch(()=>{});if(fresh.some(i=>i.k==='acc'))cache.acc=null;
+      if(fresh.some(i=>!['acc','help','q'].includes(i.k)))reload().catch(()=>{});if(fresh.some(i=>i.k==='acc'||i.k==='help'))cache.acc=null;if(fresh.some(i=>i.k==='q'))cache.q=null;
       if(['admini','kontribute','importo','cilesimet'].includes(TF.S.view)&&!document.querySelector('.dlg'))renderView(false)}
     nPaint()}catch(e){}}
   function nOpen(){const isNew=i=>Date.parse(i.at)>NOTE.seen;const items=NOTE.items.slice(0,40);
-    dialog({title:L('n_title'),body:`<div id="n_push"></div>${!items.length?`<p class="muted" style="margin:14px 0 4px">${esc(L('n_none'))}</p>`:`<div class="nlist">${items.map(i=>`<button class="nit${isNew(i)?' new':''}" data-ngo="${i.k}">${ico(i.k==='acc'?'llogaria':i.k==='fb'?'star':'kontribute')}<span><b>${esc(i.who||'—')}</b> ${esc(nTxt(i))}${i.txt?`<small>${esc(i.txt)}</small>`:''}${i.k==='fb'&&+i.sub?`<small class="stars-s">${'★'.repeat(Math.min(5,+i.sub))}</small>`:''}<small class="muted">${esc(fmt(i.at))}</small></span></button>`).join('')}</div>`}`,
+    dialog({title:L('n_title'),body:`<div id="n_push"></div>${!items.length?`<p class="muted" style="margin:14px 0 4px">${esc(L('n_none'))}</p>`:`<div class="nlist">${items.map(i=>`<button class="nit${isNew(i)?' new':''}" data-ngo="${i.k}">${ico(i.k==='acc'||i.k==='help'?'llogaria':i.k==='fb'?'star':i.k==='q'?'chat':'kontribute')}<span><b>${esc(i.who||'—')}</b> ${esc(nTxt(i))}${i.txt?`<small>${esc(i.txt)}</small>`:''}${i.k==='fb'&&+i.sub?`<small class="stars-s">${'★'.repeat(Math.min(5,+i.sub))}</small>`:''}<small class="muted">${esc(fmt(i.at))}</small></span></button>`).join('')}</div>`}`,
       actions:[{label:TF.t('close'),kind:'line'}],
       onMount:w=>{NOTE.seen=Math.max(Date.now(),NOTE.now?Date.parse(NOTE.now):0);put('tf.nseen',NOTE.seen);nPaint();pushCard(w.querySelector('#n_push'));
-        w.querySelectorAll('[data-ngo]').forEach(b=>b.onclick=()=>{const k=b.dataset.ngo;if(k==='acc'){tab='acc';cache.acc=null}TF.go(k==='acc'?'admini':'kontribute')})}})}
+        w.querySelectorAll('[data-ngo]').forEach(b=>b.onclick=()=>{const k=b.dataset.ngo;if(k==='acc'||k==='help'){tab='acc';cache.acc=null}if(k==='q'){tab='q';cache.q=null}TF.go(['acc','help','q'].includes(k)?'admini':'kontribute')})}})}
   const VAPID='BPyJZ6-vyPDP2zWaElgh2dgYt9W05SXhMUqoDtu9q9Dwn-JKdrNI7rwiMoqsXkDWDUlMP9nA_uhvXOAI2GIuwRo';
   const b64u=x=>{const r=atob((x+'='.repeat((4-x.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/'));return Uint8Array.from(r,c=>c.charCodeAt(0))};
   const pushOK=()=>'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
@@ -394,5 +603,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   TF.navSync&&TF.navSync();TF.renderChrome&&TF.renderChrome();if(['admini','llogaria',...VIEWT].includes(TF.S.view))renderView(true);
 }
 
-document.addEventListener('DOMContentLoaded',()=>{document.body.appendChild(box);if(tok()&&mode!=='setup')boot();else render()});
+document.addEventListener('DOMContentLoaded',()=>{document.body.appendChild(box);const sp=new URLSearchParams(location.search);
+  if(V5&&sp.get('q')){qStart(sp.get('q'));return}if(V5&&sp.get('k')){linkLogin(sp.get('k'));return}
+  if(tok()&&mode!=='setup')boot();else render()});
 })();

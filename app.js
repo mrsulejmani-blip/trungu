@@ -960,7 +960,7 @@ function renderSheet(){const id=S.open,p=P(id);if(!p){closeSheet();return}
     <div class="tags"><span class="badge ink">${esc(t('gen',D.gen.get(id)))}</span>${bi!=null?`<span class="badge">${esc(t('p_branch'))}${lang==='fr'?'\u00a0:':':'} ${esc(brName(bi))}</span>`:''}${isMe?`<span class="badge">${ico('star','ico" style="width:13px;height:13px')}${esc(t('me'))}</span>`:''}</div>
     ${anc.length?`<div class="lineage" aria-label="${esc(t('p_line'))}">${anc.map(a=>`<button data-open="${esc(a)}">${esc(P(a).n)}</button><i>◆</i>`).join('')}<b>${esc(p.n)}</b></div>`:''}
   </div>
-  <div class="pf-acts" style="grid-template-columns:repeat(${act.length},minmax(0,1fr))">${act.join('')}</div>
+  <div class="pf-acts" style="grid-template-columns:repeat(${act.length},minmax(0,1fr))">${act.join('')}</div>${window.TF_sheetExtra?window.TF_sheetExtra(p):''}
   <div class="blk"><h4>${esc(t('p_parent'))}${relB}</h4><div class="pchips">${p.p&&P(p.p)?pchip(p.p):`<span class="muted">${esc(t('rootP'))}</span>`}</div></div>
   ${kidP?'':`<div class="blk"><h4>${esc(t('p_kids'))} ${ks.length?`<span class="muted">· ${ks.length}</span>`:''}${ks.length?relB:''}</h4><div class="pchips">${ks.map(pchip).join('')}
     ${p.um||p.uf?`<span class="badge">${esc(unnamedText(p))}</span>`:''}${p.unk?`<span class="badge">${esc(t('unk'))}</span>`:''}${p.nok?`<span class="badge ink">${esc(t('nok'))}</span>`:''}
