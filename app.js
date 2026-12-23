@@ -135,6 +135,8 @@ const TRX={'E shkuar në Turqi':['In die Türkei gezogen','Moved to Turkey','Par
 const MON5={de:['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'],en:['January','February','March','April','May','June','July','August','September','October','November','December'],fr:['janvier','février','mars','avril','mai','juin','juillet','août','septembre','octobre','novembre','décembre'],it:['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio','agosto','settembre','ottobre','novembre','dicembre']};
 const dLong=(d,m,y)=>{const M=(MON5[lang]||[])[m-1];if(!M)return `${d}.${String(m).padStart(2,'0')}.${y}`;return lang==='de'?`${d}. ${M} ${y}`:lang==='en'?`${d} ${M} ${y}`:lang==='fr'?`${d===1?'1er':d} ${M} ${y}`:`${d} ${M} ${y}`};
 function trText(s){s=String(s||'');if(lang==='sq'||!s)return s;const i={de:0,en:1,fr:2,it:3}[lang];if(i==null)return s;const k=s.trim();if(TRX[k])return TRX[k][i];
+  let e=k.match(/^Lindur rreth vitit (\d{4}) \(vlerësim, jo i dokumentuar\)\.?$/);
+  if(e)return [`Geboren um ${e[1]} (geschätzt, nicht belegt)`,`Born around ${e[1]} (estimate, not documented)`,`Né vers ${e[1]} (estimation, non documentée)`,`Nato intorno al ${e[1]} (stima, non documentata)`][i];
   let m=k.match(/^Bashkëshort(ja|i) (.+?), lindur (?:më (\d{1,2})\.(\d{1,2})\.(\d{4})|në vitin (\d{4}))\.?$/);
   if(m){const f=m[1]==='ja';const who=[[f?'Ehefrau':'Ehemann'],[f?'Wife':'Husband'],[f?'Épouse':'Époux'],[f?'Moglie':'Marito']][i][0];const when=m[6]?[`geboren ${m[6]}`,`born in ${m[6]}`,`née en ${m[6]}`.replace('née',f?'née':'né'),`nat${f?'a':'o'} nel ${m[6]}`][i]:[`geboren am ${dLong(+m[3],+m[4],m[5])}`,`born on ${dLong(+m[3],+m[4],m[5])}`,`${f?'née':'né'} le ${dLong(+m[3],+m[4],m[5])}`,`nat${f?'a':'o'} il ${dLong(+m[3],+m[4],m[5])}`][i];return `${who} ${m[2]}, ${when}.`}
   m=k.match(/^(Vëllai|Motra) e? ?i? ?(\S+?)(it|ës|s)?$/);if(m&&/^(Vëllai i |Motra e )/.test(k)){const f=m[1]==='Motra';const n=k.replace(/^(Vëllai i |Motra e )/,'').replace(/(it|ës)$/,'');return frEl([[f?'Schwester von ':'Bruder von '],[f?'Sister of ':'Brother of '],[f?'Sœur de ':'Frère de '],[f?'Sorella di ':'Fratello di ']][i][0]+n)}
@@ -882,9 +884,12 @@ async function uploadPhoto(id,file){try{const img=await createImageBitmap(file);
   const blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));const res=await S.assets.upload(blob);const p={...P(id),ph:res.id};if(await put(p)){toast(t('saved'));refresh()}}catch(e){toast(t('photoFail'))}}
 
 /* ---------- Formular: Person ---------- */
+/* Nachname eines neuen Kindes: vom Vater. Bei einer Tochter der Familie ab Generation 7 vom Ehemann (Nachname aus «sp») */
+const fatherOfKid=par=>{if(!par||par.g!=='f')return '';return tidy(String(spouseOf(par)||par.sp||'').replace(/\([^)]*\)/g,' '))};
+function kidLn(par){if(!par)return '';if(par.g!=='f')return par.ln||'';const g=(D.gen.get(par.id)||0)+1;if(g<7)return '';const w=fatherOfKid(par).split(/\s+/).filter(Boolean);return w.length>1?w[w.length-1]:''}
 function personForm({id,parent,setMe,draft,onSaved,title}){
   if(!S.canWrite){toast(t('readonly'));return}
-  const isNew=!id;const par0=P(parent||'');const base=id?{...P(id)}:{id:newId(),n:'',nk:'',ln:par0?(par0.g==='f'?'':par0.ln||''):'',mt:par0&&par0.g==='f'?fullName(par0):'',ft:'',res:'',job:'',cs:'',tel:'',c:Date.now(),g:'',p:parent||'',o:0,by:'',dy:'',bd:'',dd:'',pl:'',sp:'',nt:'',ph:'',um:0,uf:0,unk:false,nok:false,src:'app'};
+  const isNew=!id;const par0=P(parent||'');const base=id?{...P(id)}:{id:newId(),n:'',nk:'',ln:par0?kidLn(par0):'',mt:par0&&par0.g==='f'?fullName(par0):'',ft:par0&&par0.g==='f'?fatherOfKid(par0):'',res:'',job:'',cs:'',tel:'',c:Date.now(),g:'',p:parent||'',o:0,by:'',dy:'',bd:'',dd:'',pl:'',sp:'',nt:'',ph:'',um:0,uf:0,unk:false,nok:false,src:'app'};
   /* Entwurf auf dem Gerät: bleibt, bis gespeichert oder verworfen */
   const DKEY='pfDraft',dk=(id||'')+'|'+(parent||'');let restored=false;
   if(!draft){const sv=LS.get(DKEY,null);if(sv&&sv.k===dk&&Date.now()-(sv.at||0)<14*864e5&&sv.d){draft=sv.d;restored=true}}
@@ -989,7 +994,7 @@ function multiAdd(pid){if(!S.canWrite){toast(t('readonly'));return}
   /* ehrlich zählen: nur Gespeichertes melden, der Rest bleibt im Fenster */
   const save=async w=>{const created=[],okRows=[],bad=[];let o=Math.max(0,...kidsOf(pid).map(x=>P(x).o||0));const before={...P(pid)};
     w.querySelectorAll('.df .btn').forEach(b=>b.disabled=true);
-    for(const r of rows){const d={id:newId(),n:r.n,nk:'',ln:P(pid).g==='f'?'':(P(pid).ln||''),mt:P(pid).g==='f'?fullName(P(pid)):'',c:Date.now(),g:r.g,p:pid,o:++o,by:'',dy:'',bd:'',dd:'',pl:'',sp:'',nt:'',ph:'',um:0,uf:0,unk:false,nok:false,src:'app'};if(await put(d,true)){created.push(d.id);okRows.push(r)}else bad.push(r)}
+    for(const r of rows){const d={id:newId(),n:r.n,nk:'',ln:kidLn(P(pid)),mt:P(pid).g==='f'?fullName(P(pid)):'',ft:P(pid).g==='f'?fatherOfKid(P(pid)):'',c:Date.now(),g:r.g,p:pid,o:++o,by:'',dy:'',bd:'',dd:'',pl:'',sp:'',nt:'',ph:'',um:0,uf:0,unk:false,nok:false,src:'app'};if(await put(d,true)){created.push(d.id);okRows.push(r)}else bad.push(r)}
     w.querySelectorAll('.df .btn').forEach(b=>b.disabled=false);
     let parOk=true;if(okRows.length){const pp={...P(pid)};const m=okRows.filter(r=>r.g==='m').length,f=okRows.filter(r=>r.g==='f').length;pp.um=Math.max(0,(pp.um||0)-m);pp.uf=Math.max(0,(pp.uf||0)-f);pp.unk=false;pp.nok=false;
       if(JSON.stringify([pp.um,pp.uf,pp.unk,pp.nok])!==JSON.stringify([before.um,before.uf,before.unk,before.nok]))parOk=await put(pp,true)}
