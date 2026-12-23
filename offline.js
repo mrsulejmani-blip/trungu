@@ -19,7 +19,7 @@ const yearOnly=t=>String(t||'').replace(/(më\s+)?\b\d{1,2}\s*[.\/]\s*\d{1,2}\s*
 function familyData(full){
   const persons=[...S.P.values()].map(p=>{const q={...p};delete q.tel;delete q.ph;delete q.hid;
     if(!full&&isKid(p)){const k={hid:true,n:'Fëmijë'};KEEP.forEach(f=>{if(q[f]!==undefined&&q[f]!=='')k[f]=q[f]});return k}
-    if(!full&&TF.alive(q)&&q.bd){if(!q.by)q.by=q.bd.slice(0,4);delete q.bd}
+    if(!full&&TF.alive(q)&&q.bd){if(!q.by)q.by=q.bd.slice(0,4);delete q.bd;q.bdk=true}
     if(!full&&q.nt)q.nt=yearOnly(q.nt);return q});
   const m=S.meta||{};return {persons,meta:{title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',fams:m.fams||[]}};
 }

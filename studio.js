@@ -6,6 +6,14 @@ const kidsOf=id=>TF.kidsOf(id);
 
 /* ---------- Vorlagen (Stile) ---------- */
 const SERIF='"Cormorant Garamond",Garamond,Georgia,serif',SANS='"Inter",Arial,Helvetica,sans-serif';
+/* Textbreite messen und einpassen: eine Zeile, sonst zwei, sonst kleiner (bis 55 %) */
+let MCX=null;const tw=(txt,size,o)=>{try{MCX=MCX||document.createElement('canvas').getContext('2d');MCX.font=`${o.italic?'italic ':''}${o.weight||400} ${size}px ${o.family}`;return MCX.measureText(txt).width*1.04+(o.ls||0)*String(txt).length}catch(e){return String(txt).length*size*0.56}};
+function fitLines(txt,maxW,size,o={}){txt=String(txt||'');const sc=s=>({...o,ls:o.ratio!=null?s*o.ratio:o.ls});
+  const split=t=>{const w=t.split(' ');if(w.length<2)return null;let best=null;for(let i=1;i<w.length;i++){const a=w.slice(0,i).join(' '),b=w.slice(i).join(' ');const d=Math.abs(a.length-b.length);if(!best||d<best.d)best={a,b,d}}return [best.a,best.b]};
+  for(let s=size;s>=Math.round(size*0.55);s=Math.floor(s*0.94)){if(tw(txt,s,sc(s))<=maxW)return {lines:[txt],size:s,ratio:o.ratio||0};
+    if(!o.one){const p=split(txt);if(p&&Math.max(tw(p[0],s,sc(s)),tw(p[1],s,sc(s)))<=maxW)return {lines:p,size:s,ratio:o.ratio||0}}
+    if(s<=8)break}
+  return {lines:o.one?[txt]:(split(txt)||[txt]),size:Math.round(size*0.55),ratio:o.ratio||0}}
 const TPL={
   pema:{sq:'Pema e Jetës',de:'Baum des Lebens',d:{sq:'Pemë e vërtetë, emrat në degë',de:'Echter Baum, Namen auf den Ästen'},bg:'#F5EEDD',ink:'#2A1A12',muted:'#7A6652',acc:'#7A1424',line:'#B8923A',node:'#FFFCF5',stroke:'#C9A75A',nodeInk:'#2A1A12',br:['#7A1424','#A07C2C','#5E0F1C','#8C6A1F','#A8323F','#6B5320'],frame:'filigree',font:SERIF,tfont:SERIF,edge:'curve',lbl:'#FFFCF5',art:'oak',lay:'crown',pill:'#FFFCF5',pillInk:'#2A1A12',pillLine:'#B8923A',halo:'#FFF8EA',rad:'#2A1A12',cline:'rgba(255,248,234,.85)'},
   rrenjet:{sq:'Rrënjët & Kurora',de:'Wurzeln & Krone',d:{sq:'Të parët në rrënjë, të rinjtë në kurorë',de:'Vorfahren in den Wurzeln, die Jungen in der Krone'},bg:'#EEDDBA',ink:'#3B2410',muted:'#7A5A36',acc:'#7A1424',line:'#7A5A36',node:'#F8EED8',stroke:'#9C7A4A',nodeInk:'#3B2410',br:['#7A1424','#5B3A1A','#9C6B2E','#4A5A2A','#8C3B2E','#6B4A2A'],frame:'ornate',font:SERIF,tfont:SERIF,edge:'curve',lbl:'#F8EED8',art:'ink',lay:'crown',roots:true,pill:'#F8EED8',pillInk:'#3B2410',pillLine:'#7A5A36',halo:'#F3E6C8',rad:'#3B2410',cline:'rgba(90,58,26,.55)',paper:true},
@@ -23,7 +31,7 @@ const ART={
   aquarel:{src:TF.AS?TF.AS('art/poster_aquarel.jpg'):'art/poster_aquarel.jpg',th:TF.AS?TF.AS('art/thumb_aquarel.jpg'):'art/thumb_aquarel.jpg',w:1316,h:1024,cx:.515,cy:.83,rx:.47,ry:.78,a0:Math.PI+.3,a1:2*Math.PI-.3,r0:.2,bg:'#FDFDFD'}
 };
 const LAY={
-  crown:{sq:'Në kurorë të pemës',de:'In der Baumkrone'},
+  crown:{sq:'Në kurorën e pemës',de:'In der Baumkrone'},
   h:{sq:'Degë anash',de:'Äste quer'}, v:{sq:'Degë poshtë',de:'Äste nach unten'}, u:{sq:'Pemë që rritet',de:'Baum wächst nach oben'},
   ring:{sq:'Rrethi (si te Pema)',de:'Kreis (wie im Baum)',en:'Circle (as in the tree)',fr:'Cercle (comme dans l\'arbre)',it:'Cerchio (come nell\'albero)'},
   fan:{sq:'Gjysmërreth',de:'Halbkreis'}, sun:{sq:'Rreth i plotë',de:'Ganzer Kreis'}, gens:{sq:'Brezat',de:'Generationen'}, list:{sq:'Listë',de:'Liste'}
@@ -236,11 +244,11 @@ function contentSVG(C,T,photos){
     if(C.chainTop.length){const ct=C.chainTop.map(id=>label(P(id))).join('  ›  ');o+=`<text y="${C.full?C.R0*0.55:-C.R0*0.62}" text-anchor="middle" font-size="${Math.min(30,C.R0*0.13)}" fill="${T.bg}" opacity="0.85">${esc(ct.length>40?ct.slice(-40):ct)}</text>`}
     const rn=C.root==='*'?(TF.S.meta.village||''):label(P(C.root));
     if(C.full&&T.ring){const R=C.R+C.R*0.035,R2=C.R+C.R*0.07;o+=`<circle r="${R}" fill="none" stroke="#B8923A" stroke-width="${C.R*0.004}"/><circle r="${R2}" fill="none" stroke="#B8923A" stroke-width="${C.R*0.012}" stroke-dasharray="0 ${(C.R*0.03).toFixed(1)}" stroke-linecap="round"/>`;for(let k=0;k<24;k++){const an=k*Math.PI/12;const x=(R+R2)/2*Math.cos(an),y=(R+R2)/2*Math.sin(an),z=C.R*0.012;o+=`<path d="M${(x-z).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y-z).toFixed(1)}L${(x+z).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y+z).toFixed(1)}Z" fill="#7A1424" transform="rotate(${k*15} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}}
-    o+=C.full?`<circle r="${C.R0-12}" fill="${T.acc}"/><text text-anchor="middle" dominant-baseline="central" font-size="${Math.min(56,C.R0*0.32)}" font-weight="700" fill="${T.bg}" font-family="${T.tfont}">${esc(rn)}</text>`
-      :`<path d="M${-(C.R0-12)} 0A${C.R0-12} ${C.R0-12} 0 0 1 ${C.R0-12} 0Z" fill="${T.acc}"/><text y="${-C.R0*0.32}" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(52,C.R0*0.26)}" font-weight="700" fill="${T.bg}" font-family="${T.tfont}">${esc(rn)}</text>`;
+    o+=C.full?`<circle r="${C.R0-12}" fill="${T.acc}"/><text text-anchor="middle" dominant-baseline="central" font-size="${Math.min(56,C.R0*0.32)}" font-weight="700" fill="${T.bg}" font-family='${T.tfont}'>${esc(rn)}</text>`
+      :`<path d="M${-(C.R0-12)} 0A${C.R0-12} ${C.R0-12} 0 0 1 ${C.R0-12} 0Z" fill="${T.acc}"/><text y="${-C.R0*0.32}" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(52,C.R0*0.26)}" font-weight="700" fill="${T.bg}" font-family='${T.tfont}'>${esc(rn)}</text>`;
     o+='</g>';
   }else if(C.kind==='gens'){
-    for(const r of C.rows){if(r.type==='h')o+=`<text x="0" y="${r.y+C.fs}" font-size="${C.fs*1.45}" font-weight="700" fill="${T.acc}" font-family="${T.tfont}">${esc(r.label)}</text><text x="${C.w}" y="${r.y+C.fs}" text-anchor="end" font-size="${C.fs*0.85}" fill="${T.muted}">${r.n}</text><rect x="0" y="${r.y+C.fs*1.75}" width="${C.w}" height="2.5" fill="${T.line}"/>`;
+    for(const r of C.rows){if(r.type==='h')o+=`<text x="0" y="${r.y+C.fs}" font-size="${C.fs*1.45}" font-weight="700" fill="${T.acc}" font-family='${T.tfont}'>${esc(r.label)}</text><text x="${C.w}" y="${r.y+C.fs}" text-anchor="end" font-size="${C.fs*0.85}" fill="${T.muted}">${r.n}</text><rect x="0" y="${r.y+C.fs*1.75}" width="${C.w}" height="2.5" fill="${T.line}"/>`;
       else r.parts.forEach(pp=>{o+=`<text x="${pp.x}" y="${r.y+C.fs}" font-size="${C.fs}" fill="${T.ink}">${pp.head?`<tspan font-weight="700" fill="${T.muted}">${esc(pp.head)} </tspan>`:''}${esc(pp.names)}</text>`})}
   }else if(C.kind==='list'){
     C.lines.forEach((l,i)=>{const col=Math.floor(i/C.per),row=i%C.per;const x=col*C.colW+l.dep*26,y=row*C.lh+C.fs;
@@ -269,10 +277,15 @@ function build(photos={}){
   const dt=new Date();const months=t('months');const foot=(O.foot||'')+(O.showDate?((O.foot?'  ·  ':'')+dt.getDate()+'. '+months[dt.getMonth()]+' '+dt.getFullYear()):'');
   if(!W){const pad=Math.max(C.w,C.h)*0.08+200;W=Math.round(C.w+pad*2);H=Math.round(C.h+pad*2+Math.max(W*0.12,360))}
   const m=Math.round(Math.min(W,H)*0.06);const hasHead=O.photoPos==='head'&&famPhoto;
-  const headH=Math.round(Math.min(W,H)*(hasHead?0.2:0.13));const footH=Math.round(Math.min(W,H)*0.045);
+  let headH=Math.round(Math.min(W,H)*(hasHead?0.2:0.13));
+  /* Titel einpassen: erst auf zwei Zeilen umbrechen, dann kleiner; immer mit Abstand zum Rahmen */
+  const tsz0=Math.round(Math.min(W,H)*0.052);const ttl0=T.caps?title.toUpperCase():title;const tSz0=T.caps?Math.round(tsz0*0.78):tsz0;const tLS=T.caps?tsz0*0.08:0;
+  const side=m*1.15+W*0.025;const tMax0=hasHead?W-(m*1.15+headH*0.84+10+W*0.03)-side:W-2*side;
+  const TF_=fitLines(ttl0,tMax0,tSz0,{family:T.tfont,weight:700,italic:!!T.italic,ls:tLS,ratio:tLS/tSz0});
+  if(TF_.lines.length>1)headH+=Math.round(TF_.size*1.08);const footH=Math.round(Math.min(W,H)*0.045);
   const ax=m*1.15,ay=m*1.1+headH,aw=W-ax*2,ah=H-ay-m*1.1-footH;
   const s=Math.min(aw/C.w,ah/C.h);const ox=ax+(aw-C.w*s)/2,oy=ay+(ah-C.h*s)/2;
-  const tsz=Math.round(Math.min(W,H)*0.052);
+  const tsz=tsz0;
   let svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${T.font}'>`;
   if(EMB&&FONTCSS)svg+=`<defs><style>${FONTCSS}</style></defs>`;
   svg+=`<rect width="${W}" height="${H}" fill="${T.bg}"/>`;
@@ -281,12 +294,15 @@ function build(photos={}){
   svg+=frameSVG(T,W,H,m);
   let tx=W/2,anchor='middle';
   if(hasHead){const r=headH*0.42;const cx=ax+r+10,cy=m*1.1+headH*0.45;svg+=`<clipPath id="fp"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${famPhoto}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}" clip-path="url(#fp)" preserveAspectRatio="xMidYMid slice"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.acc}" stroke-width="${W*0.003}"/>`;tx=cx+r+W*0.03;anchor='start'}
-  const ttl=T.caps?title.toUpperCase():title;svg+=`<text x="${tx}" y="${m*1.1+headH*0.42}" text-anchor="${anchor}" font-size="${T.caps?Math.round(tsz*0.78):tsz}" font-weight="700"${T.caps?` letter-spacing="${(tsz*0.08).toFixed(1)}"`:''}${T.italic?' font-style="italic"':''} fill="${T.ink}" font-family='${T.tfont}'>${esc(ttl)}</text>`;
-  if(T.font===SERIF&&anchor==='middle')svg+=midOrn(tx,m*1.1+headH*0.42+tsz*0.5,tsz*0.0062,T.bg==='#1B0303'?'#D9B969':T.line,Math.min(W,H)*0.0012);
-  svg+=`<text x="${tx}" y="${m*1.1+headH*0.42+tsz*(T.font===SERIF&&anchor==='middle'?1.18:0.95)}" text-anchor="${anchor}" font-size="${Math.round(tsz*0.4)}" fill="${T.muted}" font-family='${SANS}' letter-spacing="${(tsz*0.02).toFixed(1)}">${esc(sub)}</text>`;
+  const tl=TF_.lines,tS=TF_.size,tLH=tS*1.08;const base=hasHead?m*1.1+headH*0.42:m*1.1+(headH-(tl.length-1)*tLH)*0.42;
+  tl.forEach((l,i)=>{svg+=`<text x="${tx}" y="${(base+i*tLH).toFixed(1)}" text-anchor="${anchor}" font-size="${tS}" font-weight="700"${T.caps?` letter-spacing="${(tS*TF_.ratio).toFixed(1)}"`:''}${T.italic?' font-style="italic"':''} fill="${T.ink}" font-family='${T.tfont}'>${esc(l)}</text>`});
+  const tEnd=base+(tl.length-1)*tLH;const k=tS/(T.caps?Math.round(tsz*0.78):tsz);
+  if(T.font===SERIF&&anchor==='middle')svg+=midOrn(tx,tEnd+tsz*0.5*k,tsz*0.0062,T.bg==='#1B0303'?'#D9B969':T.line,Math.min(W,H)*0.0012);
+  const subMax=anchor==='middle'?W-2*side:W-tx-side;const sF=fitLines(sub,subMax,Math.round(tsz*0.4),{family:SANS,weight:400,ls:tsz*0.02,one:true});
+  svg+=`<text x="${tx}" y="${(tEnd+tsz*(T.font===SERIF&&anchor==='middle'?1.18:0.95)*Math.max(.85,Math.min(1,k))).toFixed(1)}" text-anchor="${anchor}" font-size="${sF.size}" fill="${T.muted}" font-family='${SANS}' letter-spacing="${(tsz*0.02).toFixed(1)}">${esc(sF.lines[0]||'')}</text>`;
   if(T.art&&C.kind!=='crown'&&C.kind!=='ring'){const A=ART[T.art];const sc2=Math.min(aw/A.w,ah/A.h);svg+=`<image href="${artHref(T.art)}" x="${(ax+(aw-A.w*sc2)/2).toFixed(1)}" y="${(ay+(ah-A.h*sc2)/2).toFixed(1)}" width="${(A.w*sc2).toFixed(1)}" height="${(A.h*sc2).toFixed(1)}" opacity="${T.watermark||0.12}"/>`}
   svg+=`<g transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${s.toFixed(5)})">${contentSVG(C,T,photos)}</g>`;
-  if(foot)svg+=`<text x="${W/2}" y="${H-m*1.1}" text-anchor="middle" font-size="${Math.round(tsz*0.3)}" fill="${T.muted}" font-family='${SANS}'>${esc(foot)}</text>`;
+  if(foot){const fF=fitLines(foot,W-2*side,Math.round(tsz*0.3),{family:SANS,weight:400,one:true});svg+=`<text x="${W/2}" y="${H-m*1.1}" text-anchor="middle" font-size="${fF.size}" fill="${T.muted}" font-family='${SANS}'>${esc(fF.lines[0]||'')}</text>`}
   svg+='</svg>';
   const ptMin=(C.fs||26)*s*(F.mm?F.mm[0]/W*72/25.4:0.75);
   return {svg,W,H,s,pt:ptMin,n};
@@ -329,6 +345,7 @@ function ctl(){
   return `<div class="ph"><div><h1>${esc(t('po_title'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(t('po_text'))}</p></div></div>
   <div class="scroll" style="margin-bottom:16px">${PRESETS.map(p=>`<button class="chip" data-pre="${p.k}">${esc(L(p))}</button>`).join('')}</div>
   <div class="studio">
+    <button type="button" id="pvmini" class="pvmini" hidden aria-label="${esc(TF.L5('Shiko fotonë të madhe','Bild gross ansehen','View the picture large','Voir l’image en grand','Vedi l’immagine in grande'))}"></button>
     <div class="pv card"><div id="pvbox"></div><div class="pvinfo"><span id="pvinfo"></span></div>
       <div class="dl"${window.TF_dlMode==='none'?' hidden':''}><span class="pvread" id="pvread" hidden></span><button class="btn line sm" id="pvbig" hidden>${ico('zin')}${esc(TF.L5('Format më i madh','Grösseres Format','Larger format','Format plus grand','Formato più grande'))}</button>${['png','jpg','pdf','svg'].map((k,i)=>`<button class="btn ${i?'line':''} sm" data-ex="${k}">${ico('download')}${k.toUpperCase()}</button>`).join('')}</div></div>
     <div class="ctl">
@@ -369,6 +386,8 @@ let pvT=0;const BIG={a4p:'a3p',a3p:'a2p',a4l:'a3l',a3l:'a2l'};
 function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{const box=$('#pvbox');if(!box)return;const b=build({});
   box.innerHTML=b.svg.replace(/<svg ([^>]*?)width="\d+" height="\d+"/,'<svg $1width="100%" height="100%" preserveAspectRatio="xMidYMid meet"');
   box.style.aspectRatio=b.W+'/'+b.H;
+  /* kleine Vorschau oben auf dem Handy, solange das grosse Bild nicht zu sehen ist */
+  const mini=$('#pvmini');if(mini){mini.innerHTML=box.innerHTML;mini.style.aspectRatio=b.W+'/'+b.H}
   const digital=['sq','st','wd'].includes(O.fmt);const small=!digital&&b.pt<4.5;
   /* Lesbarkeit beim Drucken: ab 7 pt gut, ab 5 pt knapp, darunter zu klein */
   const rd=$('#pvread'),bg=$('#pvbig');if(rd){const lv=digital?'':b.pt>=7?'ok':b.pt>=5?'mid':'bad';rd.hidden=!lv;rd.className='pvread '+lv;
@@ -378,6 +397,9 @@ function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{const box=$('#pvbox');i
 const $=s=>document.querySelector(s);
 TF.RV.posteri=()=>{const g=TF.guard();if(g)return g;return ctl()};
 TF.RV.posteri_after=v=>{
+  {const mini=v.querySelector('#pvmini'),pv=v.querySelector('.studio .pv');if(mini&&pv&&'IntersectionObserver' in window){
+    const io=new IntersectionObserver(es=>{const e=es[0];mini.hidden=!(innerWidth<1000&&!e.isIntersecting&&e.boundingClientRect.top<0)},{threshold:0.02});io.observe(pv.querySelector('#pvbox')||pv);
+    mini.onclick=()=>pv.scrollIntoView({behavior:'smooth',block:'start'})}}
   const re=()=>{save();const y=scrollY;TF.renderView(false);scrollTo(0,y)};
   v.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=PRESETS.find(x=>x.k===b.dataset.pre);Object.assign(O,p.o);re();TF.toast(L(p))});
   v.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{O.tpl=b.dataset.tpl;O.lay=O.lay==='ring'?'ring':TPL[O.tpl].lay;if(O.lay==='v'||O.lay==='u')O.vert=true;v.querySelectorAll('[data-tpl]').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('[data-lay]').forEach(x=>x.classList.toggle('on',x.dataset.lay===O.lay));save();preview()});

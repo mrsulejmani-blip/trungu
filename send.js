@@ -1,7 +1,7 @@
 /* Plotësim: Familie schickt Ergänzungen per WhatsApp (Formular), Admin importiert sie mit einem Klick */
 (function(){
 const TF=window.TF,S=TF.S,t=TF.t,esc=TF.esc,ico=TF.ico,P=TF.P,OFF=window.TF_OFFLINE||null;
-const norm=TF.norm;
+const norm=TF.norm,L5=(...a)=>TF.L5(...a);
 /* ---------- Code für Claude: JSON → Base64url, UTF-8 sicher ---------- */
 function enc(o){const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
 function dec(c){c=c.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';const s=atob(c);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return JSON.parse(new TextDecoder().decode(b))}
@@ -85,7 +85,8 @@ function build(){const d=st();const who=TF.LS.get('sender','').trim();const err=
     Object.entries(ch).forEach(([f,[a,b]])=>{const L=t(FX.find(x=>x[0]===f)[1]);const sh=x=>f==='b'?showB(x):f==='g'?(x==='m'?'mashkull':x==='f'?'femër':x):x;lines.push(`${L}: ${sh(a)||'–'} → ${sh(b)}`)})};
   const asMsg=(p,tx)=>{o.k='msg';o.txt=tx;if(p){o.id=p.id;o.idN=TF.fullName(p)}lines=[`Lloji: Mesazh`];if(p)lines.push(`Personi: ${lbl(p.id)}`);lines.push(tx)};
   if(d.k==='add'){const par=d.par&&P(d.par);if(!par)err.push(t('dg_e_par'));
-    const rows=d.rows.filter(r=>r.n.trim()||r.ln.trim()||r.b.trim()||r.g);
+    /* der vorausgefüllte Nachname und eine leere Zeile zählen nicht als Eingabe */
+    const preLn=par&&par.g!=='f'?norm(par.ln||''):'';const rows=d.rows.filter(r=>r.n.trim()||String(r.b||'').trim()||String(r.sp||'').trim()||String(r.dy||'').trim()||(String(r.ln||'').trim()&&norm(String(r.ln).trim())!==preLn));
     if(!rows.length){
       /* keine Kinder: dann zählt, was sonst geändert wurde – niemand muss Kinder angeben */
       if(par){const oth=(d.oth||'').trim(),was=cur(par,'sp'),sh=TF.spouseShort(par)||'';
@@ -131,25 +132,30 @@ TF.RV.dergo_after=v=>{const d=st();
   v.querySelectorAll('[data-rf="n"]').forEach(i=>i.addEventListener('input',()=>{const kids=d.par?TF.kidsOf(d.par).map(id=>P(id)):[];const n=i.value.trim();const dup=n&&kids.find(k=>norm(k.n)===norm(n));i.closest('[data-r]').querySelector('.dgdup').innerHTML=dupHTML(dup)}));
   const errs=r=>{const acts=[{label:t('close'),kind:r.hint?'line':''}];if(r.hint)acts.push({label:t('dg_toFix'),icon:'edit',fn:()=>{d.k='fix';d.fid=r.hint;d.fix={};TF.renderView(false);scrollTo(0,0);return true}});
     TF.dialog({title:t('dg_e_title'),body:`<ul class="dgerr">${r.err.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`,actions:acts})};
-  const pre=fn=>()=>{read(v);const r=build();if(r.err.length){errs(r);return}
-    TF.dialog({title:t('dg_prev'),body:`<pre class="dgpre">${esc(r.txt)}</pre>`,actions:[{label:t('cancel'),kind:'line'},{label:t('dg_send'),icon:'dergo',fn:()=>{fn(r.txt);return true}}]})};
+  const pre=(fn,copy)=>()=>{read(v);const r=build();if(r.err.length){errs(r);return}
+    TF.dialog({title:t('dg_prev'),body:`<pre class="dgpre">${esc(r.txt)}</pre>`,actions:[{label:t('cancel'),kind:'line'},{label:copy?t('dg_copy'):t('dg_send'),icon:copy?'copy':'dergo',fn:()=>{fn(r.txt);return true}}]})};
   /* WhatsApp: ein echter Link, den man antippt – funktioniert im Browser, in der Android-App und im geteilten Link */
   if(!v.querySelector('#dg_go'))return;
   v.querySelector('#dg_go').onclick=()=>{read(v);const r=build();if(r.err.length){errs(r);return}waDialog(r.txt,()=>sent(r.txt))};
-  v.querySelector('#dg_copy').onclick=pre(txt=>{copyTxt(txt);sent(txt,true)});
+  v.querySelector('#dg_copy').onclick=pre(txt=>{copyTxt(txt);sent(txt,true)},true);
   v.querySelector('#dg_share')?.addEventListener('click',pre(txt=>{navigator.share({text:txt}).then(()=>sent(txt),()=>{})}));
   /* Nach dem Senden: Formular leeren; falls WhatsApp nicht geklappt hat, «nochmals senden» */
   function sent(txt,copied){S.dg=null;dropDraft();TF.renderView(false);const u=`https://wa.me/${waNum()}?text=${encodeURIComponent(txt)}`;
+    /* Nach dem Kopieren nicht danken: zuerst muss der Text noch in WhatsApp geschickt werden */
+    if(copied){setTimeout(()=>TF.dialog({title:TF.L5('Teksti u kopjua','Text ist kopiert','Text is copied','Texte copié','Testo copiato'),body:`<p><b>${esc(TF.L5('Ende nuk është dërguar.','Noch nicht geschickt.','Not sent yet.','Pas encore envoyé.','Non ancora inviato.'))}</b> ${esc(TF.L5('Tani hap WhatsApp me butonin poshtë, ngjite tekstin dhe dërgoje.','Jetzt mit dem Knopf unten WhatsApp öffnen, den Text einfügen und abschicken.','Now open WhatsApp with the button below, paste the text and send it.','Ouvrez maintenant WhatsApp avec le bouton ci-dessous, collez le texte et envoyez-le.','Ora apri WhatsApp con il pulsante qui sotto, incolla il testo e invialo.'))}</p><a class="btn big dgwa" href="https://wa.me/${esc(waNum())}" target="_blank" rel="noopener">${ico('dergo')}${esc(TF.L5('Hap WhatsApp','WhatsApp öffnen','Open WhatsApp','Ouvrir WhatsApp','Apri WhatsApp'))}</a><button class="btn line dgagain" id="dg_again_c">${ico('copy')}${esc(TF.L5('Kopjo përsëri','Nochmals kopieren','Copy again','Copier à nouveau','Copia di nuovo'))}</button>`,
+      actions:[{label:t('dg_again'),kind:'line',fn:()=>{S.dg=null;TF.renderView(false);return true}},{label:t('close')}],onMount:el=>{el.querySelector('#dg_again_c')?.addEventListener('click',()=>copyTxt(txt))}}),300);return}
     setTimeout(()=>{TF.dialog({title:t('dg_thanks'),body:`<p>${esc(t('dg_thanksT'))}</p><p class="muted" style="font-size:14px;margin:12px 0 0">${esc(TF.L5('Nuk u hap WhatsApp ose nuk u dërgua?','WhatsApp nicht aufgegangen oder nicht gesendet?','WhatsApp did not open or the message was not sent?','WhatsApp ne s\'est pas ouvert ou le message n\'est pas parti ?','WhatsApp non si è aperto o il messaggio non è partito?'))}</p>${copied?`<button class="btn line dgagain" id="dg_again_c">${ico('copy')}${esc(TF.L5('Kopjo përsëri','Nochmals kopieren','Copy again','Copier à nouveau','Copia di nuovo'))}</button>`:`<a class="btn line dgagain" href="${esc(u)}" target="_blank" rel="noopener">${ico('dergo')}${esc(TF.L5('Dërgo përsëri','Nochmals senden','Send again','Renvoyer','Invia di nuovo'))}</a>`}`,
       actions:[{label:t('dg_again'),kind:'line',fn:()=>{S.dg=null;TF.renderView(false);return true}},{label:t('close')}],onMount:el=>{el.querySelector('#dg_again_c')?.addEventListener('click',()=>copyTxt(txt))}})},copied?300:900)}};
 /* Einstieg aus dem Profil und von der Startseite */
 TF.sendFix=id=>{dropDraft();S.dg=null;const d=st();d.k='fix';d.fid=id;TF.go('dergo')};
 TF.sendKid=id=>{dropDraft();S.dg=null;const d=st();d.k='add';d.par=id;const p=P(id);d.rows[0].ln=p&&p.g!=='f'?p.ln||'':'';TF.go('dergo')};
 const _ball=TF.RV.ballina;TF.RV.ballina=()=>{const h=_ball();if(!OFF||typeof h!=='string'||!S.P.size)return h;
-  return h+`<section class="sec"><div class="card dgcta"><div><h3>${esc(t('dg_ctaT'))}</h3><p class="muted">${esc(t('dg_ctaX'))}</p></div><button class="btn" data-go="dergo">${ico('dergo')}${esc(t('dg_cta'))}</button></div></section>`};
+  /* «Mungon dikush?» gleich nach den Zahlen, nicht ganz am Schluss */
+  const cta=`<section class="sec dgcta-sec"><div class="card dgcta"><div><h3>${esc(t('dg_ctaT'))}</h3><p class="muted">${esc(t('dg_ctaX'))}</p></div><button class="btn" data-go="dergo">${ico('dergo')}${esc(t('dg_cta'))}</button></div></section>`;
+  const i=h.indexOf('<!--after-kpis-->');return i>=0?h.slice(0,i)+cta+h.slice(i):h+cta};
 
 /* ---------- Import für den Admin ---------- */
-let IMP=null;
+let IMP=null,IMP_RES=null;
 const sameV=(f,a,b)=>{a=String(a||'');b=String(b||'');if(f==='b'&&a.length===4&&b.startsWith(a))return true;return norm(a).trim()===norm(b).trim()};
 function analyse(txt){const items=[],seen=new Set();codes(txt).forEach((c,ci)=>{
   if(c.err||c.v!==1){items.push({ci,kind:'err'});return}
@@ -158,32 +164,41 @@ function analyse(txt){const items=[],seen=new Set();codes(txt).forEach((c,ci)=>{
       const k=(par||c.parN)+'|'+norm(p.n);const again=seen.has(k);seen.add(k);
       items.push({ci,kind:'add',c,p,par,dup:dup?dup.id:'',again,on:!!par&&!dup&&!again,key:ci+'_a'+i})})}
   else if(c.k==='fix'){const p=c.id&&P(c.id);Object.entries(c.ch||{}).forEach(([f,[a,b]])=>{const now=p?cur(p,f):'';const k=c.id+'|'+f+'|'+norm(b);const again=seen.has(k);seen.add(k);
-    const same=!!p&&sameV(f,b,now)&&String(now).length>=String(b).length;items.push({ci,kind:'fix',c,f,a,b,now,changed:!!p&&!sameV(f,a,now),miss:!p,again,on:!!p&&!same&&!again,same,key:ci+'_f'+f})})}
+    const same=!!p&&sameV(f,b,now)&&String(now).length>=String(b).length;const ddOld=!!p&&f==='dy'&&p.dd&&p.dd.slice(0,4)!==String(b)?p.dd:'';items.push({ci,kind:'fix',c,f,a,b,now,ddOld,changed:!!p&&!sameV(f,a,now),miss:!p,again,on:!!p&&!same&&!again,same,key:ci+'_f'+f})})}
   else items.push({ci,kind:'msg',c,key:ci+'_m'});
   if(c.note&&c.k!=='msg')items.push({ci,kind:'msg',c:{...c,txt:c.note},key:ci+'_n'})});return items}
 TF.RV.importo=()=>{const g=TF.guard();if(g)return g;
   if(!S.canWrite)return `<div class="ph"><h1>${esc(t('nav_importo'))}</h1></div><div class="empty"><h3>${esc(t('im_admin'))}</h3></div>`;
   const it=IMP?IMP.items:[];const fieldL=f=>t((FX.find(x=>x[0]===f)||[0,f])[1]);const sh=(f,x)=>f==='b'?showB(x):f==='g'?(x==='m'?t('dg_m'):x==='f'?t('dg_f'):x):x;
   const grp=[...new Set(it.map(i=>i.ci))];
+  const R=IMP_RES;
   return `<div class="ph"><div><h1>${esc(t('nav_importo'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(t('im_intro'))}</p></div></div>
+  ${R?`<div class="card imres ${R.fail?'bad':''}" id="im_res"><h3>${esc(R.fail?L5(`U ruajtën ${R.done} nga ${R.total}`,`${R.done} von ${R.total} gespeichert`,`${R.done} of ${R.total} saved`,`${R.done} sur ${R.total} enregistrés`,`${R.done} di ${R.total} salvati`):L5('U shtua në pemë','In den Baum übernommen','Added to the tree','Ajouté à l’arbre','Aggiunto all’albero'))}</h3>
+    <p>${esc(t('im_done',R.nA,R.nF))}${R.nM?' · '+esc(L5(`${R.nM} mesazhe te «Kontribute»`,`${R.nM} Nachrichten unter «Kontribute»`,`${R.nM} messages under «Kontribute»`,`${R.nM} messages sous «Kontribute»`,`${R.nM} messaggi in «Kontribute»`)):''}</p>
+    ${R.fail?`<p class="dgwarn">${esc(L5('Pjesa që nuk u ruajt është ende më poshtë dhe e zgjedhur.','Was nicht gespeichert wurde, steht unten noch und ist ausgewählt.','What was not saved is still below and selected.','Ce qui n’a pas été enregistré est encore ci-dessous et sélectionné.','Ciò che non è stato salvato è ancora qui sotto e selezionato.'))}</p>`:''}
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">${R.fail?`<button class="btn" id="im_retry">${ico('refresh')}${esc(L5('Provo përsëri pjesën tjetër','Rest nochmals versuchen','Try the rest again','Réessayer le reste','Riprova il resto'))}</button>`:''}${R.thanks?`<a class="btn wa" href="${esc(R.thanks)}" target="_blank" rel="noopener">${ico('dergo')}${esc(L5('Thuaj faleminderit','Danke sagen','Say thank you','Dire merci','Ringrazia'))}</a>`:''}${R.undo&&!R.fail?`<button class="btn line" id="im_undo">${esc(t('undo'))}</button>`:''}<button class="btn line" id="im_ok">${esc(L5('Mbyll','Schliessen','Close','Fermer','Chiudi'))}</button></div></div>`:''}
   <div class="card"><label class="f"><span>${esc(t('im_paste'))}</span><textarea id="im_tx" rows="6" placeholder="📋 TRUNGU FAMILJAR – PLOTËSIM …">${esc(IMP?IMP.txt:'')}</textarea></label>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="im_read">${ico('importo')}${esc(t('im_read'))}</button>${IMP?`<button class="btn line" id="im_clear">${esc(t('im_clear'))}</button>`:''}</div></div>
   ${IMP&&!it.length?`<div class="empty"><h3>${esc(t('im_none'))}</h3></div>`:''}
   ${grp.map(ci=>{const its=it.filter(i=>i.ci===ci);const c=its[0].c||{};return `<div class="card imc"><div class="imh"><b>${esc(c.from||'?')}</b><small class="muted">${esc(c.d||'')}${c.ver?' · '+esc(t('im_ver',c.ver)):''}</small></div>
     ${its.map(i=>{if(i.kind==='err')return `<p class="dgwarn">${esc(t('im_bad'))}</p>`;
-      if(i.kind==='msg')return `<div class="imr"><span class="badge ink">${esc(t('dg_t_msg'))}</span><p style="white-space:pre-wrap;margin:6px 0">${esc(i.c.txt||'')}</p>${i.c.id&&P(i.c.id)?`<button class="btn line sm" data-open="${esc(i.c.id)}">${esc(TF.fullName(P(i.c.id)))}</button>`:''}<p class="muted" style="font-size:13px">${esc(t('im_manual'))}</p></div>`;
+      if(i.kind==='msg')return `<div class="imr"><span class="badge ink">${esc(t('dg_t_msg'))}</span><p style="white-space:pre-wrap;margin:6px 0">${esc(i.c.txt||'')}</p>${i.c.id&&P(i.c.id)?`<button class="btn line sm" data-open="${esc(i.c.id)}">${esc(TF.fullName(P(i.c.id)))}</button>`:''}<p class="muted" style="font-size:13px">${esc(S.db?L5('Ruhet te «Kontribute» si e hapur, derisa ta shënosh të kryer.','Wird unter «Kontribute» als offen gespeichert, bis du es abhakst.','Saved under «Kontribute» as open until you tick it off.','Enregistré sous «Kontribute» comme ouvert jusqu’à ce que vous le cochiez.','Salvato in «Kontribute» come aperto finché non lo spunti.'):t('im_manual'))}</p></div>`;
       if(i.kind==='add'){const p=i.p;return `<label class="imr ck"><input type="checkbox" data-ik="${esc(i.key)}" ${i.on?'checked':''} ${i.par?'':'disabled'}><span><span class="iml"><b>${esc(p.n+(p.ln?' '+p.ln:''))}</b> · ${esc(p.g==='m'?t('dg_m'):t('dg_f'))}${p.b?' · '+esc(showB(p.b)):''}${p.sp?' · ⚭ '+esc(p.sp):''}${p.dy?' · † '+esc(p.dy):''}</span>
         <small class="muted">${i.par?esc(t('im_under',TF.fullName(P(i.par)))):esc(t('im_noPar',i.c.parN||'?'))}</small>${i.dup?`<small class="dgwarn">${esc(t('im_dup',TF.fullName(P(i.dup))))}</small>`:i.again?`<small class="dgwarn">${esc(t('im_again'))}</small>`:''}</span></label>`}
       if(i.kind==='fix')return `<label class="imr ck"><input type="checkbox" data-ik="${esc(i.key)}" ${i.on?'checked':''} ${i.miss?'disabled':''}><span><span class="iml"><b>${esc(i.c.idN||'?')}</b> · ${esc(fieldL(i.f))}: ${esc(sh(i.f,i.now)||'–')} → <b>${esc(sh(i.f,i.b))}</b></span>
-        ${i.miss?`<small class="dgwarn">${esc(t('im_miss'))}</small>`:i.again?`<small class="dgwarn">${esc(t('im_again'))}</small>`:i.same?`<small class="muted">${esc(t('im_same'))}</small>`:i.changed?`<small class="dgwarn">${esc(t('im_changed',sh(i.f,i.a)||'–'))}</small>`:''}</span></label>`}).join('')}</div>`}).join('')}
+        ${i.ddOld?`<small class="dgwarn">${esc(L5(`Data e saktë ${showB(i.ddOld)} do të zëvendësohet.`,`Das genaue Datum ${showB(i.ddOld)} wird ersetzt.`,`The exact date ${showB(i.ddOld)} will be replaced.`,`La date exacte ${showB(i.ddOld)} sera remplacée.`,`La data esatta ${showB(i.ddOld)} sarà sostituita.`))}</small>`:''}${i.miss?`<small class="dgwarn">${esc(t('im_miss'))}</small>`:i.again?`<small class="dgwarn">${esc(t('im_again'))}</small>`:i.same?`<small class="muted">${esc(t('im_same'))}</small>`:i.changed?`<small class="dgwarn">${esc(t('im_changed',sh(i.f,i.a)||'–'))}</small>`:''}</span></label>`}).join('')}</div>`}).join('')}
   ${it.some(i=>i.kind==='add'||i.kind==='fix')?`<div class="dgsend"><button class="btn big" id="im_go">${ico('plus')}${esc(t('im_apply'))}</button></div>`:''}`};
 TF.RV.importo_after=v=>{
   v.querySelector('#im_read')?.addEventListener('click',()=>{const txt=v.querySelector('#im_tx').value;IMP={txt,items:analyse(txt)};TF.renderView(false)});
   v.querySelector('#im_clear')?.addEventListener('click',()=>{IMP=null;TF.renderView(false)});
   v.querySelectorAll('[data-ik]').forEach(c=>c.onchange=()=>{const i=IMP.items.find(x=>x.key===c.dataset.ik);if(i)i.on=c.checked});
-  v.querySelector('#im_go')?.addEventListener('click',apply)};
-async function apply(){const sel=IMP.items.filter(i=>i.on&&(i.kind==='add'||i.kind==='fix'));if(!sel.length){TF.toast(t('im_nothing'));return}
-  const before=new Map(),created=[],nextO=new Map();let nA=0,nF=0;const now=Date.now();
+  v.querySelector('#im_go')?.addEventListener('click',apply);v.querySelector('#im_retry')?.addEventListener('click',apply);
+  v.querySelector('#im_ok')?.addEventListener('click',()=>{IMP_RES=null;TF.renderView(false)});
+  v.querySelector('#im_undo')?.addEventListener('click',async()=>{const u=IMP_RES&&IMP_RES.undo;IMP_RES=null;if(u)await u();else TF.renderView(false)});
+  if(IMP_RES&&IMP_RES.scroll){IMP_RES.scroll=0;setTimeout(()=>v.querySelector('#im_res')?.scrollIntoView({behavior:'smooth',block:'start'}),60)}};
+async function apply(){if(!IMP)return;const sel=IMP.items.filter(i=>i.on&&(i.kind==='add'||i.kind==='fix'));const msgs=IMP.items.filter(i=>i.kind==='msg'&&!i.saved);if(!sel.length&&!msgs.length){TF.toast(t('im_nothing'));return}
+  const btn=document.querySelector('#im_go');if(btn)btn.disabled=true;
+  const before=new Map(),created=[],nextO=new Map();let nA=0,nF=0,nM=0;const now=Date.now();const failed=new Set();const newNames=[];
   const keep=id=>{if(!before.has(id))before.set(id,{...P(id)})};
   // Ergänzungen: Reihenfolge hinten anhängen, namenlose Kinder abzählen
   for(const i of sel.filter(x=>x.kind==='add')){const par=P(i.par);if(!par)continue;const p=i.p;
@@ -193,13 +208,26 @@ async function apply(){const sel=IMP.items.filter(i=>i.on&&(i.kind==='add'||i.ki
     const doc={id:'p'+now.toString(36)+Math.random().toString(36).slice(2,7),n:p.n,ln,g:p.g,p:par.id,o,
       bd:p.b&&p.b.length===10?p.b:'',by:p.b?p.b.slice(0,4):'',dy:p.dy||'',sp:p.sp||'',cs:p.sp?'martuar':'',
       mt:par.g==='f'?TF.fullName(par):oth,ft:par.g==='f'?oth:'',src:'plotesim:'+(i.c.from||'')+':'+(i.c.d||''),c:now,t:now,um:0,uf:0,unk:false,nok:false};
-    if(await TF.put(doc)){created.push(doc.id);nA++}
-    const cnt=p.g==='f'?'uf':'um';const pr=P(par.id);if(pr&&(+pr[cnt]||0)>0){keep(pr.id);await TF.put({...pr,[cnt]:(+pr[cnt])-1})}}
-  for(const i of sel.filter(x=>x.kind==='fix')){const p=P(i.c.id);if(!p)continue;keep(p.id);const q={...P(p.id)};
-    if(i.f==='b'){q.bd=i.b.length===10?i.b:'';q.by=i.b.slice(0,4)}else if(i.f==='sp'){q.sp=i.b;q.spId='';if(i.b)q.cs='martuar'}else q[i.f]=i.b;
-    if(await TF.put(q))nF++}
-  IMP=null;TF.refresh();TF.confetti();
-  TF.toast(t('im_done',nA,nF),async()=>{for(const id of created)await TF.del(id);for(const [,d] of before)await TF.put(d);TF.refresh();TF.toast(t('restored'))})}
+    if(await TF.put(doc,true)){created.push(doc.id);nA++;i.on=false;i.done=true;newNames.push(p.n)}else{failed.add(i.key);continue}
+    const cnt=p.g==='f'?'uf':'um';const pr=P(par.id);if(pr&&(+pr[cnt]||0)>0){const was={...pr};if(await TF.put({...pr,[cnt]:(+pr[cnt])-1},true)&&!before.has(pr.id))before.set(pr.id,was)}}
+  for(const i of sel.filter(x=>x.kind==='fix')){const p=P(i.c.id);if(!p)continue;const was={...P(p.id)};const q={...was};const oldFull=TF.fullName(was);
+    if(i.f==='b'){q.bd=i.b.length===10?i.b:'';q.by=i.b.slice(0,4)}else if(i.f==='sp'){q.sp=i.b;q.spId='';if(i.b)q.cs='martuar'}
+    else if(i.f==='dy'){q.dy=i.b;if(q.dd&&q.dd.slice(0,4)!==String(i.b))q.dd='';delete q.dec}else q[i.f]=i.b;
+    if(!(await TF.put(q,true))){failed.add(i.key);continue}if(!before.has(p.id))before.set(p.id,was);nF++;i.on=false;i.done=true;
+    /* verbundene Ehepartner: beim anderen den neuen Namen mitnehmen */
+    if(i.f==='n'||i.f==='ln'){const nowFull=TF.fullName(P(p.id));for(const o of S.P.values()){if(o.id===p.id)continue;if((o.spId===p.id||was.spId===o.id)&&o.sp&&norm(o.sp)===norm(oldFull)){const ow={...o};if(await TF.put({...o,sp:nowFull},true)&&!before.has(o.id))before.set(o.id,ow)}}}}
+  /* Nachrichten und Bemerkungen als offene Beiträge speichern */
+  for(const i of msgs){if(!S.db)break;const c=i.c;const doc={id:'k'+now.toString(36)+Math.random().toString(36).slice(2,6),kind:'msg',n:c.from||'?',ln:'',g:'',nt:c.txt||'',txt:c.txt||'',pid:c.id&&P(c.id)?c.id:'',who:c.from||'',st:'pending',t:now,src:'k_src_wa'};
+    try{await S.db.doc('kontribute/'+doc.id).set(doc);i.saved=true;nM++}catch(e){failed.add(i.key)}}
+  const total=sel.length+msgs.length,done=total-failed.size;
+  IMP.items=IMP.items.filter(i=>!i.done&&!(i.kind==='msg'&&i.saved)||failed.has(i.key));if(!IMP.items.length)IMP=null;
+  TF.refresh();if(btn)btn.disabled=false;
+  const undo=created.length||before.size?()=>TF.undoAll([...created.map(id=>()=>TF.del(id)),...[...before.values()].map(d=>()=>TF.put(d))]):null;
+  const from=(sel[0]||msgs[0]||{}).c||{};
+  const thx=newNames.length||nF?L5(`Faleminderit${from.from?' '+from.from:''}! I shtova në trungun familjar${newNames.length?': '+newNames.join(', '):''}.`,`Danke${from.from?' '+from.from:''}! Ich habe es in den Stammbaum übernommen${newNames.length?': '+newNames.join(', '):''}.`,`Thank you${from.from?' '+from.from:''}! I added it to the family tree${newNames.length?': '+newNames.join(', '):''}.`,`Merci${from.from?' '+from.from:''} ! Je l’ai ajouté à l’arbre familial${newNames.length?' : '+newNames.join(', '):''}.`,`Grazie${from.from?' '+from.from:''}! L’ho aggiunto all’albero di famiglia${newNames.length?': '+newNames.join(', '):''}.`):'';
+  IMP_RES={nA,nF,nM,done,total,fail:failed.size,undo,scroll:1,thanks:thx?'https://wa.me/?text='+encodeURIComponent(thx):''};
+  TF.renderView(false);
+  if(!failed.size){TF.confetti();TF.toast(t('im_done',nA,nF),undo)}else TF.toast(L5(`U ruajtën ${done} nga ${total}`,`${done} von ${total} gespeichert`,`${done} of ${total} saved`,`${done} sur ${total} enregistrés`,`${done} di ${total} salvati`),undo,{err:1})}
 
 /* ---------- Einstellungen: WhatsApp-Nummer für Ergänzungen ---------- */
 const _cs=TF.RV.cilesimet,_csa=TF.RV.cilesimet_after;

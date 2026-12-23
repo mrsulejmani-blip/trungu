@@ -375,3 +375,67 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 @media(max-width:899px){.acts #addbtn{width:44px;min-width:44px;padding:0;justify-content:center;flex:none}}
 @media(max-width:420px){.top{gap:6px;padding-left:12px;padding-right:12px}}
 @media(max-width:400px){.top .wm{font-size:18px}.acts .lgbtn b{display:none}.acts .lgbtn{width:44px;min-width:44px;padding:0!important;justify-content:center;flex:none}}
+
+/* ===== Runde 2: Agentenbericht ===== */
+/* Namen zum Antippen */
+button.nm{border:0;font:inherit;font-weight:700;color:inherit;cursor:pointer;min-height:44px}
+button.nm:hover{box-shadow:inset 0 0 0 2px var(--gold)}
+/* Formular: Fehler, Entwurf, Verwerfen-Frage */
+.pferr{background:#FCE8EA;color:#6B0F1C;border:1px solid #F0B9C0;border-radius:12px;padding:10px 12px;font-size:15px;line-height:1.4}
+.pferr-a{margin-top:8px;display:flex;gap:8px;flex-wrap:wrap}
+:root[data-tf=dark] .pferr{background:#3A1418;color:#FFD9DE;border-color:#6B2630}
+.pfdraft{display:flex;gap:8px;align-items:center;flex-wrap:wrap;background:var(--soft);border-radius:12px;padding:8px 12px;font-size:14px}
+.pfdraft .ico{width:16px;height:16px}
+.dlg .box{position:relative}
+.dq{position:absolute;left:12px;right:12px;bottom:12px;z-index:3;background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;box-shadow:0 18px 50px rgba(0,0,0,.28);animation:bubin .18s ease-out}
+.dq p{margin:0 0 10px}.dqa{display:flex;gap:10px;flex-wrap:wrap}.dqa .btn{flex:1 1 140px}
+.dlg .box.stack .df{flex-direction:column;align-items:stretch}.dlg .box.stack .df .btn{width:100%;white-space:normal;height:auto;min-height:48px;text-align:center;justify-content:center}
+@media (max-width:640px){.dlg .df .btn.savemore{flex:1 1 100%;order:-1;white-space:normal;height:auto;min-height:48px}}
+/* Fehlermeldung unten */
+#toast.err{background:#7A1424;color:#fff}
+/* Sicherung */
+.imsum{margin:0 0 8px;padding-left:20px;line-height:1.7}.imset{background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:8px}
+.imres{border-left:6px solid #2E7D4F}.imres.bad{border-left-color:var(--red)}
+.btn.wa{background:#1F7A4D;color:#fff;border-color:#1F7A4D}.btn.wa:hover{background:#186640}
+.r-share{margin-top:12px}
+.st-more{margin-top:8px}
+.nw-all{margin-top:6px;justify-self:start}
+/* Dunkle Ansicht: Hauptknöpfe dunkelrot mit heller Schrift */
+:root[data-tf=dark] .btn:not(.line):not(.soft):not(.wa){background:#A8323F;border-color:#A8323F;color:#FFF4EC}
+:root[data-tf=dark] .btn:not(.line):not(.soft):not(.wa):hover{background:#9E2A3B;border-color:#9E2A3B}
+/* Startseite auf dem Handy: Hauptknöpfe gleich unter dem Titel, kleinerer Baum, schmale Äste */
+@media (max-width:760px){
+  .hero2 .h-txt{display:flex;flex-direction:column}
+  .hero2 .h-txt>.eyebrow{order:0}.hero2 .h-txt>h1{order:1}.hero2 .h-txt>.cta{order:2;margin-top:16px}.hero2 .h-txt>.orn{order:3}.hero2 .h-txt>.h-fams{order:4}.hero2 .h-txt>.h-meta{order:5}.hero2 .h-txt>.myline{order:6}
+  .h-tree{width:min(calc(100% + 24px),calc(40vh * 1.285));margin:0 auto}
+  .branches{grid-template-columns:minmax(0,1fr);gap:8px}
+  .card-b{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:10px;padding:12px 14px 12px 22px;border-radius:14px}
+  .card-b .stripe{width:8px}.card-b h3{font-size:19px;grid-column:1}.card-b .big{font-size:24px;margin:0;grid-column:2;grid-row:1}
+  .card-b .k{grid-column:1/-1;font-size:13px;margin-top:2px}.card-b .mini{display:none}
+  .card-b .cb-acts{grid-column:1/-1;margin-top:8px}
+}
+/* Grösste Schrift auf schmalem Handy: nichts über den Rand */
+@media (max-width:380px){
+  .prow{min-width:0}.prow .tx{min-width:0}.prow .tx b,.prow .tx small{overflow-wrap:anywhere;white-space:normal}
+  .tabbar,.tabs{min-width:0}.tab{min-width:0;flex:1 1 0;overflow:hidden}.tab span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:100%}
+  body{overflow-x:hidden}
+}
+@media (max-width:760px){
+  .hero2 .h-txt h1{font-size:clamp(40px,11.5vw,62px);margin-top:6px}.hero2 .h-txt h1 span{display:inline;margin-left:.22em}
+  .h-tree{width:min(calc(100% + 24px),calc(30vh * 1.285))}
+}
+@media (max-width:760px) and (max-height:720px){
+  .h-tree{width:min(calc(100% + 24px),calc(25vh * 1.285))}
+  .hero2 .h-txt>.eyebrow{display:none}
+  #banner{padding:8px 12px;font-size:14px}#banner .btn{min-height:40px;height:40px}
+}
+/* Grösste Schrift auf schmalem Handy: Kopfzeile passt, nichts ragt über den Rand */
+@media (max-width:420px){
+  html[data-zbig] .top{gap:3px;padding-left:8px;padding-right:8px}
+  html[data-zbig] .top .wm{font-size:13.5px;line-height:1.02;min-width:0}html[data-zbig] .top .wm b{display:block}
+  html[data-zbig] .top .acts{gap:0}
+  html[data-zbig] .top .acts .ib,html[data-zbig] .top #addbtn,html[data-zbig] .top .lgbtn{width:34px;min-width:34px;height:40px;padding:0}
+  html[data-zbig] .top #addbtn span,html[data-zbig] .top .lgbtn b{display:none}
+  html[data-zbig] .prow .tx{min-width:0}html[data-zbig] .prow .tx b{white-space:normal;overflow-wrap:anywhere}
+}
+@media (max-width:420px){html[data-zbig] .tabs .tab{padding-left:2px;padding-right:2px}html[data-zbig] .tabs .tab span{font-size:10.5px;letter-spacing:-.01em}}

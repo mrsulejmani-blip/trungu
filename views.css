@@ -386,7 +386,7 @@
 .bv-t{font-family:var(--fd);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bv-n{font-size:13px;opacity:.75;white-space:nowrap}.bv-sp{flex:1}
 .bv-stage{overflow:hidden;display:grid;place-items:center;padding:12px;touch-action:pan-y;perspective:2200px}
-.bv-stage.zoomed{overflow:auto;place-items:start center;touch-action:auto}
+.bv-stage.zoomed{overflow:auto;place-items:start start;justify-items:start;touch-action:auto}.bv-stage.zoomed .bv-book{margin:0 auto}
 .bv-sp2{display:flex;gap:0;box-shadow:0 30px 80px rgba(0,0,0,.55)}
 .bv-pg{display:block;background:#fff}
 .bv-sp2 .bv-pg+.bv-pg{box-shadow:inset 12px 0 18px -12px rgba(0,0,0,.35)}
@@ -430,3 +430,8 @@ div.card-b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .brleaf h4{font-size:15px;margin:0 0 10px;color:var(--muted)}
 #brsec .sec-h{align-items:flex-start;gap:12px;flex-wrap:wrap}
 .ringsec .seg.wrap button{min-height:40px}
+
+/* Kleine Vorschau beim Gestalten (Handy) */
+.pvmini{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 70px);right:12px;width:96px;max-height:150px;padding:0;border:2px solid var(--line,#ddd);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.28);cursor:pointer;animation:bubin .2s ease-out}
+.pvmini svg{display:block;width:100%;height:100%}
+@media (min-width:1000px){.pvmini{display:none!important}}
