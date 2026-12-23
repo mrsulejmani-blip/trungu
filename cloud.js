@@ -108,6 +108,11 @@ const L=(k,...a)=>{const lg=!box.isConnected&&window.TF&&LANGS.includes(window.T
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- Verbindung ---------- */
+Object.assign(W,{codeOut:['Mbyll të gjitha hyrjet e familjes dhe të mysafirëve (duhet të hyjnë sërish me kodin e ri)','Alle Familien- und Gast-Anmeldungen beenden (sie müssen sich mit dem neuen Code neu anmelden)','Sign out all family and guest devices (they must sign in again with the new code)','Déconnecter toutes les familles et invités (ils devront se reconnecter avec le nouveau code)','Disconnetti tutti i familiari e gli ospiti (dovranno rientrare con il nuovo codice)'],
+  codeOutOk:['Kodi u ndryshua. Të gjithë duhet të hyjnë sërish.','Code geändert. Alle müssen sich neu anmelden.','Code changed. Everyone must sign in again.','Code modifié. Tout le monde doit se reconnecter.','Codice cambiato. Tutti devono rientrare.']});
+Object.assign(W,{netT:['Nuk ka lidhje.','Keine Verbindung.','No connection.','Pas de connexion.','Nessuna connessione.'],
+  netX:['Je ende brenda. Sapo të kthehet interneti, vazhdon vetë.','Du bist noch angemeldet. Sobald das Internet wieder da ist, geht es von selbst weiter.','You are still signed in. As soon as the internet is back, it continues by itself.','Vous êtes toujours connecté. Dès qu’Internet revient, tout reprend automatiquement.','Sei ancora connesso. Appena torna internet, si riprende da solo.'],
+  netRetry:['Provo përsëri','Nochmals versuchen','Try again','Réessayer','Riprova']});
 Object.assign(W,{
  or:['ose','oder','or','ou','oppure'],
  demo:['Shiko si duket – pa kod','So sieht es aus – ohne Code','See how it looks – no code','Voir à quoi ça ressemble – sans code','Guarda com’è – senza codice'],
@@ -167,7 +172,9 @@ Object.assign(W,{
 ['codeX'].forEach(k=>{W[k]=W[k].map((s,i)=>W.codeKeep[i]+' '+s)});
 
 async function rpc(fn,args){let r;try{r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})})}catch(e){const er=new Error('net');er.code='net';throw er}
-  const tx=await r.text();if(!r.ok){let m='error';try{m=JSON.parse(tx).message||m}catch(e){}const er=new Error(m);er.code=m;throw er}return tx?JSON.parse(tx):null}
+  const tx=await r.text();if(!r.ok){let m='error';try{m=JSON.parse(tx).message||m}catch(e){}const er=new Error(m);er.code=m;throw er}
+  /* der Server meldet Fehler, die gezählt werden müssen (falscher Code), als {error:'…'} statt als Abbruch */
+  const j=tx?JSON.parse(tx):null;if(j&&typeof j==='object'&&!Array.isArray(j)&&typeof j.error==='string'&&Object.keys(j).length===1){const er=new Error(j.error);er.code=j.error;throw er}return j}
 let SESS=get(LSK);const tok=()=>SESS&&SESS.token;
 function errText(e){const c=(e&&e.code)||'';return W['e_'+c]?L('e_'+c):c==='forbidden'?L('e_admin'):(c||'Error')}
 function expired(){put(LSK,null);SESS=null;location.reload()}
@@ -388,9 +395,12 @@ function importScreen(msg,good){const main=!!(DATA&&DATA.main);const m=msg?`<p c
   box.querySelector('#imp_go')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent=L('loading');
     try{const r=await call('tf_import',{p_data:PEND});PEND=null;IMPOK=r&&r.persons||0;boot()}catch(x){importScreen(errText(x))}});
   box.querySelector('#imp_out')?.addEventListener('click',async()=>{try{await rpc('tf_logout',{p_token:tok()})}catch(e){}put(LSK,null);location.reload()})}
+/* ohne Internet, aber noch angemeldet: nicht die Anmeldung zeigen */
+function netPage(){box.innerHTML=`<div class="lg-wait lg-net"><div class="lg-wm">Trungu <b>Familjar</b></div><p><b>${esc(L('netT'))}</b></p><p>${esc(L('netX'))}</p><button type="button" class="lg-btn" id="lg_net">${esc(L('netRetry'))}</button></div>`;
+  const go=()=>{removeEventListener('online',go);boot()};addEventListener('online',go);box.querySelector('#lg_net').onclick=go}
 async function boot(){
   box.innerHTML=`<div class="lg-wait"><div class="lg-wm">Trungu <b>Familjar</b></div><p>${esc(L('loading'))}</p></div>`;
-  try{DATA=await call('tf_data');SESS={...SESS,role:DATA.role,name:DATA.name,main:DATA.main};put(LSK,SESS)}catch(e){if(e.code!=='session'){render(errText(e))}return}
+  try{DATA=await call('tf_data');SESS={...SESS,role:DATA.role,name:DATA.name,main:DATA.main};put(LSK,SESS)}catch(e){if(e.code==='net'&&tok()){netPage();return}if(e.code!=='session'){render(errText(e))}return}
   if(DATA.role==='admin'&&!(DATA.persons||[]).length){IMP=true;importScreen();return}IMP=false;
   window.TF_navAllow=v=>SESS.role==='admin'||(ALLOW[SESS.role]||ALLOW.guest).includes(v);
   window.TF_dlMode=SESS.role==='guest'?'none':SESS.role==='family'?'limited':'all';
@@ -527,7 +537,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
     if(tab==='logins'){const list=cache.logins;body=!list?'<p class="muted">…</p>':`<div class="lgl">${list.map(x=>`<div class="lgi"><div><b>${esc(x.name||'')}</b> <span class="badge ink">${esc(ROLE[x.role]||x.role)}</span><small>${esc(fmt(x.at))}</small></div></div>`).join('')}</div>`}
     if(tab==='admins'){const list=cache.admins;body+=`<div class="lgl">${(list||[]).map(a=>`<div class="lgi"><div><b>${esc(a.name)}</b>${a.main?` <span class="badge">${esc(L('mainA'))}</span>`:''}<small>${esc(fmt(a.at))}${a.by&&a.by!=='setup'?' · '+esc(a.by):''}</small></div>${SESS.main&&!a.main?`<button class="btn line sm" data-rm="${esc(a.id)}">${ico('x')}${esc(L('remove'))}</button>`:''}</div>`).join('')}</div>
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${SESS.main?`<button class="btn" id="ad_inv">${ico('plus')}${esc(L('inviteBtn'))}</button>`:''}<button class="btn line" id="ad_pass">${ico('key')}${esc(L('changePass'))}</button></div>
-      ${SESS.main?`<div class="card" style="margin-top:18px"><h3>${esc(L('codeT'))}</h3><small class="muted">${esc(L('codeX'))}</small><form id="ad_code" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input type="text" id="ad_codev" minlength="6" autocomplete="off" style="flex:1;min-width:180px" placeholder="${esc(L('newcode'))}"><button class="btn">${esc(L('setCode'))}</button></form></div>`:''}
+      ${SESS.main?`<div class="card" style="margin-top:18px"><h3>${esc(L('codeT'))}</h3><small class="muted">${esc(L('codeX'))}</small><form id="ad_code" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input type="text" id="ad_codev" minlength="6" autocomplete="off" style="flex:1;min-width:180px" placeholder="${esc(L('newcode'))}"><button class="btn">${esc(L('setCode'))}</button>${CFG.v5?`<label class="ck" style="flex-basis:100%"><input type="checkbox" id="ad_codeout"> ${esc(L('codeOut'))}</label>`:''}</form></div>`:''}
       ${V5?`<div class="card" id="ad_res" style="margin-top:18px"><h3>${esc(L('resT'))}</h3><p class="muted">${esc(L('resX'))}</p><p class="muted" id="ad_resn"></p><button class="btn line" id="ad_resnew">${ico('key')}${esc(L('resNew'))}</button></div>`:''}
       <div class="card" style="margin-top:18px"><h3>${esc(L('linkT'))}</h3><p class="muted" style="word-break:break-all">${esc(location.origin+location.pathname)}</p><a class="btn line sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Trungu Familjar: '+location.origin+location.pathname)}">${ico('chat')}${esc(L('share'))}</a></div>`}
     return admBar(tab)+(admMob()&&admList?'':body)};
@@ -558,7 +568,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
       actions:[{label:TF.t('close'),kind:'line'},{label:L('go'),fn:w=>{const n=w.querySelector('#iv_n').value.trim();if(!n)return false;call('tf_admin_invite',{p_name:n}).then(c=>{w.querySelector('#iv_out').innerHTML=`<p class="muted">${esc(L('inviteT'))}</p><p class="ivc">${esc(c)}</p><a class="btn sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Trungu Familjar\n'+location.origin+location.pathname+'\n'+L('invcode')+': '+c)}">${ico('chat')}WhatsApp</a>`}).catch(e=>toast(errText(e)));return false}}]}));
     v.querySelector('#ad_pass')?.addEventListener('click',()=>dialog({title:L('changePass'),body:`<label class="f"><span>${esc(L('oldpass'))}</span><input id="pw_o" type="password" autocomplete="current-password"></label><label class="f"><span>${esc(L('newpass'))}</span><input id="pw_n" type="password" autocomplete="new-password" minlength="8"></label>`,
       actions:[{label:TF.t('cancel'),kind:'line'},{label:TF.t('save'),fn:w=>{call('tf_pass_change',{p_old:w.querySelector('#pw_o').value,p_new:w.querySelector('#pw_n').value}).then(()=>toast(L('ok'))).catch(e=>toast(errText(e)));return true}}]}));
-    v.querySelector('#ad_code')?.addEventListener('submit',async e=>{e.preventDefault();const c=v.querySelector('#ad_codev').value;try{await call('tf_code_set',{p_code:c});v.querySelector('#ad_codev').value='';toast(L('ok'))}catch(x){toast(errText(x))}});
+    v.querySelector('#ad_code')?.addEventListener('submit',async e=>{e.preventDefault();const c=v.querySelector('#ad_codev').value;const out=!!v.querySelector('#ad_codeout')?.checked;try{await call('tf_code_set',CFG.v5?{p_code:c,p_logout:out}:{p_code:c});v.querySelector('#ad_codev').value='';toast(out?L('codeOutOk'):L('ok'))}catch(x){toast(errText(x))}});
   };
   /* Meldungen: Glocke + Push */
   const NOTE={items:[],now:null,seen:+(get('tf.nseen')||0),first:true};
@@ -596,7 +606,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
       catch(x){console.warn(x);toast(errText(x))}pushCard(el)})}
   if(SESS.role==='admin'&&!document.getElementById('nbtn')){const acts=document.querySelector('header.top .acts');const nb=document.createElement('button');nb.className='ib nbell';nb.id='nbtn';
     nb.innerHTML='<svg class="ico" viewBox="0 0 24 24"><path d="M6 16v-5a6 6 0 1 1 12 0v5l1.6 2.2H4.4Z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></svg><span class="nb">0</span>';
-    nb.onclick=nOpen;acts&&acts.insertBefore(nb,acts.querySelector('#szbtn')||acts.firstChild);nPaint();
+    nb.onclick=nOpen;acts&&acts.insertBefore(nb,acts.querySelector('#szbtn')||acts.firstChild);document.documentElement.setAttribute('data-nb','1');nPaint();
     nPoll();setInterval(()=>{if(document.visibilityState==='visible')nPoll()},20000);document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')nPoll()});
     if(pushOK())curSub().then(s=>{if(s)call('tf_push_sub',{p_sub:s.toJSON(),p_ua:navigator.userAgent}).catch(()=>{})})}
   if('serviceWorker' in navigator)navigator.serviceWorker.addEventListener('message',e=>{const d=e.data||{};if(d.tf==='go'){const h=String(d.url||'').replace(/^#/,'')||'admini';if(h==='admini'){tab='acc';cache.acc=null}TF.go(h)}});

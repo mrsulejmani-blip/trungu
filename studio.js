@@ -173,8 +173,8 @@ function crown(set,root,T,A){
     const ks=kidsIn(id,set);const tot=ks.reduce((q,k)=>q+lv.get(k),0)||1;let b=s;ks.forEach(k=>{const sp=(e-s)*lv.get(k)/tot;place(k,b,b+sp,dd+1,[x,y]);b+=sp})};
   const center=[cx,cyT];
   if(root==='*'){const tot=roots.reduce((x,r)=>x+lv.get(r),0);let b=A.a0;roots.forEach(r=>{const sp=(A.a1-A.a0)*lv.get(r)/tot;place(r,b,b+sp,1,center);b+=sp})}
-  else{const ks=kidsIn(root,set);const tot=ks.reduce((q,k)=>q+lv.get(k),0)||1;let b=A.a0;ks.forEach(k=>{const sp=(A.a1-A.a0)*lv.get(k)/tot;place(k,b,b+sp,1,center);b+=sp});
-    trunk.push({id:root,x:cx,y:cyT,fs:chainTop.length>3?Math.min(base*2.1,(H*0.975-cyT)/(chainTop.length+0.35)/1.3):base*2.1,cls:'root '+meCls(root)})}
+  else{/* im Buch: jedes Kind der Wurzel bekommt genug Platz, auch kleine Äste neben grossen */const lw=k=>bk?Math.max(4,lv.get(k)):lv.get(k);const ks=kidsIn(root,set);const tot=ks.reduce((q,k)=>q+lw(k),0)||1;let b=A.a0;ks.forEach(k=>{const sp=(A.a1-A.a0)*lw(k)/tot;place(k,b,b+sp,1,center);b+=sp});
+    trunk.push({id:root,x:cx,y:cyT,fs:chainTop.length>3?Math.min(base*2.1,(H*0.975-cyT)/(chainTop.length+0.35)/(bk?2:1.3)):base*2.1,cls:'root '+meCls(root)})}
   // Vorfahren mit nur einem Kind: am Stamm und in den Wurzeln, der älteste ganz unten
   const below=H*0.975-cyT;chainTop.slice().reverse().forEach((id,i,arr)=>{const gap=below/(arr.length+0.35);trunk.push({id,x:cx,y:cyT+gap*(i+1),fs:Math.min(base*(1.9-i*0.08),gap/(bk?2:1.62)),cls:'old '+meCls(id)})});
   {const top=trunk.find(x=>!TF.epOf(x.id));const sib=top&&TF.coGroup?TF.coGroup(top.id).filter(x=>x!==top.id&&set.has(x)):[];
@@ -330,16 +330,19 @@ function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf);if(jsP
   jsPDFp=new Promise((ok,no)=>{const s=document.createElement('script');s.src=(window.TF_AS||(x=>x))('vendor/jspdf.umd.min.js');s.onload=()=>window.jspdf?ok(window.jspdf):no(new Error('jspdf'));s.onerror=()=>{jsPDFp=null;no(new Error('jspdf'))};document.head.appendChild(s)});return jsPDFp}
 window.TF_loadJsPDF=loadJsPDF;
 const fname=ext=>{const fam=(TF.S.meta.title||'Familja').replace(/[^\p{L}\p{N} _.-]/gu,'').trim();return `Trungu Familjar - ${fam} - ${L(TPL[O.tpl])} - ${L(LAY[O.lay])}.${ext}`.replace(/&/g,'dhe').replace(/[^\p{L}\p{N} _.-]/gu,'')};
-async function exportAs(kind,btn){const old=btn.innerHTML;btn.disabled=true;btn.textContent=t('po_wait');
+async function exportAs(kind,btn){if(TF.shareChoice&&TF.S.canWrite&&!window.TF_OFFLINE&&!exportAs.go){TF.shareChoice(()=>{exportAs.go='share';exportAs(kind,btn).finally(()=>{exportAs.go=''})},()=>{exportAs.go='priv';exportAs(kind,btn).finally(()=>{exportAs.go=''})});return}
+  const mode=exportAs.go||'';const fname0=fname;const fnameX=ext=>mode==='priv'?TF.privName(fname0(ext)):fname0(ext);const run=async()=>{
+  const old=btn.innerHTML;btn.disabled=true;btn.textContent=t('po_wait');
   try{
-    if(kind==='svg'){const ph=await blobPhotos();await prepEmbed();EMB=true;let sv;try{sv=build(ph).svg}finally{EMB=false}await TF.saveFile(fname('svg'),sv)}
-    else if(kind==='png'||kind==='jpg'){const {canvas}=await raster();const blob=await new Promise(r=>canvas.toBlob(r,kind==='png'?'image/png':'image/jpeg',0.92));await TF.saveFile(fname(kind),blob)}
+    if(kind==='svg'){const ph=await blobPhotos();await prepEmbed();EMB=true;let sv;try{sv=build(ph).svg}finally{EMB=false}await TF.saveFile(fnameX('svg'),sv)}
+    else if(kind==='png'||kind==='jpg'){const {canvas}=await raster();const blob=await new Promise(r=>canvas.toBlob(r,kind==='png'?'image/png':'image/jpeg',0.92));await TF.saveFile(fnameX(kind),blob)}
     else if(kind==='pdf'){const [{canvas,b},lib]=await Promise.all([raster(),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];
       const doc=new lib.jsPDF({orientation:mm[0]>mm[1]?'l':'p',unit:'mm',format:[mm[0],mm[1]]});doc.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,mm[0],mm[1]);
-      await TF.saveFile(fname('pdf'),doc.output('blob'))}
+      await TF.saveFile(fnameX('pdf'),doc.output('blob'))}
     TF.confetti();
   }catch(e){TF.toast(t('dlFail'))}
-  btn.disabled=false;btn.innerHTML=old}
+  btn.disabled=false;btn.innerHTML=old};
+  return mode==='share'&&TF.withShare?TF.withShare(run):run()}
 window.TF_poster={build,raster,O,TPL,FMT,LAY,setPhoto:p=>{famPhoto=p;famHead=null}};
 
 /* ---------- Seite ---------- */

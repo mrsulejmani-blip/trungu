@@ -435,3 +435,13 @@ div.card-b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 .pvmini{position:fixed;z-index:40;top:calc(env(safe-area-inset-top,0px) + 70px);right:12px;width:96px;max-height:150px;padding:0;border:2px solid var(--line,#ddd);border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 10px 28px rgba(0,0,0,.28);cursor:pointer;animation:bubin .2s ease-out}
 .pvmini svg{display:block;width:100%;height:100%}
 @media (min-width:1000px){.pvmini{display:none!important}}
+
+/* Runde 5: Filter auf dem Handy unten in zwei Spalten, Weg im Kreis in einer Zeile */
+.tfil .fdone{display:none}
+@media(max-width:899px){
+  .tfil.open{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));top:auto;bottom:10px;max-height:min(60%,calc(100% - 130px));overflow:auto;gap:8px 10px;padding:12px}
+  .tfil .fchips,.tfil .fdone{grid-column:1/-1}.tfil .fdone{display:grid}.tfil .fdone .btn{min-height:44px;justify-content:center}
+  .tfil .fl{min-width:0}.tfil .fl .frow{flex-wrap:nowrap}.tfil .chip.from{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .treewrap .crumbs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:calc(100% - 100px);scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
+  .treewrap .crumbs::-webkit-scrollbar{display:none}.treewrap .crumbs>*{flex:none}
+}

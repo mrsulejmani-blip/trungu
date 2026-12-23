@@ -99,7 +99,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .h-txt .cta{display:grid;grid-template-columns:repeat(2,minmax(0,max-content));gap:10px;margin-top:28px}
 .h-txt .cta .btn{padding:0 18px}
 .h-tree{position:relative;width:calc(100% + clamp(18px,3vw,36px));margin-right:calc(-1*clamp(18px,3vw,36px));aspect-ratio:1316/1024;user-select:none;-webkit-user-select:none}
-.h-tree .sway{position:absolute;inset:0;transform-origin:50% 92%;animation:sway 9s ease-in-out infinite alternate}
+.h-tree .sway{position:absolute;inset:0;transform-origin:50% 92%;animation:sway 9s ease-in-out infinite alternate;isolation:isolate}
 @keyframes sway{from{transform:rotate(-.3deg)}to{transform:rotate(.3deg)}}
 .h-tree img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
 .h-tree .t-light{mix-blend-mode:multiply;-webkit-mask-image:linear-gradient(to top,#000 40%,transparent 60%);mask-image:linear-gradient(to top,#000 40%,transparent 60%);-webkit-mask-size:100% 250%;mask-size:100% 250%;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat;-webkit-mask-position:0 100%;mask-position:0 100%}
@@ -485,13 +485,14 @@ button.nm:hover{box-shadow:inset 0 0 0 2px var(--gold)}
 @keyframes saP{to{box-shadow:0 0 26px 10px rgba(255,214,120,.9),0 0 110px 36px rgba(212,178,106,.4)}}
 .sa-ray{position:absolute;left:50%;bottom:13%;width:2px;margin-left:-1px;height:0;background:linear-gradient(to top,#FFE7A6,rgba(255,231,166,0));transition:height 1.3s cubic-bezier(.3,.7,.2,1),opacity .8s}
 .sa.s2 .sa-ray{height:62vh}.sa.s3 .sa-ray{opacity:0}
-.sa-tree{position:absolute;inset:0;display:grid;place-items:end center;padding-bottom:8vh;pointer-events:none}
-.sa-tree img{height:min(80vh,820px);max-width:94vw;object-fit:contain;mix-blend-mode:lighten;-webkit-mask-image:radial-gradient(ellipse 48% 50% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 48% 50% at 50% 50%,#000 62%,transparent 100%);opacity:0;transform:scale(.9);clip-path:inset(100% 0 0 0);transition:opacity 1.4s,transform 2.2s cubic-bezier(.2,.7,.2,1),clip-path 1.9s cubic-bezier(.4,0,.2,1)}
+.sa-tree{position:absolute;inset:0;display:block;padding:0;pointer-events:none}
+.sa-tree img{--saw:min(125vw,1000px,calc(78vh / var(--zf,1) * 1.285));position:absolute;left:50%;bottom:calc(13vh / var(--zf,1) - 10px);width:var(--saw);margin-left:calc(var(--saw) / -2);height:auto;max-width:none;object-fit:contain;transform-origin:50% 100%;mix-blend-mode:lighten;-webkit-mask-image:radial-gradient(ellipse 48% 50% at 50% 50%,#000 62%,transparent 100%);mask-image:radial-gradient(ellipse 48% 50% at 50% 50%,#000 62%,transparent 100%);opacity:0;transform:scale(.9);clip-path:inset(100% 0 0 0);transition:opacity 1.4s,transform 2.2s cubic-bezier(.2,.7,.2,1),clip-path 1.9s cubic-bezier(.4,0,.2,1)}
 .sa.s2 .sa-tree img{opacity:.9;transform:none;clip-path:inset(0 0 0 0)}.sa.s25 .sa-tree img{opacity:.42;transition:opacity 1.2s}.sa.s3 .sa-tree img{opacity:.35}
-.sa-line{position:absolute;left:50%;bottom:16vh;height:min(62vh,640px);transform:translateX(-50%);display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:center;width:92vw;pointer-events:none}.sa-line.few{justify-content:flex-start;gap:2.4vh}
+.sa-line{position:absolute;left:50%;bottom:calc(16vh / var(--zf,1));height:min(calc(62vh / var(--zf,1)),640px);transform:translateX(-50%);display:flex;flex-direction:column-reverse;justify-content:space-between;align-items:center;width:92vw;pointer-events:none}.sa-line.few{justify-content:flex-start;gap:2.4vh}
 .sa-nm{font-family:var(--fd);font-weight:700;font-size:clamp(19px,4.2vw,30px);line-height:1.1;color:#FFE7A6;text-shadow:0 0 4px #000,0 0 12px rgba(0,0,0,.95),0 0 22px rgba(255,190,90,.45);opacity:0;transform:translateY(10px) scale(.96);transition:opacity .5s,transform .5s}
-.sa-nm.on{opacity:1;transform:none}.sa-nm.old{opacity:.6}.sa-nm.me{font-size:clamp(24px,5.4vw,38px);color:#FFF4D6}
-.sa-kids{display:flex;gap:18px;justify-content:center;flex-wrap:wrap}.sa-nm.kid{font-size:clamp(17px,3.6vw,24px)}
+.sa-nm.on{opacity:1;transform:none}.sa-nm.old{opacity:.92}.sa-nm.me{font-size:clamp(24px,5.4vw,38px);color:#FFF4D6}
+.sa-kids{display:flex;gap:6px 18px;justify-content:center;flex-wrap:wrap;max-width:min(92vw,720px)}.sa-nm.kid{font-size:clamp(17px,3.6vw,24px)}.sa-kids.many{gap:4px 12px}.sa-kids.many .sa-nm.kid{font-size:clamp(15px,3.1vw,21px)}.sa-nm.gk{font-family:var(--fb,inherit);font-weight:600;font-size:clamp(13px,2.8vw,17px);color:#F3E2BE;letter-spacing:.02em}
+@media (max-height:480px){.sa-nm{font-size:clamp(14px,2.6vw,20px)}.sa-nm.me{font-size:clamp(17px,3.2vw,24px)}.sa-nm.kid,.sa-kids.many .sa-nm.kid{font-size:clamp(12px,2.2vw,16px)}.sa-hi{font-size:clamp(22px,4.4vw,34px);top:4%}.sa-line{bottom:calc(12vh / var(--zf,1));height:min(calc(70vh / var(--zf,1)),640px)}}
 .sa-hi{position:absolute;left:0;right:0;top:10%;text-align:center;font-family:var(--fd);font-weight:700;font-size:clamp(30px,7vw,56px);color:#FFF4D6;text-shadow:0 0 22px rgba(255,200,100,.65);opacity:0;transform:scale(.96);transition:opacity .8s,transform .8s;padding:0 16px}
 .sa.s3 .sa-hi{opacity:1;transform:none}
 .sa-skip{position:absolute;right:16px;bottom:max(14px,env(safe-area-inset-bottom));font-size:13px;color:rgba(243,226,190,.6)}
@@ -606,3 +607,44 @@ html[data-demo] #banner,html[data-demo] .fbcard,html[data-demo] #h_fb,html[data-
 html[data-demo] #view{padding-bottom:84px}
 #tfLogin a.lg-btn{display:flex;align-items:center;justify-content:center;text-decoration:none}
 @media(max-width:380px){.demobar{font-size:12px;gap:6px}.demobar button{padding:6px 10px}}
+
+/* Startseite am PC: die vier Hauptknöpfe vor der eigenen Linie (Runde 5) */
+@media (min-width:761px){.hero2 .h-txt{display:flex;flex-direction:column;align-items:flex-start}.hero2 .h-txt>.myline{order:2;align-self:stretch}.hero2 .h-txt>h1,.hero2 .h-txt>.h-fams,.hero2 .h-txt>.h-meta{align-self:stretch}}
+/* Menü «Më shumë»: lange Wörter trennen */
+.pick.moremenu button{padding-left:8px;padding-right:6px;gap:8px}.pick.moremenu button span{min-width:0;overflow-wrap:break-word;hyphens:auto;-webkit-hyphens:auto;font-size:15px}.pick.moremenu button b{font-size:15px}
+/* Menü am Laptop: niedrige Fenster */
+@media (min-width:901px) and (max-height:960px){.rail{padding-top:14px;padding-bottom:10px}.rail .wm{font-size:24px}#railnav{gap:0!important}.rail .nav{min-height:38px}.rail .foot{gap:6px}}
+@media (min-width:901px) and (max-height:760px){.rail .nav{min-height:33px}}
+
+/* Profil-Zeichen im Baum: gleich gross antippbar, egal wie gross der Baum ist */
+.nd .pi .pis{transform:scale(var(--ik,1));transition:transform .15s}
+
+/* Online als Admin auf dem Handy: oben nur Suche, Glocke und Plus */
+@media(max-width:899px){html[data-nb] header.top #szbtn,html[data-nb] header.top #thbtn,html[data-nb] header.top #lang2{display:none}}
+.mm-set{display:grid;gap:12px;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}.mm-row{display:grid;gap:6px}.mm-row b{font-size:14px}.mm-set .seg.wrap{flex-wrap:wrap}.mm-set .szw{display:grid;gap:8px}
+
+/* Gemerkte Korrekturen: Balken auf jeder Seite */
+.fxbar.fxg{position:fixed;z-index:70;left:12px;right:12px;bottom:calc(80px + env(safe-area-inset-bottom));margin:0;top:auto;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+@media(min-width:900px){.fxbar.fxg{left:auto;right:28px;bottom:24px;max-width:440px}}
+.pfdead{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;padding:0 4px;border:0;background:transparent;color:var(--muted);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+.pchip.more{font-weight:700;color:var(--red)}
+
+/* Profil: vier Knöpfe auf dem Handy und bei grosser Schrift zwei und zwei */
+@media(max-width:600px){.pf-acts{grid-template-columns:repeat(2,minmax(0,1fr))!important}}
+html[data-zbig] .pf-acts{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+
+#moreTab{position:relative}#moreTab .tdot{position:absolute;top:4px;right:calc(50% - 22px);min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--red);color:#fff;font-size:11px;font-weight:800;line-height:18px;text-align:center}
+.moremenu small.kopen{color:var(--red);font-weight:700}
+.busy{position:fixed;inset:0;z-index:300;display:grid;place-items:center;background:rgba(10,6,4,.55);backdrop-filter:blur(2px)}
+.busy-b{display:grid;justify-items:center;gap:10px;padding:26px 28px;border-radius:20px;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35);max-width:min(92vw,380px);text-align:center}
+.busy-b b{font-size:18px}.busy-r{width:38px;height:38px;border-radius:50%;border:4px solid var(--line);border-top-color:var(--red);animation:busyR .9s linear infinite}
+@keyframes busyR{to{transform:rotate(360deg)}}
+#addbtn{min-height:44px}
+
+.fixl{margin:8px 0;padding-left:18px;display:grid;gap:4px}
+
+/* Buch: Knopf «Inhalt» hell beschriften; auf dem Handy Platz für die Seitenzahl; quer schieben */
+.bv-top .btn.line{color:#f4ead8}
+@media(max-width:600px){.bv-top .bv-t{display:none}.bv-top .bv-n{flex:none}}
+.bv-stage.low{touch-action:pan-y;overflow:auto;align-items:flex-start}
+.mm-set .seg{display:flex;flex-direction:row;flex-wrap:wrap;gap:4px}.mm-set .seg button{flex:1 1 auto}
