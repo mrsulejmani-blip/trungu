@@ -9,16 +9,17 @@ const BIN=['art/poster_oak.jpg','art/tree_gold_hero.jpg','art/poster_gold.jpg','
 const toData=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})};
 const dstr=()=>{const d=new Date();return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`};
 
-/* Öffentliche Familien-Version: Kinder unter 18 nur als «Fëmijë» (auch nicht im Hintergrund),
-   ganze Daten in Notizen nur mit Jahr. Ohne Jahrgang wird das Alter über die Eltern geschätzt (eher jünger). */
+/* Familien-Version: Kinder unter 18 mit Namen (Wunsch von Admin, 23.12.2026), aber ohne Geburtsdaten, Jahrgang, Orte,
+   Notizen und Ehepartner. Gäste in der Login-Version sehen Kinder weiterhin nur als «Fëmijë» (das regelt der Server).
+   Ganze Daten in Notizen nur mit Jahr. Ohne Jahrgang wird das Alter über die Eltern geschätzt (eher jünger). */
 const YR=new Date().getFullYear();
 function estYear(p){if(p.by)return +p.by;if(p.bd)return +p.bd.slice(0,4);let c=p,k=0;while(c&&c.p&&S.P.has(c.p)&&k<12){c=S.P.get(c.p);k++;const y=c.by||(c.bd?c.bd.slice(0,4):'');if(y)return +y+28*k}return 0}
 const isKid=p=>TF.alive(p)&&estYear(p)>YR-18;
-const KEEP=['id','p','g','o','ln','sib','um','uf','nok','unk'];
+const KEEP=['id','p','g','o','n','nk','ln','mt','ft','mo','sib','um','uf','nok','unk'];
 const yearOnly=t=>String(t||'').replace(/(më\s+)?\b\d{1,2}\s*[.\/]\s*\d{1,2}\s*[.\/]\s*(\d{4})\b/g,(m,me,y)=>me?'në vitin '+y:y);
 function familyData(full){
   const persons=[...S.P.values()].map(p=>{const q={...p};delete q.tel;delete q.ph;delete q.hid;
-    if(!full&&isKid(p)){const k={hid:true,n:'Fëmijë'};KEEP.forEach(f=>{if(q[f]!==undefined&&q[f]!=='')k[f]=q[f]});return k}
+    if(!full&&isKid(p)){const k={kid:true};KEEP.forEach(f=>{if(q[f]!==undefined&&q[f]!=='')k[f]=q[f]});if(q.bd)k.bdk=true;return k}
     if(!full&&TF.alive(q)&&q.bd){if(!q.by)q.by=q.bd.slice(0,4);delete q.bd;q.bdk=true}
     if(!full&&q.nt)q.nt=yearOnly(q.nt);return q});
   const m=S.meta||{};return {persons,meta:{title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',fams:m.fams||[]}};
