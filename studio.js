@@ -51,7 +51,7 @@ const PRESETS=[
   {k:'gens',sq:'Brezat A4',de:'Generationen A4',o:{tpl:'minimal',lay:'gens',fmt:'a4p',names:'first'}}
 ];
 const L=(o)=>{if(o[TF.lang])return o[TF.lang];if(TF.lang==='sq')return o.sq;const x=window.TF_DE2&&window.TF_DE2[o.de];const i={en:0,fr:1,it:2}[TF.lang];return x&&i!=null?x[i]:o.de};
-const O=Object.assign({ringTpl:'sonnenrad',colorBy:'br',fam:'all',alive:false,spouses:true,tpl:'pema',lay:'crown',fmt:'a3l',names:'first',years:true,nick:false,unnamed:true,vert:true,photos:false,scope:'all',from:'',depth:0,
+const O=Object.assign({ringTpl:'sonnenrad',colorBy:'br',fam:'all',alive:false,spouses:true,tpl:'pema',lay:'crown',fmt:'a2l',names:'first',years:true,nick:false,unnamed:true,vert:true,photos:false,scope:'all',from:'',depth:0,
   title:'',sub:'',foot:'',showDate:true,photoPos:'head',edge:'auto',node:'box'},TF.LS.get('poster',{}));
 if(!TPL[O.tpl]){O.tpl='pema';O.lay='crown'}if(!LAY[O.lay])O.lay=TPL[O.tpl].lay;
 let famPhoto=null; // Familienfoto, nur im Speicher
@@ -330,7 +330,7 @@ function ctl(){
   <div class="scroll" style="margin-bottom:16px">${PRESETS.map(p=>`<button class="chip" data-pre="${p.k}">${esc(L(p))}</button>`).join('')}</div>
   <div class="studio">
     <div class="pv card"><div id="pvbox"></div><div class="pvinfo"><span id="pvinfo"></span></div>
-      <div class="dl"${window.TF_dlMode==='none'?' hidden':''}>${['png','jpg','pdf','svg'].map((k,i)=>`<button class="btn ${i?'line':''} sm" data-ex="${k}">${ico('download')}${k.toUpperCase()}</button>`).join('')}</div></div>
+      <div class="dl"${window.TF_dlMode==='none'?' hidden':''}><span class="pvread" id="pvread" hidden></span><button class="btn line sm" id="pvbig" hidden>${ico('zin')}${esc(TF.L5('Format më i madh','Grösseres Format','Larger format','Format plus grand','Formato più grande'))}</button>${['png','jpg','pdf','svg'].map((k,i)=>`<button class="btn ${i?'line':''} sm" data-ex="${k}">${ico('download')}${k.toUpperCase()}</button>`).join('')}</div></div>
     <div class="ctl">
       <section class="startsec"><h4>${esc(t('po_start'))}</h4><p class="muted" style="font-size:13.5px;margin:0 0 10px">${esc(t('po_startT'))}</p>
         ${(()=>{const sid=(O.scope==='from'||O.scope==='line')&&P(O.from)?O.from:'';const d=D();const r=P(d.root);
@@ -365,11 +365,16 @@ function ctl(){
     </div>
   </div>`;
 }
-let pvT=0;
+let pvT=0;const BIG={a4p:'a3p',a3p:'a2p',a4l:'a3l',a3l:'a2l'};
 function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{const box=$('#pvbox');if(!box)return;const b=build({});
   box.innerHTML=b.svg.replace(/<svg ([^>]*?)width="\d+" height="\d+"/,'<svg $1width="100%" height="100%" preserveAspectRatio="xMidYMid meet"');
   box.style.aspectRatio=b.W+'/'+b.H;
-  const digital=['sq','st','wd'].includes(O.fmt);const small=!digital&&b.pt<4.5;$('#pvinfo').innerHTML=`${esc(b.n)} ${esc(TF.L5('anëtarë','Personen','people','personnes','persone'))} · ${b.W}×${b.H} px`+(digital?` · ${esc(t('po_screen'))}`:` · ${esc(t('po_font'))}: <b class="${small?'warn':''}">${b.pt.toFixed(1)} pt</b>${small?' · '+esc(t('po_small')):''}`)},60)}
+  const digital=['sq','st','wd'].includes(O.fmt);const small=!digital&&b.pt<4.5;
+  /* Lesbarkeit beim Drucken: ab 7 pt gut, ab 5 pt knapp, darunter zu klein */
+  const rd=$('#pvread'),bg=$('#pvbig');if(rd){const lv=digital?'':b.pt>=7?'ok':b.pt>=5?'mid':'bad';rd.hidden=!lv;rd.className='pvread '+lv;
+    rd.textContent=lv==='ok'?TF.L5('Emrat lexohen mirë','Gut lesbar','Easy to read','Bien lisible','Ben leggibile'):lv==='mid'?TF.L5('Emrat lexohen me vështirësi','Knapp lesbar','Barely readable','Tout juste lisible','Appena leggibile'):TF.L5('Emrat janë shumë të vegjël','Zu klein','Too small','Trop petit','Troppo piccolo');
+    const nx=BIG[O.fmt];if(bg){bg.hidden=!(lv&&lv!=='ok'&&nx);bg.onclick=()=>{O.fmt=nx;save();document.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x.dataset.fmt===nx));preview()}}}
+  $('#pvinfo').innerHTML=`${esc(b.n)} ${esc(TF.L5('anëtarë','Personen','people','personnes','persone'))} · ${b.W}×${b.H} px`+(digital?` · ${esc(t('po_screen'))}`:` · ${esc(t('po_font'))}: <b class="${small?'warn':''}">${b.pt.toFixed(1)} pt</b>${small?' · '+esc(t('po_small')):''}`)},60)}
 const $=s=>document.querySelector(s);
 TF.RV.posteri=()=>{const g=TF.guard();if(g)return g;return ctl()};
 TF.RV.posteri_after=v=>{

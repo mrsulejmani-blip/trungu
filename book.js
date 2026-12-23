@@ -313,8 +313,9 @@ TF.RV.libri=()=>{const g=TF.guard();if(g)return g;
   const ids=members();const gens=generations(ids);const fam=famName();const st=STY[B.style];
   const cbg=`rgb(${st.cover.join(',')})`,cink=`rgb(${st.coverInk.join(',')})`;
   return `<div class="ph"><div><h1>${esc(t('bk_title'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(t('bk_text'))}</p></div></div>
+  <div class="bk-top"><button class="btn big" id="bk_go2" style="min-height:56px;font-size:16px">${ico('book')}${esc(BL().view)}</button><span class="muted" id="bk_st2" style="font-size:14px"></span></div>
   <div class="bookwrap">
-    <div class="bcover ${st.frame==='filigree'?'fil':''}" style="background:${cbg};color:${cink}"><div class="bc-in">${coverPhoto?`<img src="${coverPhoto}" alt="">`:`<img class="bc-art${st.plate?' plate':''}" src="${window.TF_artSrc?window.TF_artSrc(st.art):''}" alt="">`}
+    <div class="bcover tap ${st.frame==='filigree'?'fil':''}" id="bk_cov" role="button" tabindex="0" aria-label="${esc(BL().view)}" style="background:${cbg};color:${cink}"><div class="bc-in">${coverPhoto?`<img src="${coverPhoto}" alt="">`:`<img class="bc-art${st.plate?' plate':''}" src="${window.TF_artSrc?window.TF_artSrc(st.art):''}" alt="">`}
       <b>${esc(BL().bookOf)}</b><strong class="bc-fams">${esc(famsTitle())}</strong><svg class="orn" viewBox="0 0 240 24" style="color:${cink};margin:4px auto"><path d="M4 12H90M150 12H236"/><path d="M94 12c6-9 13-9 18 0 5 9 12 9 18 0 6-9 13-9 18 0M94 12c6 9 13 9 18 0 5-9 12-9 18 0 6 9 13 9 18 0"/><circle cx="121" cy="12" r="2"/></svg><i class="bc-fis">${esc(BL().fis+' '+fisName())}</i><small>${gens.length} ${esc(BL().gN)} · ${ids.length} ${esc(BL().mN)}</small><em>${esc(BL().archive+' · '+BL().village+' '+(S.meta.village||''))}</em>${B.author?`<small>${esc(BL().by+' '+B.author)}</small>`:''}</div></div>
     <div class="ctl">
       <section><h4>${esc(t('po_style'))}</h4><div class="seg bstyles">${Object.entries(STY).map(([k,v])=>`<button data-bs="${k}" class="${B.style===k?'on':''}">${esc(L(v))}</button>`).join('')}</div></section>
@@ -335,11 +336,13 @@ TF.RV.libri_after=v=>{
   v.querySelector('#bk_author').addEventListener('change',e=>{B.author=e.target.value.trim();re()});
   v.querySelector('#bk_phx')?.addEventListener('click',()=>{coverPhoto=null;re()});
   v.querySelector('#bk_ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const img=await createImageBitmap(f);const m=1400,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);coverPhoto=c.toDataURL('image/jpeg',0.86)}catch(x){TF.toast(t('photoFail'))}re()};
-  v.querySelector('#bk_go').onclick=async e=>{const btn=e.currentTarget;const stl=v.querySelector('#bk_st');btn.disabled=true;stl.textContent=BL().making;
+  /* Buch öffnen: oben, beim Umschlag oder unten – alle drei machen dasselbe */
+  const goB=v.querySelector('#bk_go');v.querySelector('#bk_go2').onclick=()=>goB.click();const cov=v.querySelector('#bk_cov');cov.onclick=()=>goB.click();cov.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goB.click()}};
+  goB.onclick=async e=>{const btn=goB,b2=v.querySelector('#bk_go2');if(btn.disabled)return;const st1=v.querySelector('#bk_st'),st2=v.querySelector('#bk_st2');const stl={set textContent(x){st1.textContent=x;st2.textContent=x}};btn.disabled=true;b2.disabled=true;stl.textContent=BL().making;
     try{const key=[B.style,B.scope,B.village,B.about,B.tree,B.index,B.thanks,B.author,TF.lang,TF.S.P.size,!!coverPhoto].join('|');
       const book=LAST&&LAST.key===key?LAST.book:await makeBook(m=>{stl.textContent=m});LAST={key,book};
       stl.textContent=`${book.pages} ${t('bk_pages')} · ${book.count} ${BL().mN}`;
       const nm=(BL().bookOf+' '+famsTitle()).replace(/[^\p{L}\p{N} _.-]/gu,'');viewer(book,nm+'.pdf')}
-    catch(x){stl.textContent=t('dlFail');console.error(x)}btn.disabled=false};
+    catch(x){stl.textContent=t('dlFail');console.error(x)}btn.disabled=false;b2.disabled=false};
 };
 }

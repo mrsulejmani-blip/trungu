@@ -350,3 +350,28 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .myline.guess h3{font-size:clamp(22px,2.4vw,27px)}
 :root[data-tf=dark] .ml-path button.me{background:#C9A75A;border-color:#C9A75A}
 @media (prefers-reduced-motion:reduce){.hn.me::after{animation:none;opacity:0}.myline{animation:none}}
+/* ---- Agenten-Runde 23.12.: Hinweis, Höhe der Baum-Seite, grössere Knöpfe und Schrift ---- */
+.banner{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap}
+.banner[hidden]{display:none}
+.banner .bn-t{flex:1 1 220px;line-height:1.4}
+.banner .bn-go{flex:none;min-height:44px}
+.banner .bn-x{flex:none;width:44px;height:44px;color:inherit;margin:-8px -10px -8px 0}
+.treewrap{height:calc(100dvh / var(--zf,1) - 72px - var(--bn,0px))}
+@media(max-width:899px){.treewrap{height:calc(100dvh / var(--zf,1) - 72px - 68px - env(safe-area-inset-bottom) - var(--bn,0px))}}
+@media(max-width:899px){.acts .ib{width:44px;height:44px;min-width:44px;flex:none}.acts{gap:2px}}
+.pchip{min-height:44px}.mrow .pchip{min-height:44px}
+.chip .c,.nav .dot,.badge,.mo,.ev .d small,.lineage i,.tfil .fl,.bc-in small,.fmt,.news .nw-t .kpi .l,.tpl2 small,.lgm button b,.lgbtn b,#tfLogin .lg-hint,.lgi small,.myline .ml-k,.stage .cap,.pf-acts button,.pf-acts a,.path .lca small,.tpl,.lay,.sunbub small{font-size:13px}
+.tab{font-size:13px}
+@media(max-width:600px){.news .nw-t .kpi .l{font-size:13px}}
+.bv-nav .btn.line:hover,.bv-nav .btn.line:focus-visible,.bv-top .btn.line:hover{background:#f4ead8;color:#2a1a12}
+.askbr{margin-top:14px}.askbr-l{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.bk-top{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:4px 0 18px}
+.bcover.tap{cursor:pointer;transition:transform .18s}.bcover.tap:hover{transform:translateY(-2px)}
+.pvread{display:inline-flex;align-items:center;gap:6px;font-weight:700;font-size:14px;padding:6px 12px;border-radius:999px;margin-right:auto}
+.pvread.ok{background:#E3F1E6;color:#1F6B3A}.pvread.mid{background:#FBEBC8;color:#7A4B00}.pvread.bad{background:#F8DCDF;color:#8A1424}
+:root[data-tf=dark] .pvread.ok{background:#173a23;color:#9fe0b2}:root[data-tf=dark] .pvread.mid{background:#3d2c0c;color:#f2cf86}:root[data-tf=dark] .pvread.bad{background:#3f1418;color:#f4a4ae}
+.dgagain{margin-top:12px}
+.dgdraft{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:14px;margin:0 0 12px}
+@media(max-width:899px){.acts #addbtn{width:44px;min-width:44px;padding:0;justify-content:center;flex:none}}
+@media(max-width:420px){.top{gap:6px;padding-left:12px;padding-right:12px}}
+@media(max-width:400px){.top .wm{font-size:18px}.acts .lgbtn b{display:none}.acts .lgbtn{width:44px;min-width:44px;padding:0!important;justify-content:center;flex:none}}

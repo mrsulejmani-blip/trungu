@@ -7,8 +7,18 @@ function enc(o){const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.f
 function dec(c){c=c.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';const s=atob(c);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return JSON.parse(new TextDecoder().decode(b))}
 function codes(txt){const out=[];const re=/TF1:([A-Za-z0-9_\-]+)/g;let m;while((m=re.exec(txt))){try{out.push(dec(m[1]))}catch(e){out.push({err:true})}}return out}
 /* Datum: «21.05.2024», «21/5/2024», «2024» → ISO oder Jahr */
-function parseB(s){s=String(s||'').trim();if(!s)return '';let m=s.match(/^(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{4})$/);if(m){const d=+m[1],mo=+m[2];if(d>=1&&d<=31&&mo>=1&&mo<=12)return `${m[3]}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;return null}
-  m=s.match(/^(\d{4})$/);if(m){const y=+m[1];return y>=1500&&y<=new Date().getFullYear()+1?m[1]:null}return null}
+/* nimmt 21.05.2024, 21052024, 21 05 2024, 21. 5. 2024, 21,05,2024, 21.05.24 und nur das Jahr; ein Datum, das es nicht gibt, ist ungültig */
+function parseB(s){s=String(s||'').trim();if(!s)return '';if(/^\d{4}$/.test(s)){const y=+s;return y>=1500&&y<=new Date().getFullYear()+1?s:null}
+  const dig=s.replace(/\s+/g,'');let d,mo,y;const m=s.match(/^(\d{1,2})\s*[.,\/\-\s]\s*(\d{1,2})\s*[.,\/\-\s]\s*(\d{2}|\d{4})\.?$/);
+  if(m){d=+m[1];mo=+m[2];y=m[3]}else if(/^\d{8}$/.test(dig)||/^\d{6}$/.test(dig)){d=+dig.slice(0,2);mo=+dig.slice(2,4);y=dig.slice(4)}else return null;
+  if(y.length===2){const yy=+y,cy=new Date().getFullYear()%100;y=String((yy<=cy?2000:1900)+yy)}
+  const Y=+y,dt=new Date(Y,mo-1,d);if(!(dt.getFullYear()===Y&&dt.getMonth()===mo-1&&dt.getDate()===d)||Y<1500||dt>new Date())return null;
+  return `${y}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`}
+const badB=()=>TF.L5('Kjo datë nuk ekziston. Shkruaj p.sh. 21.05.2024 ose vetëm vitin 2024.','Dieses Datum gibt es nicht. Schreib z. B. 21.05.2024 oder nur das Jahr 2024.','This date does not exist. Write e.g. 21.05.2024 or just the year 2024.','Cette date n\'existe pas. Écrivez p. ex. 21.05.2024 ou seulement l\'année 2024.','Questa data non esiste. Scrivi ad es. 21.05.2024 o solo l\'anno 2024.');
+/* Punkte beim Tippen setzen (nur Ziffern getippt), beim Verlassen prüfen */
+function dateField(i){i.addEventListener('input',e=>{if(e.inputType&&e.inputType.startsWith('delete'))return;const v=i.value;if(/\D/.test(v))return;if(v.length>=5&&v.length<=8)i.value=v.slice(0,2)+'.'+v.slice(2,4)+'.'+v.slice(4)});
+  i.addEventListener('blur',()=>{const v=i.value.trim();const r=parseB(v);let m=i.parentElement.querySelector('.dgberr');if(!m){m=document.createElement('small');m.className='dgberr';m.setAttribute('aria-live','polite');m.style.cssText='color:var(--red);font-size:13px;font-weight:600';i.after(m)}
+    if(v&&r===null){i.setAttribute('aria-invalid','true');m.textContent=badB()}else{i.removeAttribute('aria-invalid');m.textContent='';if(r&&r.length===10)i.value=r.split('-').reverse().join('.')}})}
 const showB=b=>!b?'':b.length===4?b:b.split('-').reverse().join('.');
 const today=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`};
 const lbl=id=>{const p=P(id);if(!p)return '';const c=TF.childPhrase(id);return TF.fullName(p)+(c?' ('+c+')':'')};
@@ -17,7 +27,12 @@ const waNum=()=>String((S.meta&&S.meta.wa)||'').replace(/\D/g,'');
 /* ---------- Formular für die Familie ---------- */
 const FX=[['n','dg_f_n'],['ln','dg_f_ln'],['nk','dg_f_nk'],['g','dg_f_g'],['b','dg_f_b'],['dy','dg_f_dy'],['pl','dg_f_pl'],['res','dg_f_res'],['sp','dg_f_sp'],['job','dg_f_job']];
 const cur=(p,f)=>f==='b'?(p.bd||p.by||''):f==='sp'?(TF.spouseOf(p)||''):String(p[f]||'');
-function st(){if(!S.dg)S.dg={k:'',par:'',oth:'',rows:[{n:'',ln:'',g:'',b:'',sp:'',dy:''}],fid:'',fix:{},why:'',mid:'',txt:'',note:''};return S.dg}
+const DK='dgdraft';
+function st(){if(!S.dg){const dr=TF.LS.get(DK,null);if(dr&&dr.d&&dr.k&&Date.now()-(dr.at||0)<30*864e5){S.dg=dr.d;S.dgRest=true}
+  else S.dg={k:'',par:'',oth:'',rows:[{n:'',ln:'',g:'',b:'',sp:'',dy:''}],fid:'',fix:{},why:'',mid:'',txt:'',note:''}}return S.dg}
+const hasInput=d=>!!(d&&((d.rows||[]).some(r=>r.n||r.b||r.sp||r.dy)||Object.keys(d.fix||{}).length||(d.txt||'').trim()||(d.note||'').trim()||(d.oth||'').trim()));
+const keepDraft=()=>{const d=S.dg;if(d&&d.k&&hasInput(d))TF.LS.set(DK,{at:Date.now(),k:d.k,d});else TF.LS.set(DK,null)};
+const dropDraft=()=>{TF.LS.set(DK,null);S.dgRest=false};
 const expLn=()=>{const d=S.dg||{};const p=d.par&&P(d.par);if(!p)return '';if(p.g!=='f')return p.ln||'';const w=String(d.oth||TF.spouseShort(p)||'').trim().split(/\s+/);return w.length>1?w.pop():''};
 const dupHTML=dup=>dup?`<p class="dgwarn">${ico('x')}${esc(t('dg_dup',TF.fullName(dup)+(dup.by?' ('+dup.by+')':'')))}</p>`:'';
 function rowHTML(r,i,par){const kids=par?TF.kidsOf(par).map(id=>P(id)):[];const dup=r.n&&kids.find(k=>norm(k.n)===norm(r.n));
@@ -26,7 +41,7 @@ function rowHTML(r,i,par){const kids=par?TF.kidsOf(par).map(id=>P(id)):[];const 
   <label class="f"><span>${esc(t('dg_f_ln'))}</span><input type="text" data-rf="ln" value="${esc(r.ln)}" maxlength="60" autocomplete="off" placeholder="${esc(expLn())}"></label></div>
   <div class="dgdup">${dupHTML(dup)}</div>
   <div class="f"><span>${esc(t('dg_f_g'))} *</span><div class="seg"><button type="button" data-rg="m" class="${r.g==='m'?'on':''}">${esc(t('dg_m'))}</button><button type="button" data-rg="f" class="${r.g==='f'?'on':''}">${esc(t('dg_f'))}</button></div></div>
-  <div class="g2"><label class="f"><span>${esc(t('dg_f_b'))}</span><input type="text" inputmode="numeric" data-rf="b" value="${esc(r.b)}" placeholder="21.05.2024 ${esc(t('dg_or'))} 2024" maxlength="12"></label>
+  <div class="g2"><label class="f"><span>${esc(t('dg_f_b'))}</span><input type="text" inputmode="decimal" data-rf="b" data-date="1" value="${esc(r.b)}" placeholder="21.05.2024 ${esc(t('dg_or'))} 2024" maxlength="12" autocomplete="off"></label>
   <label class="f"><span>${esc(t('dg_f_dy'))}</span><input type="text" inputmode="numeric" data-rf="dy" value="${esc(r.dy)}" placeholder="${esc(t('dg_alive'))}" maxlength="4"></label></div>
   <label class="f"><span>${esc(t('dg_f_sp'))}</span><input type="text" data-rf="sp" value="${esc(r.sp)}" maxlength="80" autocomplete="off" placeholder="${esc(t('dg_spPh'))}"></label></div>`}
 TF.RV.dergo=()=>{const g=TF.guard();if(g)return g;const d=st();const who=TF.LS.get('sender','');
@@ -43,7 +58,7 @@ TF.RV.dergo=()=>{const g=TF.guard();if(g)return g;const d=st();const who=TF.LS.g
     body=`<div class="card"><h3>${esc(t('dg_who'))} *</h3>${p?`<div class="dgsel">${TF.av(d.fid,44)}<div><b>${esc(TF.fullName(p))}</b><small class="muted">${esc(TF.childPhrase(d.fid)||'')}</small></div><button class="btn line sm" id="dg_fp">${esc(t('po_other'))}</button></div>`:`<button class="btn" id="dg_fp">${ico('anetaret')}${esc(t('dg_whoPick'))}</button>`}</div>
     ${p?`<div class="card"><h3>${esc(t('dg_what'))}</h3><p class="muted">${esc(t('dg_whatT'))}</p>${FX.map(([f,k])=>{const now=f==='b'?showB(cur(p,f)):f==='g'?(p.g==='m'?t('dg_m'):p.g==='f'?t('dg_f'):''):cur(p,f);const v=d.fix[f]!==undefined?d.fix[f]:'';
       return f==='g'?`<div class="f"><span>${esc(t(k))} <small class="muted">(${esc(now||'–')})</small></span><div class="seg"><button type="button" data-fg="" class="${v===''?'on':''}">${esc(t('dg_keep'))}</button><button type="button" data-fg="m" class="${v==='m'?'on':''}">${esc(t('dg_m'))}</button><button type="button" data-fg="f" class="${v==='f'?'on':''}">${esc(t('dg_f'))}</button></div></div>`
-      :`<label class="f"><span>${esc(t(k))} <small class="muted">· ${esc(t('dg_now'))}: ${esc(now||'–')}</small></span><input type="text" data-ff="${f}" value="${esc(v)}" maxlength="80" autocomplete="off" placeholder="${esc(t('dg_newV'))}"></label>`}).join('')}</div>`:''}`}
+      :`<label class="f"><span>${esc(t(k))} <small class="muted">· ${esc(t('dg_now'))}: ${esc(now||'–')}</small></span><input type="text" data-ff="${f}"${f==='b'?' data-date="1" inputmode="decimal" maxlength="12"':f==='dy'?' inputmode="numeric" maxlength="4"':' maxlength="80"'} value="${esc(v)}" autocomplete="off" placeholder="${esc(f==='b'?'21.05.2024 '+t('dg_or')+' 2024':t('dg_newV'))}"></label>`}).join('')}</div>`:''}`}
   if(d.k==='msg'){const p=d.mid&&P(d.mid);
     body=`<div class="card"><h3>${esc(t('dg_about'))}</h3>${p?`<div class="dgsel">${TF.av(d.mid,44)}<div><b>${esc(TF.fullName(p))}</b></div><button class="btn line sm" id="dg_mp">${esc(t('po_other'))}</button></div>`:`<button class="btn line" id="dg_mp">${ico('anetaret')}${esc(t('dg_aboutPick'))}</button>`}
       <label class="f" style="margin-top:12px"><span>${esc(t('dg_txt'))} *</span><textarea id="dg_txt" maxlength="1500" rows="5">${esc(d.txt)}</textarea></label></div>`}
@@ -51,6 +66,7 @@ TF.RV.dergo=()=>{const g=TF.guard();if(g)return g;const d=st();const who=TF.LS.g
   if(!d.k)return head+`<div class="dgwrap"><h3 class="dgh">${esc(t('dg_q'))}</h3><div class="dgpick">${[['fix','edit'],['add','child'],['msg','dergo']].map(([k,i])=>`<button class="card dgopt" data-dk="${k}"><span class="dgoi">${ico(i)}</span><span><b>${esc(t('dg_o_'+k))}</b><small class="muted">${esc(t('dg_o_'+k+'T'))}</small></span></button>`).join('')}</div></div>`;
   return head+`
   <div class="dgwrap">
+  ${S.dgRest?`<p class="dgdraft muted">${ico('edit')}<span>${esc(TF.L5('Formulari yt i filluar u ruajt dhe u hap përsëri.','Dein angefangenes Formular wurde gemerkt und ist wieder da.','Your unfinished form was kept and is back.','Votre formulaire commencé a été gardé et revient.','Il modulo iniziato è stato conservato ed è di nuovo qui.'))}</span><button class="btn line sm" id="dg_clear">${esc(TF.L5('Fillo nga e para','Neu beginnen','Start over','Recommencer','Ricomincia'))}</button></p>`:''}
   <div class="seg scroll" style="margin-bottom:14px">${tabs.map(([k,l])=>`<button data-dk="${k}" class="${d.k===k?'on':''}">${esc(t(l))}</button>`).join('')}</div>
   ${body}
   <div class="card"><label class="f"><span>${esc(t('dg_note'))}</span><textarea id="dg_note" maxlength="600" rows="2">${esc(d.note)}</textarea></label>
@@ -61,7 +77,7 @@ function read(v){const d=st();const q=s=>v.querySelector(s);
   if(q('#dg_oth'))d.oth=q('#dg_oth').value;if(q('#dg_note'))d.note=q('#dg_note').value;if(q('#dg_txt'))d.txt=q('#dg_txt').value;
   const sn=q('#dg_sender');if(sn)TF.LS.set('sender',sn.value.trim());
   v.querySelectorAll('[data-r]').forEach(el=>{const r=d.rows[+el.dataset.r];el.querySelectorAll('[data-rf]').forEach(i=>r[i.dataset.rf]=i.value)});
-  v.querySelectorAll('[data-ff]').forEach(i=>{if(i.value.trim())d.fix[i.dataset.ff]=i.value.trim();else delete d.fix[i.dataset.ff]})}
+  v.querySelectorAll('[data-ff]').forEach(i=>{if(i.value.trim())d.fix[i.dataset.ff]=i.value.trim();else delete d.fix[i.dataset.ff]});keepDraft()}
 function build(){const d=st();const who=TF.LS.get('sender','').trim();const err=[];if(!who)err.push(t('dg_e_who'));
   const note=(d.note||'').trim();let noteUsed=false,hint='';
   const head=[`📋 TRUNGU FAMILJAR – PLOTËSIM`,`Nga: ${who||'?'} · ${today()}`];const o={v:1,k:d.k,from:who,d:new Date().toISOString().slice(0,10),ver:OFF?OFF.date:''};let lines=[];
@@ -92,7 +108,18 @@ function build(){const d=st();const who=TF.LS.get('sender','').trim();const err=
   return {err,txt,hint}}
 function copyTxt(s){const done=()=>TF.toast(t('dg_copied'));if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(done,()=>fb());else fb();
   function fb(){const a=document.createElement('textarea');a.value=s;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){TF.toast(t('dg_copyFail'))}a.remove()}}
+/* WhatsApp-Vorschau mit echtem Link (Browser, Android-App, geteilter Link) */
+function waDialog(txt,onSent){const u=`https://wa.me/${waNum()}?text=${encodeURIComponent(txt)}`;
+  TF.dialog({title:t('dg_prev'),body:`<pre class="dgpre">${esc(txt)}</pre><a class="btn big dgwa" id="dg_wa_a" href="${esc(u)}" target="_blank" rel="noopener">${ico('dergo')}${esc(t('dg_wa'))}</a><p class="muted" style="font-size:14px;margin:8px 0 0">${esc(t('dg_waHint'))}</p>`,actions:[{label:t('cancel'),kind:'line'}],
+    onMount:el=>{el.querySelector('#dg_wa_a').addEventListener('click',()=>{TF.closeDlg();if(onSent)onSent(u)})}})}
+/* Für Geburtstag und andere kurze Meldungen: gleicher Aufbau und gleicher Code wie «Dërgo plotësim», damit der Admin sie einlesen kann */
+TF.waSendCode=(o,lines,title,onSent)=>{const who=(o.from||TF.LS.get('sender','')||'').trim();const ob={v:1,from:who,d:new Date().toISOString().slice(0,10),ver:OFF?OFF.date:'',...o};
+  const txt=[`📋 TRUNGU FAMILJAR – ${title||'PLOTËSIM'}`,`Nga: ${who||'?'} · ${today()}`,...lines,...(OFF?[`Gjendja e aplikacionit: ${OFF.date}`]:[]),'','Kodi për Claude (mos e ndrysho):','TF1:'+enc(ob)].join('\n');waDialog(txt,onSent)};
+TF.parseDate=parseB;TF.lblP=lbl;TF.showDate=showB;
 TF.RV.dergo_after=v=>{const d=st();
+  v.querySelectorAll('[data-date]').forEach(dateField);
+  v.querySelector('#dg_clear')?.addEventListener('click',()=>{dropDraft();S.dg=null;TF.renderView(false)});
+  if(!v._dgL){v._dgL=1;v.addEventListener('input',()=>{if(S.view!=='dergo')return;clearTimeout(v._dgT);v._dgT=setTimeout(()=>{if(S.view==='dergo')read(v)},400)})}
   v.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{read(v);d.k=b.dataset.dk;TF.renderView(false)});
   v.querySelector('#dg_par')?.addEventListener('click',()=>{read(v);TF.pickPerson({title:t('dg_parPick'),onPick:id=>{if(!id)return;if(d.par!==id){d.par=id;d.oth=''}TF.renderView(false)}})});
   v.querySelector('#dg_fp')?.addEventListener('click',()=>{read(v);TF.pickPerson({title:t('dg_whoPick'),onPick:id=>{if(!id)return;d.fid=id;d.fix={};TF.renderView(false)}})});
@@ -107,16 +134,17 @@ TF.RV.dergo_after=v=>{const d=st();
   const pre=fn=>()=>{read(v);const r=build();if(r.err.length){errs(r);return}
     TF.dialog({title:t('dg_prev'),body:`<pre class="dgpre">${esc(r.txt)}</pre>`,actions:[{label:t('cancel'),kind:'line'},{label:t('dg_send'),icon:'dergo',fn:()=>{fn(r.txt);return true}}]})};
   /* WhatsApp: ein echter Link, den man antippt – funktioniert im Browser, in der Android-App und im geteilten Link */
-  v.querySelector('#dg_go').onclick=()=>{read(v);const r=build();if(r.err.length){errs(r);return}
-    const u=`https://wa.me/${waNum()}?text=${encodeURIComponent(r.txt)}`;
-    TF.dialog({title:t('dg_prev'),body:`<pre class="dgpre">${esc(r.txt)}</pre><a class="btn big dgwa" id="dg_wa_a" href="${esc(u)}" target="_blank" rel="noopener">${ico('dergo')}${esc(t('dg_wa'))}</a><p class="muted" style="font-size:14px;margin:8px 0 0">${esc(t('dg_waHint'))}</p>`,actions:[{label:t('cancel'),kind:'line'}],
-      onMount:el=>{el.querySelector('#dg_wa_a').addEventListener('click',()=>{TF.closeDlg();sent()})}})};
-  v.querySelector('#dg_copy').onclick=pre(txt=>{copyTxt(txt);sent(true)});
-  v.querySelector('#dg_share')?.addEventListener('click',pre(txt=>{navigator.share({text:txt}).then(()=>sent(),()=>{})}));
-  function sent(keep){setTimeout(()=>{TF.dialog({title:t('dg_thanks'),body:`<p>${esc(t('dg_thanksT'))}</p>`,actions:[{label:t('dg_again'),kind:'line',fn:()=>{S.dg=null;TF.renderView(false);return true}},{label:t('close')}]})},keep?300:900)}};
+  if(!v.querySelector('#dg_go'))return;
+  v.querySelector('#dg_go').onclick=()=>{read(v);const r=build();if(r.err.length){errs(r);return}waDialog(r.txt,()=>sent(r.txt))};
+  v.querySelector('#dg_copy').onclick=pre(txt=>{copyTxt(txt);sent(txt,true)});
+  v.querySelector('#dg_share')?.addEventListener('click',pre(txt=>{navigator.share({text:txt}).then(()=>sent(txt),()=>{})}));
+  /* Nach dem Senden: Formular leeren; falls WhatsApp nicht geklappt hat, «nochmals senden» */
+  function sent(txt,copied){S.dg=null;dropDraft();TF.renderView(false);const u=`https://wa.me/${waNum()}?text=${encodeURIComponent(txt)}`;
+    setTimeout(()=>{TF.dialog({title:t('dg_thanks'),body:`<p>${esc(t('dg_thanksT'))}</p><p class="muted" style="font-size:14px;margin:12px 0 0">${esc(TF.L5('Nuk u hap WhatsApp ose nuk u dërgua?','WhatsApp nicht aufgegangen oder nicht gesendet?','WhatsApp did not open or the message was not sent?','WhatsApp ne s\'est pas ouvert ou le message n\'est pas parti ?','WhatsApp non si è aperto o il messaggio non è partito?'))}</p>${copied?`<button class="btn line dgagain" id="dg_again_c">${ico('copy')}${esc(TF.L5('Kopjo përsëri','Nochmals kopieren','Copy again','Copier à nouveau','Copia di nuovo'))}</button>`:`<a class="btn line dgagain" href="${esc(u)}" target="_blank" rel="noopener">${ico('dergo')}${esc(TF.L5('Dërgo përsëri','Nochmals senden','Send again','Renvoyer','Invia di nuovo'))}</a>`}`,
+      actions:[{label:t('dg_again'),kind:'line',fn:()=>{S.dg=null;TF.renderView(false);return true}},{label:t('close')}],onMount:el=>{el.querySelector('#dg_again_c')?.addEventListener('click',()=>copyTxt(txt))}})},copied?300:900)}};
 /* Einstieg aus dem Profil und von der Startseite */
-TF.sendFix=id=>{S.dg=null;const d=st();d.k='fix';d.fid=id;TF.go('dergo')};
-TF.sendKid=id=>{S.dg=null;const d=st();d.k='add';d.par=id;const p=P(id);d.rows[0].ln=p&&p.g!=='f'?p.ln||'':'';TF.go('dergo')};
+TF.sendFix=id=>{dropDraft();S.dg=null;const d=st();d.k='fix';d.fid=id;TF.go('dergo')};
+TF.sendKid=id=>{dropDraft();S.dg=null;const d=st();d.k='add';d.par=id;const p=P(id);d.rows[0].ln=p&&p.g!=='f'?p.ln||'':'';TF.go('dergo')};
 const _ball=TF.RV.ballina;TF.RV.ballina=()=>{const h=_ball();if(!OFF||typeof h!=='string'||!S.P.size)return h;
   return h+`<section class="sec"><div class="card dgcta"><div><h3>${esc(t('dg_ctaT'))}</h3><p class="muted">${esc(t('dg_ctaX'))}</p></div><button class="btn" data-go="dergo">${ico('dergo')}${esc(t('dg_cta'))}</button></div></section>`};
 
