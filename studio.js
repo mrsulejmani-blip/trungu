@@ -91,13 +91,15 @@ function scopeSet(){
 const labelNoSp=p=>{const k=O.spouses;O.spouses=false;const n=label(p);O.spouses=k;return n};
 /* zu lang: zuerst den Ehepartner weglassen, nie einen Namen mitten im Wort kürzen, wenn es sich vermeiden lässt */
 const fitLab=(full,short,max)=>full.length<=max?full:short.length<=max?short:short.slice(0,max-1)+'…';
-const label=p=>{let n=O.names==='full'?TF.fullName(p):p.n;if(O.nick&&p.nk)n+=' «'+p.nk+'»';if(O.spouses){const sp=O.names==='full'?TF.spouseShort(p):TF.spouseFirst(p);if(sp)n+=' & '+sp}return n};
+const label=p=>{let n=O.names==='full'?TF.fullName(p):p.n;if(O.alive&&O.lay!=='list'&&!TF.alive(p))n+=' †';if(O.nick&&p.nk)n+=' «'+p.nk+'»';if(O.spouses){const sp=O.names==='full'?TF.spouseShort(p):TF.spouseFirst(p);if(sp)n+=' & '+sp}return n};
 const yearsOf=p=>O.years?TF.years(p):'';
 
 /* ---------- Bilder und Schriften für den Export einbetten ---------- */
 let EMB=false;const ARTD={};let FONTCSS='';
 const artHref=k=>{if(!k||!ART[k])return '';return EMB&&ARTD[k]?ARTD[k]:ART[k].src};
-const toData=async url=>{const r=await fetch(url);if(!r.ok)throw new Error(url);const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})};
+/* Bild laden: bei Aussetzern bis zu dreimal; was wegen des Netzes fehlt, wird gezählt (TF_miss) */
+const toData=async url=>{let r=null;for(let i=0;i<3;i++){try{r=await fetch(url);if(r.ok||r.status<500)break}catch(e){r=null}await new Promise(ok=>setTimeout(ok,400*(i+1)))}
+  if(!r||r.status>=500){window.TF_miss=(window.TF_miss||0)+1;throw new Error(url)}if(!r.ok)throw new Error(url);const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})};
 const FONTS=[['Cormorant Garamond',600,'normal','fonts/cormorant-garamond-latin-600-normal.woff2'],['Cormorant Garamond',700,'normal','fonts/cormorant-garamond-latin-700-normal.woff2'],['Cormorant Garamond',600,'italic','fonts/cormorant-garamond-latin-500-italic.woff2'],['Cormorant Garamond',700,'italic','fonts/cormorant-garamond-latin-500-italic.woff2'],['Inter',400,'normal','fonts/inter-latin-400-normal.woff2'],['Inter',600,'normal','fonts/inter-latin-600-normal.woff2'],['Inter',700,'normal','fonts/inter-latin-600-normal.woff2']];
 async function prepEmbed(){const T=TPL[O.tpl]||TPL.pema;const need=[T.art].filter(Boolean);
   await Promise.all(need.map(async k=>{if(!ARTD[k])ARTD[k]=await toData(ART[k].src)}));
@@ -275,15 +277,21 @@ function build(photos={}){
   const T0=TPL[O.tpl]||TPL.pema;const T={cline:T0.line,pill:T0.node,pillInk:T0.nodeInk||T0.ink,pillLine:T0.stroke,halo:T0.bg,rad:T0.ink,...T0};const F=FMT[O.fmt]||FMT.a3l;const {set,root}=scopeSet();
   const d=D();const roots=root==='*'?d.roots.filter(r=>set.has(r)):[root];
   const ratio=F.w?F.w/F.h:1.4;
+  if(O.lay==='ring'&&O.scope==='line'){O.lay=(TPL[O.tpl]||{}).lay&&TPL[O.tpl].lay!=='ring'?TPL[O.tpl].lay:'crown'}
+  let ringIds=null,elders=[];
   let C;if(O.lay==='ring'){const rr=(O.scope==='from'||O.scope==='line')&&P(O.from||S.me)?(O.from||S.me):'';const R=TF.sunExport({root:rr,depth:O.depth,tpl:O.ringTpl,colorBy:O.colorBy,fam:O.fam,alive:O.alive,spouses:O.spouses});
     const fss=[...R.svg.matchAll(/font-size:([\d.]+)px/g)].map(m=>+m[1]).filter(x=>x>0);
-    C={kind:'ring',w:R.vb[2],h:R.vb[3],fs:fss.length?Math.min(...fss):6,raw:`<g transform="translate(${-R.vb[0]} ${-R.vb[1]})">${R.svg}</g>`}}
+    ringIds=R.ids||[];if(!rr&&R.root){const up=TF.chain(R.root).slice(1).reverse();if(up.length){const top=up[0];const co=TF.coGroup?TF.coGroup(top).filter(x=>x!==top&&P(x)):[];elders=[top,...co,...up.slice(1)];const nm=x=>(P(x)||{}).n||'';
+      const line=[[top,...co].map(nm).join(' · '),...up.slice(1).map(nm),nm(R.root)].join(' → ');var eldTxt=line}}
+    C={kind:'ring',w:R.vb[2],h:R.vb[3]+(elders.length?70:0),fs:fss.length?Math.min(...fss):6,raw:`<g transform="translate(${-R.vb[0]} ${-R.vb[1]})">${R.svg}</g>`+(elders.length?`<text x="${R.vb[2]/2}" y="${R.vb[3]+46}" text-anchor="middle" font-size="26" font-weight="700" fill="${R.ink||T.ink||'#2A1A12'}">${TF.esc(eldTxt)}</text>`:'')}}
   else if(O.lay==='crown')C=crown(set,root,T,ART[T.art]||ART.oak);else if(O.lay==='h'||O.lay==='v'||O.lay==='u')C=tidy(O.lay,set,roots,T);else if(O.lay==='fan')C=fan(set,root,T,false);else if(O.lay==='sun')C=fan(set,root,T,true);else if(O.lay==='gens')C=gens(set,T);else C=listL(set,root,T,ratio);
   if(O.bare){const bw=Math.round(C.w),bh=Math.round(C.h);let sv=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${bw}" height="${bh}" viewBox="0 0 ${bw} ${bh}" font-family='${T.font}'>`;if(EMB&&FONTCSS)sv+=`<defs><style>${FONTCSS}</style></defs>`;
     sv+=`<rect width="${bw}" height="${bh}" fill="${T.bg}"/>${contentSVG(C,T,photos)}</svg>`;return {svg:sv,W:bw,H:bh,s:1,pt:(C.fs||26)*0.75,n:set.size}}
   let W=F.w,H=F.h;
   const fam=TF.S.meta.title||'';const fl=(TF.S.meta.fams&&TF.S.meta.fams.length?TF.S.meta.fams:[]);const fj=fl.length>1?fl.slice(0,-1).join(', ')+' '+TF.t('w_and')+' '+fl[fl.length-1]:fl[0];const title=O.title||TF.L5('Trungu i Familjeve {0}','Stammbaum der Familien {0}','The {0} Family Tree','Arbre des familles {0}','Albero delle famiglie {0}').replace('{0}',fj);
-  const n=set.size;const genCount=new Set([...set].map(id=>d.gen.get(id))).size;
+  const fm=O.fam&&O.fam!=='all'?TF.norm(O.fam).slice(0,6):'';const eff=id=>{let p=P(id),k=0;while(p&&k<40){if(p.ln)return p.ln;p=P(p.p);k++}return ''};const okF=id=>(!fm||TF.norm(eff(id)).startsWith(fm))&&(!O.alive||TF.alive(P(id)));
+  const drawn=ringIds?[...new Set([...ringIds,...elders])]:[...set];const counted=drawn.filter(id=>P(id)&&okF(id));
+  const n=counted.length;const genCount=new Set(counted.map(id=>d.gen.get(id))).size;
   const sp=(O.scope==='from'||O.scope==='line')&&P(O.from)?P(O.from):null;
   const sub=O.sub||`${sp?TF.L5('Nga ','Ab ','From ','À partir de ','Da ')+TF.fullName(sp)+' · ':TF.S.meta.village?(fam?fam+' · ':'')+TF.L5('Fshati ','Dorf ','Village of ','Village de ','Villaggio di ')+TF.S.meta.village+' · ':''}${TF.t('n_people',n).replace(/^(\d+) /,n+' ')} · ${genCount} ${TF.L5('breza','Generationen','generations','générations','generazioni')}`;
   const dt=new Date();const months=t('months');const foot=(O.foot||'')+(O.showDate?((O.foot?'  ·  ':'')+dt.getDate()+'. '+months[dt.getMonth()]+' '+dt.getFullYear()):'');
@@ -398,7 +406,11 @@ function ctl(){
   </div>`;
 }
 let pvT=0;const BIG={a4p:'a3p',a3p:'a2p',a4l:'a3l',a3l:'a2l'};
-function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{const box=$('#pvbox');if(!box)return;const b=build({});
+const SWV={crown:['spouses','nick','unnamed'],fan:['spouses','nick','unnamed'],sun:['spouses','nick','unnamed'],ring:['spouses'],gens:['spouses','years','nick'],list:['spouses','years','nick'],h:['spouses','years','nick','unnamed','photos','node','edge'],v:['spouses','years','nick','unnamed','vert','node','edge'],u:['spouses','years','nick','unnamed','vert','node','edge']};
+function stVis(v){v=v||document;const ok=new Set([...(SWV[O.lay]||SWV.crown),'showDate']);v.querySelectorAll('[data-ck]').forEach(c=>{const l=c.closest('label');if(l)l.hidden=!ok.has(c.dataset.ck)});
+  const nd=v.querySelector('#po_node'),ed=v.querySelector('#po_edge');if(nd)nd.closest('label').hidden=!ok.has('node');if(ed)ed.closest('label').hidden=!ok.has('edge');
+  const nm=v.querySelector('[data-names]');if(nm)nm.closest('.seg').hidden=O.lay==='ring'}
+function preview(){clearTimeout(pvT);stVis();pvT=setTimeout(()=>{const box=$('#pvbox');if(!box)return;const b=build({});
   box.innerHTML=b.svg.replace(/<svg ([^>]*?)width="\d+" height="\d+"/,'<svg $1width="100%" height="100%" preserveAspectRatio="xMidYMid meet"');
   box.style.aspectRatio=b.W+'/'+b.H;
   /* kleine Vorschau oben auf dem Handy, solange das grosse Bild nicht zu sehen ist */
@@ -420,7 +432,8 @@ TF.RV.posteri_after=v=>{
   v.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{O.tpl=b.dataset.tpl;O.lay=O.lay==='ring'?'ring':TPL[O.tpl].lay;if(O.lay==='v'||O.lay==='u')O.vert=true;v.querySelectorAll('[data-tpl]').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('[data-lay]').forEach(x=>x.classList.toggle('on',x.dataset.lay===O.lay));save();preview()});
   v.querySelectorAll('[data-lay]').forEach(b=>b.onclick=()=>{const was=O.lay;O.lay=b.dataset.lay;if((was==='ring')!==(O.lay==='ring')){re();return}v.querySelectorAll('[data-lay]').forEach(x=>x.classList.toggle('on',x===b));save();preview()});
   v.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{O.fmt=b.dataset.fmt;v.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x===b));save();preview()});
-  v.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.st.split(':');O.scope=k;if(id)O.from=id;re()});
+  v.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.st.split(':');O.scope=k;if(id)O.from=id;if(k==='line'&&O.lay==='ring'){O.lay=(TPL[O.tpl]||{}).lay&&TPL[O.tpl].lay!=='ring'?TPL[O.tpl].lay:'crown'}re()});
+  stVis(v);
   v.querySelectorAll('[data-names]').forEach(b=>b.onclick=()=>{O.names=b.dataset.names;v.querySelectorAll('[data-names]').forEach(x=>x.classList.toggle('on',x===b));save();preview()});
   v.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{O.photoPos=b.dataset.pp;v.querySelectorAll('[data-pp]').forEach(x=>x.classList.toggle('on',x===b));save();preview()});
   v.querySelectorAll('[data-ck]').forEach(c=>c.onchange=()=>{O[c.dataset.ck]=c.checked;save();preview()});

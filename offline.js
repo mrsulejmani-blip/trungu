@@ -6,7 +6,7 @@ const TF=window.TF;const {S,P,t,esc,ico}=TF;
 const TXT=['fonts.css','app.css','views.css','theme.css','i18n.js','i18n_x.js','convert.js','app.js','studio.js','booktext.js','book.js','extra.js','fixes.js','send.js','offline.js'];
 const BIN=['art/poster_oak.jpg','art/tree_gold_hero.jpg','art/poster_gold.jpg','art/poster_ink.jpg','art/poster_aquarel.jpg','art/thumb_oak.jpg','art/thumb_gold.jpg','art/thumb_ink.jpg','art/thumb_aquarel.jpg','art/wm_ink.png','art/cover_oak.jpg','art/cover_gold.jpg','art/halil_color.jpg','art/halil_sepia.jpg','art/jeton.jpg',
   'fonts/CormorantGaramond_500Medium.sub.ttf','fonts/CormorantGaramond_700Bold.sub.ttf','fonts/CormorantGaramond_500Medium_Italic.sub.ttf','fonts/Inter_400Regular.sub.ttf','fonts/Inter_600SemiBold.sub.ttf','vendor/jspdf.umd.min.js'];
-const toData=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})};
+const toData=async u=>{let r=null;for(let i=0;i<3;i++){try{r=await fetch(u);if(r.ok||r.status<500)break}catch(e){r=null}await new Promise(ok=>setTimeout(ok,400*(i+1)))}if(!r||r.status>=500)throw new Error('net:'+u);if(!r.ok)throw new Error(u);const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})};
 const dstr=()=>{const d=new Date();return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`};
 
 /* Öffentliche Familien-Version: Kinder unter 18 nur als «Fëmijë» (auch nicht im Hintergrund),
@@ -16,7 +16,7 @@ function estYear(p){if(p.by)return +p.by;if(p.bd)return +p.bd.slice(0,4);let c=p
 /* Kind unter 18: genau, wenn das ganze Datum bekannt ist; sonst erst sichtbar, wenn die Person sicher 18 ist */
 const exactAge=bd=>{const n=new Date();let a=n.getFullYear()-(+bd.slice(0,4));const md=String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(md<bd.slice(5))a--;return a};
 /* ohne jeden Jahrgang (auch nicht bei den Vorfahren): ab Generation 7 wie ein Kind behandeln, bis der Jahrgang eingetragen ist */
-const isKid=p=>{if(!TF.alive(p))return false;if(p.bd&&/^\d{4}-\d{2}-\d{2}$/.test(p.bd))return exactAge(p.bd)<18;const y=estYear(p);if(!y){const g=(TF.D&&TF.D.gen&&TF.D.gen.get(p.id))||0;return g>=7}return y>=YR-18};
+const isKid=p=>{if(!TF.alive(p))return false;if(p.bd&&/^\d{4}-\d{2}-\d{2}$/.test(p.bd))return exactAge(p.bd)<18;if(!p.by&&!p.bd&&(((p.um||0)+(p.uf||0))>0||p.sp||p.spId||p.cs==='martuar'||(TF.kidsOf&&TF.kidsOf(p.id).length)))return false;const y=estYear(p);if(!y){const g=(TF.D&&TF.D.gen&&TF.D.gen.get(p.id))||0;return g>=7}return y>=YR-18};
 TF.isKidPub=isKid;
 const KEEP=['id','p','g','o','ln','sib','um','uf','nok','unk','c'];
 const yearOnly=t=>String(t||'').replace(/(më\s+)?\b\d{1,2}\s*[.\/]\s*\d{1,2}\s*[.\/]\s*(\d{4})\b/g,(m,me,y)=>me?'në vitin '+y:y);
@@ -36,7 +36,7 @@ function familyData(full){
     if(!full&&isKid(p)){const k={hid:true,n:'Fëmijë'};KEEP.forEach(f=>{if(q[f]!==undefined&&q[f]!=='')k[f]=q[f]});return k}
     if(!full&&TF.alive(q)&&q.bd){if(!q.by)q.by=q.bd.slice(0,4);delete q.bd;q.bdk=true}
     if(!full&&q.nt)q.nt=yearOnly(q.nt);return q});
-  const fb=((window.TF_K&&window.TF_K().fb)||[]).filter(f=>f.pub&&f.ok&&String(f.text||'').trim()).map(f=>({id:f.id,stars:+f.stars||0,text:String(f.text),who:String(f.who||'').trim().split(/\s+/)[0]||'',t:f.t||0,reply:f.reply||'',pub:true,ok:true}));
+  const fb=((window.TF_K&&window.TF_K().fb)||[]).map(TF.fbView||(f=>f)).filter(f=>f.pub&&f.ok&&String(f.text||'').trim()).map(f=>({id:f.id,stars:+f.stars||0,text:String(f.text),who:String(f.who||'').trim().split(/\s+/)[0]||'',t:f.t||0,reply:f.reply||'',pub:true,ok:true}));
   const m=S.meta||{};return {persons,zerat:fb,stats:full?null:famStats(),meta:{ownerMe:m.ownerMe||'',title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',fams:m.fams||[]}};
 }
 function shim(date){
@@ -64,7 +64,9 @@ async function buildOffline(progress,opts){opts=opts||{};const SRC=window.TF_SRC
   const idx=texts[0];const T={};TXT.forEach((f,i)=>T[f]=texts[i+1]);
   progress&&progress(t('off_wait2'));
   const files={};const woff=[...T['fonts.css'].matchAll(/url\((fonts\/[^)]+)\)/g)].map(m=>m[1]);
-  await Promise.all([...new Set([...BIN,...woff])].map(async u=>{try{files[u]=FL[u]&&String(FL[u]).startsWith('data:')?FL[u]:await toData(u)}catch(e){}}));
+  const bad=[];await Promise.all([...new Set([...BIN,...woff])].map(async u=>{try{files[u]=FL[u]&&String(FL[u]).startsWith('data:')?FL[u]:await toData(u)}catch(e){if(String(e&&e.message).startsWith('net:'))bad.push(u)}}));
+  /* fehlt etwas wegen des Netzes: keine unvollständige Datei erstellen */
+  if(bad.length)throw new Error('missing '+bad.length);
   const fonts=T['fonts.css'].replace(/url\((fonts\/[^)]+)\)/g,(m,u)=>`url(${files[u]||u})`);
   const data=familyData(!!opts.full);const fam=(S.meta.title||'Familja');
   let h=idx;
@@ -86,7 +88,7 @@ TF.withShare=async fn=>{const save=S.P;const fd=familyData(false);const m=new Ma
 TF.shareChoice=(onShare,onPriv)=>{if(!S.canWrite||window.TF_OFFLINE){onPriv();return}
   TF.dialog({title:TF.L5('Për kë është skedari?','Für wen ist die Datei?','Who is the file for?','Pour qui est le fichier ?','Per chi è il file?'),stack:true,
     body:`<div class="pick"><button data-sh="1" style="min-height:64px">${ico('dergo')}<span><b>${esc(TF.L5('Për ta dërguar','Zum Weitergeben','To share','Pour partager','Da condividere'))}</b><small>${esc(TF.L5('Fëmijët pa emër, te të gjallët vetëm viti i lindjes','Kinder ohne Namen, bei Lebenden nur der Jahrgang','Children without names, only the birth year for the living','Enfants sans nom, seulement l’année pour les vivants','Bambini senza nome, per i vivi solo l’anno'))}</small></span></button>
-      <button data-sh="0" style="min-height:64px">${ico('user')}<span><b>${esc(TF.L5('Vetëm për mua','Nur für mich','Only for me','Seulement pour moi','Solo per me'))}</b><small>${esc(TF.L5('Me të gjitha emrat dhe datat · emri i skedarit me «PRIVAT»','Mit allen Namen und Daten · Dateiname mit «PRIVAT»','With all names and dates · file name with «PRIVAT»','Avec tous les noms et dates · nom de fichier avec « PRIVAT »','Con tutti i nomi e le date · nome del file con «PRIVAT»'))}</small></span></button></div>`,
+      <button data-sh="0" style="min-height:64px">${ico('user')}<span><b>${esc(TF.L5('Vetëm për mua','Nur für mich','Only for me','Seulement pour moi','Solo per me'))}</b><small>${esc(TF.L5('Me të gjithë emrat dhe datat · emri i skedarit me «PRIVAT»','Mit allen Namen und Daten · Dateiname mit «PRIVAT»','With all names and dates · file name with «PRIVAT»','Avec tous les noms et dates · nom de fichier avec « PRIVAT »','Con tutti i nomi e le date · nome del file con «PRIVAT»'))}</small></span></button></div>`,
     onMount:w=>w.addEventListener('click',e=>{const b=e.target.closest('[data-sh]');if(!b)return;TF.closeDlg();setTimeout(()=>b.dataset.sh==='1'?onShare():onPriv(),30)})})};
 TF.privName=n=>n.replace(/(\.[a-z0-9]+)$/i,' PRIVAT$1');
 

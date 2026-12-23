@@ -27,7 +27,7 @@ const kHook=db=>{
 window.TF_Kopen=()=>{if(!isAdmin())return 0;const kp=K.list.filter(k=>k.st==='pending').length;const fp=window.TF_CLOUD?0:(K.fb||[]).filter(f=>String(f.text||'').trim()&&!K.fbx[f.id]).length;return kp+fp};
 window.TF_Kstate=()=>({miss:['kontribute','pershtypje','knotiz'].filter(k=>K.err[k]&&(k!=='knotiz'||(!window.TF_CLOUD&&S.canWrite)))});
 window.TF_Kreload=()=>{if(S.db)kHook(S.db)};
-window.TF_K=()=>({list:K.list,fb:K.fb,notes:K.notes,fbx:K.fbx});window.TF_Kfbx=(id,x,quiet)=>fbxPut(id,x,quiet);window.TF_Ksend=d=>canSend()?putK('kontribute',d,true):Promise.resolve(false);window.TF_KviaWA=()=>viaWA()||!canSend();window.TF_Kdel=(col,id)=>delK(col,id);window.TF_Knote=async(id,v)=>{if(!v||(K.notes[id]||''))return 'skip';return (await setNote({id},v))?'ok':'fail'};window.TF_Kput=async(col,d)=>{if(!d||!d.id)return false;if(col==='kontribute'&&K.list.some(x=>x.id===d.id))return true;if(col==='pershtypje'&&K.fb.some(x=>x.id===d.id))return true;return putK(col,d,true)};
+window.TF_K=()=>({list:K.list,fb:K.fb,notes:K.notes,fbx:K.fbx});window.TF_Kfbx=(id,x,quiet)=>fbxPut(id,x,quiet);window.TF_Ksend=d=>canSend()?putK('kontribute',d,true):Promise.resolve(false);window.TF_KviaWA=()=>viaWA()||!canSend();window.TF_Kdel=(col,id)=>delK(col,id);window.TF_Knote=async(id,v)=>{if(!v||(K.notes[id]||''))return 'skip';return (await setNote({id},v))?'ok':'fail'};window.TF_Kput=async(col,d,force)=>{if(!d||!d.id)return false;if(!force&&col==='kontribute'&&K.list.some(x=>x.id===d.id))return true;if(!force&&col==='pershtypje'&&K.fb.some(x=>x.id===d.id))return true;return putK(col,d,true)};
 const isAdmin=()=>S.canWrite;const canSend=()=>!!S.db&&S.canContrib!==false;
 /* «Nur ansehen» in der Haupt-App: senden geht über WhatsApp wie in der Familien-Version */
 const viaWA=()=>!S.db||!!window.TF_OFFLINE||(!window.TF_CLOUD&&S.role==='view');
@@ -274,6 +274,7 @@ const QOP={m:['Mashkull','Männlich','Male','Homme','Maschio'],f:['Femër','Weib
  y:['Po, jeton','Ja, lebt noch','Yes, still alive','Oui, en vie','Sì, è in vita'],d:['Jo, ka vdekur','Nein, gestorben','No, passed away','Non, décédé(e)','No, è morto/a'],
  ky:['Po, ka fëmijë','Ja, hat Kinder','Yes, has children','Oui, a des enfants','Sì, ha figli'],kn:['Jo, s’ka fëmijë','Nein, keine Kinder','No children','Pas d’enfants','Nessun figlio'],
  martuar:['I/e martuar','Verheiratet','Married','Marié(e)','Sposato/a'],beqar:['Beqar/e','Ledig','Single','Célibataire','Celibe/nubile'],ndare:['I/e ndarë','Geschieden','Divorced','Divorcé(e)','Divorziato/a'],ve:['I/e ve','Verwitwet','Widowed','Veuf/veuve','Vedovo/a'],
+ spx:['Askush s’e di','Weiss niemand','Nobody knows','Personne ne sait','Nessuno lo sa'],
  unk:['Viti nuk dihet','Jahr unbekannt','Year unknown','Année inconnue','Anno sconosciuto'],other:['Tjetër…','Anderes…','Other…','Autre…','Altro…'],
  fa:['Babai: {0}','Vater: {0}','Father: {0}','Père : {0}','Padre: {0}'],mo:['Nëna: {0}','Mutter: {0}','Mother: {0}','Mère : {0}','Madre: {0}']};
 const QCAT={g:'fam',alive:'years',by:'years',dy:'years',kids:'fam',kn:'fam',sp:'fam',cs:'fam',pl:'places',res:'places',job:'job'};
@@ -283,16 +284,20 @@ const QZ={sess:new Set(),f:TF.LS.get('qzF','main'),run:null};
 const QY=new Date().getFullYear();const qAge=p=>{const y=+(p.by||String(p.bd||'').slice(0,4))||0;return y?QY-y:null};
 const qSkip=()=>{const o=TF.LS.get('qSkip',{})||{};const now=Date.now();let ch=false;for(const k of Object.keys(o))if(!(o[k]>now)){delete o[k];ch=true}if(ch)TF.LS.set('qSkip',o);return o};
 const qSkipSet=(key,days)=>{QZ.sv=(QZ.sv||0)+1;const o=qSkip();if(days)o[key]=Date.now()+days*864e5;else delete o[key];TF.LS.set('qSkip',o)};
+/* von der Familie beantwortet, wartet auf den Admin (eigene Liste, damit es nicht als «übersprungen» zählt) */
+const qAnsM=()=>{const o=TF.LS.get('qAns',{})||{};const now=Date.now();for(const k of Object.keys(o))if(!(o[k]>now))delete o[k];return o};
+const qAnsSet=(key,on)=>{QZ.sv=(QZ.sv||0)+1;const o=qAnsM();if(on)o[key]=Date.now()+60*864e5;else delete o[key];TF.LS.set('qAns',o)};
+window.TF_qUnskip=keys=>{(keys||[]).forEach(k=>{if(k){qAnsSet(k,false)}})};
 function qScope(id){const c=TF.chain(id).slice(1);let fem=0,first=false;c.forEach((a,i)=>{if((P(a)||{}).g==='f'){fem++;if(i===0)first=true}});return {ok:fem===0||(fem===1&&first),dk:first}}
 const qBr=id=>{const d=D();const i=d.br.get(id);return i==null?'':d.brs[i]};
 const qFam=id=>{const h=qBr(id);if(!h)return '';const c=TF.chain(id);const j=c.indexOf(h);return j>0?c[j-1]:id};
 const qGenF=n=>{const l=n.slice(-1).toLowerCase();return l==='e'?n+'s':l==='a'||l==='ë'?n.slice(0,-1)+'ës':l==='i'?n+'së':n+'s'};
 const qBrName=h=>{if(!h)return L5('Trungu kryesor','Hauptstamm','Main trunk','Tronc principal','Tronco principale');const p=P(h)||{};const n=p.n||'';return L5(`Dega e ${p.g==='f'?qGenF(n):TF.genit(n)}`,`Ast ${n}`,`${n}’s branch`,`Branche de ${n}`,`Ramo di ${n}`)};
-function qBuild(){const d=D();const sk=qSkip();const sp=new Set(d.issues.spouse);const out=[];
+function qBuild(){const d=D();const sk={...qSkip(),...qAnsM()};const sp=new Set(d.issues.spouse);const out=[];
   for(const p of S.P.values()){if(p.hid)continue;const sc=qScope(p.id);if(!sc.ok)continue;const age=qAge(p),al=TF.alive(p),minor=age!=null&&age<18,adult=age!=null&&age>=18,dk=sc.dk;
     const add=k=>{const key=p.id+':'+k;if(sk[key]||QZ.sess.has(key))return;out.push({pid:p.id,k,key})};
     if(!p.g)add('g');
-    if(al&&(age!=null?age>=85:(d.gen.get(p.id)||9)<=5))add('alive');
+    if(al&&!(+p.alv&&QY-(+p.alv)<2)&&(age!=null?age>=85:(d.gen.get(p.id)||9)<=5))add('alive');
     if(!p.by&&!p.bd)add('by');
     if(!al&&!p.dy&&!p.dd)add('dy');
     if(!dk&&!minor){if((p.um||0)+(p.uf||0))add('kn');else if(p.unk)add('kids');if(sp.has(p.id))add('sp');else if(adult&&!p.cs)add('cs')}
@@ -313,7 +318,7 @@ function qOpts(it,lg){const k=it.k;const o=(v,a,x)=>({v,l:qL(lg,a),...(x||{})});
   if(k==='alive')return [o('y',QOP.y),o('d',QOP.d)];
   if(k==='kids')return [o('y',QOP.ky,{then:1}),o('n',QOP.kn)];
   if(k==='cs')return ['martuar','beqar','ndare','ve'].map(v=>o(v,QOP[v]));
-  if(k==='sp')return [o('beqar',QOP.beqar)];
+  if(k==='sp')return [o('beqar',QOP.beqar),o('spx',QOP.spx)];
   if(k==='dy')return [o('unk',QOP.unk)];
   if(k==='pl'||k==='res'||k==='job')return qTop(k,k==='job'?8:7).map(v=>({v:'',l:v}));
   return []}
@@ -328,12 +333,12 @@ function qItem(it,lg){const p=P(it.pid)||{};const kind=qKind(it.k);const [lo,hi]
 /* Antwort → neue Angaben der Person ({p}), Kinder-Namen ({kids}) oder nichts zu ändern ({same}) */
 function qPatch(p,k,c,txt){const q={...p};const v=String(txt||'').trim();const yr=s=>(String(s).match(/\b(1[6-9]\d\d|20\d\d)\b/)||[])[1];
   if(k==='g'){if(c!=='m'&&c!=='f')return null;q.g=c}
-  else if(k==='alive'){if(c==='d')q.dec=true;else if(c==='y')return {same:true};else return null}
+  else if(k==='alive'){if(c==='d')q.dec=true;else if(c==='y')q.alv=String(QY);else return null}
   else if(k==='by'){const y=yr(v||c);if(!y||+y>QY)return null;q.by=y;if(q.bd&&q.bd.slice(0,4)!==y)q.bd=''}
   else if(k==='dy'){if(c==='unk'){if(!q.dy&&!q.dd)q.dec=true}else{const y=yr(v||c);if(!y||+y>QY)return null;q.dy=y;delete q.dec;if(q.dd&&q.dd.slice(0,4)!==y)q.dd=''}}
   else if(k==='kids'){if(c==='n'){q.nok=true;q.unk=false}else return {kids:true,txt:v}}
   else if(k==='kn')return v?{kids:true,txt:v}:null;
-  else if(k==='sp'){if(c==='beqar')q.cs='beqar';else{if(!v)return null;q.sp=v.slice(0,80);q.spId='';if(!q.cs||q.cs==='beqar')q.cs='martuar'}}
+  else if(k==='sp'){if(c==='beqar')q.cs='beqar';else if(c==='spx')q.spx=1;else{if(!v)return null;q.sp=v.slice(0,80);q.spId='';if(!q.cs||q.cs==='beqar')q.cs='martuar'}}
   else if(k==='cs'){if(!['martuar','beqar','ndare','ve'].includes(c))return null;q.cs=c}
   else if(k==='pl'||k==='res'||k==='job'){if(!v)return null;q[k]=v.slice(0,80)}
   else return null;
@@ -342,12 +347,12 @@ TF.qPatch=qPatch;
 /* Antwort → Korrekturen für den Admin (Familienmitglieder) */
 function qFix(p,k,c,txt){const v=String(txt||'').trim();const yr=(String(v||c).match(/\b(1[6-9]\d\d|20\d\d)\b/)||[])[1];
   if(k==='g')return c?[{f:'g',b:c}]:[];
-  if(k==='alive')return c==='d'?[{f:'dec',b:'1'}]:[];
+  if(k==='alive')return c==='d'?[{f:'dec',b:'1'}]:c==='y'?[{f:'alv',b:String(QY)}]:[];
   if(k==='by')return yr?[{f:'b',b:yr}]:[];
   if(k==='dy')return c==='unk'?[{f:'dec',b:'1'}]:yr?[{f:'dy',b:yr}]:[];
   if(k==='kids'&&c==='n')return [{f:'nok',b:'1'}];
   if(k==='kids'||k==='kn')return v?[{f:'rel',b:'Fëmijët: '+v}]:[];
-  if(k==='sp')return c==='beqar'?[{f:'cs',b:'beqar'}]:v?[{f:'sp',b:v}]:[];
+  if(k==='sp')return c==='beqar'?[{f:'cs',b:'beqar'}]:c==='spx'?[{f:'spx',b:'1'}]:v?[{f:'sp',b:v}]:[];
   if(k==='cs')return c?[{f:'cs',b:c}]:[];
   if(k==='pl'||k==='res'||k==='job')return v?[{f:k,b:v}]:[];
   return []}
@@ -360,22 +365,24 @@ function qPage(){const g=TF.guard();if(g)return g;const all=qBuild();const f=QFS
   const rows=[...groups.entries()].sort((a,b)=>(b[0]===mine)-(a[0]===mine)||b[1].length-a[1].length).map(([h,l])=>{const np=new Set(l.map(x=>x.pid)).size;const tot=scopeBr.get(h)||np;const done=Math.round((tot-np)/tot*100);
     return `<div class="qz-r"><div class="qz-rt"><b>${esc(qBrName(h))}</b>${h===mine?`<span class="badge">${esc(L5('Dega jote','Dein Ast','Your branch','Votre branche','Il tuo ramo'))}</span>`:''}<small>${esc(L5(`${l.length} pyetje · ${np} persona`,`${l.length} Fragen · ${np} Personen`,`${l.length} questions · ${np} people`,`${l.length} questions · ${np} personnes`,`${l.length} domande · ${np} persone`))}</small><span class="qz-bar"><i style="width:${done}%"></i></span></div>
       <div class="qz-ra"><button class="btn sm" data-qgo="${esc(h)}">${esc(L5('Fillo','Starten','Start','Commencer','Inizia'))}${ico('chev')}</button>${admin?`<button class="btn line sm" data-qsend="${esc(h)}">${ico('chat')}${esc(L5('Dërgo','Senden','Send','Envoyer','Invia'))}</button>`:''}</div></div>`}).join('');
-  const nSk=Object.keys(qSkip()).length+QZ.sess.size;
+  const nSk=Object.keys(qSkip()).length+QZ.sess.size;const nAn=Object.keys(qAnsM()).length;const spx=admin?[...S.P.values()].filter(p=>p.spx&&!p.hid):[];
   const cnt=k=>all.filter(x=>qIn(x,k)).length;
-  return `<div class="ph"><div><h1>${esc(t('d_title'))}</h1><p class="muted" style="margin-top:8px;max-width:62ch">${esc(admin?L5('Çdo përgjigje shkon menjëherë në pemë. Me «Kthe» e kthen mbrapa.','Jede Antwort kommt sofort in den Baum. Mit «Kthe» machst du sie rückgängig.','Every answer goes straight into the tree. «Kthe» undoes it.','Chaque réponse va directement dans l’arbre. « Kthe » l’annule.','Ogni risposta va subito nell’albero. «Kthe» la annulla.'):L5('Përgjigju me një prekje. Përgjigjet shkojnë te Administratori dhe ai i fut në pemë.','Antworte mit einem Tipp. Die Antworten gehen an Admin, er trägt sie in den Baum ein.','Answer with one tap. The answers go to Admin, who adds them to the tree.','Répondez d’un geste. Les réponses vont à Admin, qui les ajoute à l’arbre.','Rispondi con un tocco. Le risposte vanno a Admin, che le inserisce nell’albero.'))}</p></div></div>
+  return `<div class="ph"><div><h1>${esc(t('d_title'))}</h1><p class="muted" style="margin-top:8px;max-width:62ch">${esc(admin?L5('Çdo përgjigje shkon menjëherë në pemë. Me «Kthe» e kthen mbrapa.','Jede Antwort kommt sofort in den Baum. Mit «Rückgängig» nimmst du sie zurück.','Every answer goes straight into the tree. «Undo» takes it back.','Chaque réponse va directement dans l’arbre. « Annuler » la retire.','Ogni risposta va subito nell’albero. «Annulla» la toglie.'):L5('Përgjigju me një prekje. Përgjigjet shkojnë te Administratori dhe ai i fut në pemë.','Antworte mit einem Tipp. Die Antworten gehen an Admin, er trägt sie in den Baum ein.','Answer with one tap. The answers go to Admin, who adds them to the tree.','Répondez d’un geste. Les réponses vont à Admin, qui les ajoute à l’arbre.','Rispondi con un tocco. Le risposte vanno a Admin, che le inserisce nell’albero.'))}</p></div></div>
   <div class="card qz-top"><div class="qz-sum"><div class="ringwrap">${TF.ring(pct,96,10)}<b class="num">${pct}%</b></div><div><div class="qz-n">${esc(L5(`${sel.length} pyetje të hapura`,`${sel.length} offene Fragen`,`${sel.length} open questions`,`${sel.length} questions ouvertes`,`${sel.length} domande aperte`))}</div>
     <small class="muted">${esc(L5(`te ${pp.size} persona · ${groups.size} degë`,`bei ${pp.size} Personen · ${groups.size} Äste`,`about ${pp.size} people · ${groups.size} branches`,`sur ${pp.size} personnes · ${groups.size} branches`,`su ${pp.size} persone · ${groups.size} rami`))}</small></div></div>
-    <p class="qz-rule">${ico('pema')}${esc(L5('Linja e djemve: të gjitha brezat · Vajzat: vetëm deri te fëmijët e tyre','Söhne-Linie: alle Generationen · Töchter: nur bis zu ihren Kindern','Sons’ line: all generations · Daughters: only down to their children','Lignée des fils : toutes les générations · Filles : jusqu’à leurs enfants','Linea dei figli maschi: tutte le generazioni · Figlie: fino ai loro figli'))}</p>
+    <p class="qz-rule">${ico('pema')}${esc(L5('Linja e djemve: të gjithë brezat · Vajzat: vetëm deri te fëmijët e tyre','Söhne-Linie: alle Generationen · Töchter: nur bis zu ihren Kindern','Sons’ line: all generations · Daughters: only down to their children','Lignée des fils : toutes les générations · Filles : jusqu’à leurs enfants','Linea dei figli maschi: tutte le generazioni · Figlie: fino ai loro figli'))}</p>
     <div class="qz-f" role="group">${QFS.map(k=>`<button type="button" class="qf-c${k===f?' on':''}" data-qzf="${k}" aria-pressed="${k===f}">${esc(qL(TF.lang,QFL[k]))} · ${cnt(k)}</button>`).join('')}</div>
-    ${nSk?`<p class="qz-sk muted">${esc(L5(`${nSk} pyetje të kaluara ose «Nuk e di».`,`${nSk} Fragen übersprungen oder «Weiss nicht».`,`${nSk} questions skipped or «Don’t know».`,`${nSk} questions passées ou « Je ne sais pas ».`,`${nSk} domande saltate o «Non lo so».`))} <button type="button" class="lnk" data-qzreset>${esc(L5('Shfaqi përsëri','Wieder zeigen','Show again','Réafficher','Mostra di nuovo'))}</button></p>`:''}</div>
-  ${rows?`<div class="card qz-list">${rows}</div>`:`<div class="empty"><h3>${esc(t('d_done'))}</h3></div>`}`}
+    ${nSk?`<p class="qz-sk muted">${esc(L5(`${nSk} pyetje të kaluara ose «Nuk e di».`,`${nSk} Fragen übersprungen oder «Weiss nicht».`,`${nSk} questions skipped or «Don’t know».`,`${nSk} questions passées ou « Je ne sais pas ».`,`${nSk} domande saltate o «Non lo so».`))} <button type="button" class="lnk" data-qzreset>${esc(L5('Shfaqi përsëri','Wieder zeigen','Show again','Réafficher','Mostra di nuovo'))}</button></p>`:''}${nAn?`<p class="qz-sk muted">${esc(L5(`${nAn} pyetje të përgjigjura, presin te Administratori.`,`${nAn} Fragen beantwortet, warten auf Admin.`,`${nAn} questions answered, waiting for Admin.`,`${nAn} questions répondues, en attente de Admin.`,`${nAn} domande con risposta, in attesa di Admin.`))}</p>`:''}</div>
+  ${rows?`<div class="card qz-list">${rows}</div>`:`<div class="empty"><h3>${esc(t('d_done'))}</h3></div>`}
+  ${spx.length?`<details class="card qz-spx"><summary>${esc(L5(`Bashkëshorti: askush s’e di (${spx.length})`,`Ehepartner: weiss niemand (${spx.length})`,`Spouse: nobody knows (${spx.length})`,`Conjoint : personne ne sait (${spx.length})`,`Coniuge: nessuno lo sa (${spx.length})`))}</summary>${spx.map(p=>`<div class="qz-sx"><span>${esc(TF.fullName(p))}</span><button type="button" class="btn line sm" data-qspx="${esc(p.id)}">${esc(L5('Pyet përsëri','Wieder fragen','Ask again','Redemander','Chiedi di nuovo'))}</button></div>`).join('')}</details>`:''}`}
 TF.RV.plotesimi=qPage;
 let qCntC=null;window.TF_qCnt=()=>{const d=D();if(!d||!S.P.size)return 0;const sv=(QZ.sv||0)+':'+QZ.sess.size;if(qCntC&&qCntC.d===d&&qCntC.sv===sv)return qCntC.n;const n=qBuild().filter(x=>qIn(x,'main')).length;qCntC={d,sv,n};return n};
 TF.RV.plotesimi_after=v=>{
   v.querySelectorAll('[data-qzf]').forEach(b=>b.onclick=()=>{QZ.f=b.dataset.qzf;TF.LS.set('qzF',QZ.f);TF.renderView(false)});
   v.querySelector('[data-qzreset]')?.addEventListener('click',()=>{TF.LS.set('qSkip',{});QZ.sess.clear();TF.renderView(false)});
   v.querySelectorAll('[data-qgo]').forEach(b=>b.onclick=()=>qStart(b.dataset.qgo));
-  v.querySelectorAll('[data-qsend]').forEach(b=>b.onclick=()=>qSendDlg(b.dataset.qsend))};
+  v.querySelectorAll('[data-qsend]').forEach(b=>b.onclick=()=>qSendDlg(b.dataset.qsend));
+  v.querySelectorAll('[data-qspx]').forEach(b=>b.onclick=async()=>{const p=P(b.dataset.qspx);if(!p)return;const before={...p};const q={...p};delete q.spx;if(await TF.put(q,true)){TF.refresh();TF.toast(t('saved'),()=>TF.undoAll([()=>TF.put(before)]))}})};
 /* ---- Fragekarten ---- */
 function qStart(h){const list=qBuild().filter(x=>qIn(x,QZ.f)&&qBr(x.pid)===h);if(!list.length){TF.toast(t('d_done'));return}
   QZ.run={h,list,i:0,undo:[],dec:0,txt:0,n:0};qOpen()}
@@ -408,15 +415,27 @@ function qDraw(){const R=QZ.run;if(!R||!R.box||!R.box.isConnected)return;const b
     <h2 class="qc-q">${esc(qQ(it,lg))}</h2>${it.k==='kn'?`<p class="qc-cur">${esc(qCnt(lg,p.um,p.uf))}</p>`:''}
     <div class="qc-a">${body}</div><p class="qc-err" id="qc_err" role="alert" hidden></p>
     <div class="qc-f"><button type="button" class="btn line sm" data-qidk>? ${esc(L5('Nuk e di','Weiss nicht','Don’t know','Je ne sais pas','Non lo so'))}</button><button type="button" class="btn line sm" data-qskip>${esc(L5('Kalo','Überspringen','Skip','Passer','Salta'))} →</button>${R.undo.length?`<button type="button" class="btn line sm" data-qundo>↶ ${esc(L5('Kthe','Rückgängig','Undo','Annuler','Annulla'))}</button>`:''}${S.canWrite&&window.TF_qOn&&window.TF_qOn()?`<button type="button" class="btn line sm" data-askq="${esc(p.id)}">${ico('chat')}${esc(L5('Pyet familjen','Familie fragen','Ask the family','Demander à la famille','Chiedi alla famiglia'))}</button>`:''}</div>`;
-  const inp=box.querySelector('#qc_me')||(R.txt?box.querySelector('#qc_in'):null);if(inp&&matchMedia('(pointer:fine)').matches)setTimeout(()=>inp.focus(),40)}
-function qErr(m){const e=QZ.run&&QZ.run.box.querySelector('#qc_err');if(e){e.textContent=m;e.hidden=false}}
+  const sc=box.closest('.db');if(sc)sc.scrollTop=0;
+  const inp=box.querySelector('#qc_me')||(R.txt?box.querySelector('#qc_in'):null);if(inp&&matchMedia('(pointer:fine)').matches)setTimeout(()=>inp.focus({preventScroll:true}),40)}
+function qErr(m,force){const e=QZ.run&&QZ.run.box.querySelector('#qc_err');if(!e)return;e.textContent=m;e.hidden=false;if(force){const b=document.createElement('button');b.type='button';b.className='btn sm';b.style.marginLeft='8px';b.textContent=L5('Po, është e saktë','Ja, stimmt so','Yes, that is right','Oui, c’est exact','Sì, è corretto');b.onclick=force;e.appendChild(b)}}
+/* Jahre prüfen: unmöglich (Fehler) oder ungewöhnlich (nachfragen). Bei der Familie zählen auch ihre noch nicht gesendeten Antworten. */
+function qYearCheck(p,k,y){const fq=(S.fixQ||[]).filter(x=>x.id===p.id);const pend=f=>{const x=fq.find(z=>z.f===f);return x?+String(x.b).slice(0,4)||0:0};
+  const by=pend('b')||+(p.by||String(p.bd||'').slice(0,4))||0,dy=pend('dy')||+(p.dy||String(p.dd||'').slice(0,4))||0;
+  if(y>QY)return {err:L5('Ky vit është në të ardhmen.','Dieses Jahr liegt in der Zukunft.','This year is in the future.','Cette année est dans le futur.','Quest’anno è nel futuro.')};
+  if(k==='by'&&dy&&y>dy)return {err:L5(`Nuk mund të ketë lindur pas vdekjes (${dy}).`,`Geburt kann nicht nach dem Tod (${dy}) sein.`,`Birth cannot be after death (${dy}).`,`La naissance ne peut pas être après le décès (${dy}).`,`La nascita non può essere dopo la morte (${dy}).`)};
+  if(k==='dy'&&by&&y<by)return {err:L5(`Nuk mund të ketë vdekur para lindjes (${by}).`,`Tod kann nicht vor der Geburt (${by}) sein.`,`Death cannot be before birth (${by}).`,`Le décès ne peut pas être avant la naissance (${by}).`,`La morte non può essere prima della nascita (${by}).`)};
+  if(k==='by'){const par=P(p.p);const pb=par?+(par.by||String(par.bd||'').slice(0,4))||0:0;if(pb&&y<pb+12)return {odd:L5(`Më i vjetër se ${par.n} ose shumë i afërt në moshë. A është e saktë?`,`Älter als ${par.n} oder fast gleich alt. Stimmt das?`,`Older than ${par.n} or nearly the same age. Is that right?`,`Plus âgé que ${par.n} ou presque du même âge. Est-ce exact ?`,`Più vecchio di ${par.n} o quasi coetaneo. È corretto?`)};
+    const kb=TF.kidsOf(p.id).map(P).filter(Boolean).map(x=>+(x.by||String(x.bd||'').slice(0,4))||0).filter(Boolean);if(kb.length&&y>Math.min(...kb)-12)return {odd:L5('Më i ri se një nga fëmijët e vet ose shumë i afërt në moshë. A është e saktë?','Jünger als ein eigenes Kind oder fast gleich alt. Stimmt das?','Younger than one of their own children or nearly the same age. Is that right?','Plus jeune qu’un de ses enfants ou presque du même âge. Est-ce exact ?','Più giovane di un proprio figlio o quasi coetaneo. È corretto?')}}
+  if(k==='dy'&&by&&y-by>110)return {odd:L5(`Kjo do të thotë ${y-by} vjeç. A është e saktë?`,`Das wären ${y-by} Jahre. Stimmt das?`,`That would be ${y-by} years. Is that right?`,`Cela ferait ${y-by} ans. Est-ce exact ?`,`Sarebbero ${y-by} anni. È corretto?`)};
+  return null}
+const QNONE=/^\s*(nuk e di|s['’]?e di|nuk dihet|askush|weiss (ich )?nicht|keine ahnung|unbekannt|unknown|don['’]?t know|\?+|-+|je ne sais pas|non lo so)\s*$/i;
 function qNext(){const R=QZ.run;R.i++;R.dec=0;R.txt=0;qDraw()}
 async function qClick(e){const R=QZ.run;if(!R||R.busy)return;const it=R.list[R.i];const b=e.target.closest('button');if(!b)return;
   if(b.hasAttribute('data-qfx')){TF.closeDlg();TF.fixSend();return}
   if(b.hasAttribute('data-qundo')){qUndo();return}
   if(!it)return;
   if(b.hasAttribute('data-qskip')){QZ.sess.add(it.key);qNext();return}
-  if(b.hasAttribute('data-qidk')){qSkipSet(it.key,120);R.undo.push({kind:'skip',key:it.key});qNext();return}
+  if(b.hasAttribute('data-qidk')){qSkipSet(it.key,120);R.undo.push({kind:'skip',key:it.key,at:R.i});qNext();return}
   if(b.hasAttribute('data-qdec')){R.dec=+b.dataset.qdec;qDraw();return}
   if(b.hasAttribute('data-qkids')){qKidsAdd(it,'');return}
   const me=R.box.querySelector('#qc_me');if(me){const v=me.value.trim();if(!v){qErr(L5('Shkruaj emrin tënd.','Bitte deinen Namen eintragen.','Please enter your name.','Indiquez votre nom.','Scrivi il tuo nome.'));me.focus();return}TF.LS.set('sender',v)}
@@ -425,21 +444,32 @@ async function qClick(e){const R=QZ.run;if(!R||R.busy)return;const it=R.list[R.i
   if(b.dataset.qo!=null){const o=opts[+b.dataset.qo];if(!o)return;if(o.then){if(S.canWrite){qKidsAdd(it,'');return}R.txt='kids';R.c=o.v;qDraw();return}await qAnswer(it,o.v,o.v?o.l:o.l);return}
   if(b.hasAttribute('data-qsave')){const v=(R.box.querySelector('#qc_in')||{}).value||'';if(!v.trim()){R.box.querySelector('#qc_in')?.focus();return}await qAnswer(it,R.txt==='kids'?R.c:'',v.trim());return}}
 function qKidsAdd(it,pre){const R=QZ.run;TF.multiAdd(it.pid,{pre:pre?TF.kidsPre(it.pid,pre):'',onDone:()=>{R.n++;R.undo=[];R.i++;R.dec=0;R.txt=0;setTimeout(qOpen,350)}})}
-async function qAnswer(it,c,txt){const R=QZ.run;const p=P(it.pid);if(!p)return qNext();
-  const follow=()=>{if(it.k==='alive'&&c==='d'&&!p.dy&&!p.dd)R.list.splice(R.i+1,0,{pid:it.pid,k:'dy',key:it.pid+':dy'})};
+async function qAnswer(it,c,txt,force,spId){const R=QZ.run;const p=P(it.pid);if(!p)return qNext();const at=R.i;let ins=false;
+  const follow=()=>{if(it.k==='alive'&&c==='d'&&!p.dy&&!p.dd){R.list.splice(R.i+1,0,{pid:it.pid,k:'dy',key:it.pid+':dy'});ins=true}};
+  if((it.k==='by'||it.k==='dy')&&c!=='unk'){const y=+(String(txt||c).match(/\b(1[6-9]\d\d|20\d\d)\b/)||[])[1]||0;if(y){const ck=qYearCheck(p,it.k,y);if(ck&&ck.err){qErr(ck.err);return}if(ck&&ck.odd&&!force){qErr(ck.odd,()=>qAnswer(it,c,txt,true));return}}}
+  if(it.k==='sp'&&!c){if(QNONE.test(txt||'')){qErr(L5('Nëse askush nuk e di emrin, prek «Askush s’e di».','Wenn niemand den Namen weiss, tippe auf «Weiss niemand».','If nobody knows the name, tap «Nobody knows».','Si personne ne connaît le nom, touchez « Personne ne sait ».','Se nessuno conosce il nome, tocca «Nessuno lo sa».'));return}
+    if(S.canWrite&&!spId&&!force&&TF.spMatches){const mm=TF.spMatches(txt,p.id);if(mm.length){qSpPick(it,txt,mm);return}}}
   if(S.canWrite){const r=qPatch(p,it.k,c,txt);if(!r){qErr(L5('Kjo përgjigje nuk u kuptua.','Diese Antwort ist nicht lesbar.','This answer could not be read.','Réponse illisible.','Risposta non leggibile.'));return}
-    if(r.same){qSkipSet(it.key,730);R.undo.push({kind:'skip',key:it.key});R.n++;qNext();return}
+    if(r.same){qSkipSet(it.key,730);R.undo.push({kind:'skip',key:it.key,at});R.n++;qNext();return}
     if(r.kids){qKidsAdd(it,r.txt);return}
+    if(spId&&P(spId)){r.p.spId=spId;r.p.sp=TF.fullName(P(spId))}
     R.busy=1;const before={...p};const ok=await TF.put(r.p,true);R.busy=0;if(!ok){qErr(t('saveErr'));return}
-    R.undo.push({kind:'put',before,id:p.id});R.n++;follow();TF.refresh();qNext();return}
-  const fx=qFix(p,it.k,c,txt);if(!fx.length){if(it.k==='alive'&&c==='y'){qSkipSet(it.key,730);R.undo.push({kind:'skip',key:it.key});R.n++;qNext()}else qErr(L5('Kjo përgjigje nuk u kuptua.','Diese Antwort ist nicht lesbar.','This answer could not be read.','Réponse illisible.','Risposta non leggibile.'));return}
-  S.fixQ=S.fixQ||[];fx.forEach(x=>{const a=x.f==='rel'?'':TF.curVal?TF.curVal(p,x.f):'';const old=x.f==='rel'?S.fixQ.find(y=>y.id===p.id&&y.f==='rel'):null;if(old){old.b+=' · '+x.b}else{S.fixQ=S.fixQ.filter(y=>!(y.id===p.id&&y.f===x.f));S.fixQ.push({id:p.id,f:x.f,a,b:x.b})}});
-  TF.LS.set('fixQ',S.fixQ.slice(0,300));TF.fxBar();qSkipSet(it.key,60);R.undo.push({kind:'fix',id:p.id,fs:fx.map(x=>x.f),key:it.key});R.n++;follow();qNext()}
+    follow();R.undo.push({kind:'put',before,id:p.id,at,ins});R.n++;TF.refresh();qNext();return}
+  const fx=qFix(p,it.k,c,txt);if(!fx.length){qErr(L5('Kjo përgjigje nuk u kuptua.','Diese Antwort ist nicht lesbar.','This answer could not be read.','Réponse illisible.','Risposta non leggibile.'));return}
+  S.fixQ=S.fixQ||[];fx.forEach(x=>{const a=x.f==='rel'||x.f==='alv'||x.f==='spx'?'':TF.curVal?TF.curVal(p,x.f):'';const old=x.f==='rel'?S.fixQ.find(y=>y.id===p.id&&y.f==='rel'):null;if(old){old.b+=' · '+x.b;old.qk=[].concat(old.qk||[],it.key)}else{S.fixQ=S.fixQ.filter(y=>!(y.id===p.id&&y.f===x.f));S.fixQ.push({id:p.id,f:x.f,a,b:x.b,qk:[it.key]})}});
+  TF.LS.set('fixQ',S.fixQ.slice(0,300));TF.fxBar();qAnsSet(it.key,true);follow();R.undo.push({kind:'fix',id:p.id,fs:fx.map(x=>x.f),key:it.key,at,ins});R.n++;qNext()}
+/* Partner-Name steht auch im Baum: nachfragen wie im Formular, Blutsverwandte ablehnen */
+function qSpPick(it,txt,mm){const R=QZ.run;const p=P(it.pid);const e=R.box.querySelector('#qc_err');if(!e)return;
+  e.innerHTML=`<b>${esc(L5('Ky emër është edhe në pemë.','Diesen Namen gibt es auch im Baum.','This name is also in the tree.','Ce nom figure aussi dans l’arbre.','Questo nome è anche nell’albero.'))}</b><span class="qc-spl"><button type="button" class="btn line sm" data-qsp="">${esc(L5('Dikush tjetër, nga jashtë fisit','Jemand anderes, angeheiratet','Someone else, by marriage','Quelqu’un d’autre, par alliance','Un’altra persona, acquisita'))}</button>${mm.slice(0,4).map(q=>`<button type="button" class="btn line sm" data-qsp="${esc(q.id)}">${esc(L5('Po, është','Ja, das ist','Yes, it is','Oui, c’est','Sì, è')+' '+TF.fullName(q)+(TF.parentName(q.id)?' ('+t('child_of',TF.parentName(q.id))+')':''))}</button>`).join('')}</span>`;e.hidden=false;e.style.color='var(--ink)';
+  e.onclick=ev=>{const b=ev.target.closest('[data-qsp]');if(!b)return;const v=b.dataset.qsp;if(!v){qAnswer(it,'',txt,true);return}
+    const ca=TF.commonAnc?TF.commonAnc(p.id,v):null;if(ca){const nm=TF.fullName(P(ca[0]));e.style.color='';e.textContent=L5(`Nuk mund të lidhen si çift: të dy janë të një gjaku, paraardhësi i përbashkët: ${nm}.`,`Das geht nicht: Beide sind blutsverwandt, gemeinsamer Vorfahre: ${nm}.`,`Not possible: both are blood relatives, common ancestor: ${nm}.`,`Impossible : les deux sont parents par le sang, ancêtre commun : ${nm}.`,`Non è possibile: sono parenti di sangue, antenato comune: ${nm}.`);return}
+    qAnswer(it,'',txt,true,v)}}
 async function qUndo(){const R=QZ.run;const u=R.undo.pop();if(!u)return;
   if(u.kind==='put'){R.busy=1;await TF.put(u.before,true);R.busy=0;TF.refresh()}
-  else if(u.kind==='fix'){S.fixQ=(S.fixQ||[]).filter(y=>!(y.id===u.id&&u.fs.includes(y.f)));TF.LS.set('fixQ',S.fixQ);TF.fxBar();qSkipSet(u.key,0)}
+  else if(u.kind==='fix'){S.fixQ=(S.fixQ||[]).filter(y=>!(y.id===u.id&&u.fs.includes(y.f)));TF.LS.set('fixQ',S.fixQ);TF.fxBar();qAnsSet(u.key,false)}
   else if(u.kind==='skip')qSkipSet(u.key,0);
-  R.n=Math.max(0,R.n-1);R.i=Math.max(0,R.i-1);R.dec=0;R.txt=0;qDraw()}
+  if(u.ins&&u.at!=null)R.list.splice(u.at+1,1);
+  R.n=Math.max(0,R.n-1);R.i=u.at!=null?u.at:Math.max(0,R.i-1);R.dec=0;R.txt=0;qDraw()}
 /* ---- Dërgo degës: ein Link pro Familie (höchstens 30 Fragen) ---- */
 function qOldest(fid){const ids=[];const walk=id=>{ids.push(id);TF.kidsOf(id).forEach(walk)};walk(fid);
   const c=ids.map(P).filter(p=>p&&!p.hid&&TF.alive(p)&&qAge(p)!=null&&qAge(p)>=18).sort((a,b)=>qAge(b)-qAge(a));return c[0]||null}

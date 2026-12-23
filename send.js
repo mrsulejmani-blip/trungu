@@ -136,7 +136,7 @@ TF.waSendMulti=(parts,title,onSent)=>{const who=(TF.LS.get('sender','')||'').tri
   const n=parts.reduce((s,x)=>s+(x.o.ch?Object.keys(x.o.ch).length:0)+(x.o.note||x.o.txt?1:0),0);waDialog(txt,onSent,parts.length>1||n>1?partN('fix',n):'')};
 /* eine gemeldete Korrektur auf eine Person anwenden (auch für «Kontribute» in der Login-Version) */
 function fixApply(was,f,b){const q={...was};if(f==='b'){q.bd=b.length===10?b:'';q.by=b.slice(0,4)}else if(f==='sp'){q.sp=b;q.spId='';if(b)q.cs='martuar'}
-  else if(f==='dy'){q.dy=b;if(q.dd&&q.dd.slice(0,4)!==String(b))q.dd='';delete q.dec}else if(f==='dec'){if(!q.dy&&!q.dd)q.dec=true}else if(f==='nok'){q.nok=true;q.unk=false;q.um=0;q.uf=0}else q[f]=b;return q}
+  else if(f==='dy'){q.dy=b;if(q.dd&&q.dd.slice(0,4)!==String(b))q.dd='';delete q.dec}else if(f==='dec'){if(!q.dy&&!q.dd)q.dec=true}else if(f==='nok'){q.nok=true;q.unk=false;q.um=0;q.uf=0}else if(f==='spx'){q.spx=1}else q[f]=b;return q}
 TF.curVal=cur;TF.dyBad=dyBad;TF.fixApply=fixApply;TF.fixLabel=f=>{const x=FX.find(y=>y[0]===f);return t(x?x[1]:'dg_f_'+f)};
 TF.parseDate=parseB;TF.lblP=lbl;TF.showDate=showB;
 TF.RV.dergo_after=v=>{const d=st();
@@ -210,7 +210,8 @@ function analyse(txt){const items=[],seen=new Set();[...codes(txt),...oldFb(txt)
       const pp=par&&P(par);const lnBad=!!(pp&&pp.g!=='f'&&p.ln&&pp.ln&&norm(p.ln)!==norm(pp.ln));const dyB=dyBad(p.dy,p.b);
       items.push({ci,kind:'add',c,p,par,dup:dup?dup.id:'',again,lnBad,lnP:pp?pp.ln:'',dyB,on:!!par&&!dup&&!again&&!dyB,key:ci+'_a'+i})})}
   else if(c.k==='fix'){const p=c.id&&P(c.id);Object.entries(c.ch||{}).forEach(([f,[a,b]])=>{const now=p?cur(p,f):'';const k=c.id+'|'+f+'|'+norm(b);const again=seen.has(k);seen.add(k);
-    const same=!!p&&sameV(f,b,now)&&String(now).length>=String(b).length;const ddOld=!!p&&f==='dy'&&p.dd&&p.dd.slice(0,4)!==String(b)?p.dd:'';const dyB=f==='dy'&&!!p&&dyBad(b,cur(p,'b'));items.push({ci,kind:'fix',c,f,a,b,now,ddOld,dyB,changed:!!p&&!sameV(f,a,now),miss:!p,again,on:!!p&&!same&&!again&&!dyB,same,key:ci+'_f'+f})})}
+    const same=!!p&&sameV(f,b,now)&&String(now).length>=String(b).length;const ddOld=!!p&&f==='dy'&&p.dd&&p.dd.slice(0,4)!==String(b)?p.dd:'';const chB=c.ch&&c.ch.b?String((Array.isArray(c.ch.b)?c.ch.b[1]:c.ch.b)||''):'';const chD=c.ch&&c.ch.dy?String((Array.isArray(c.ch.dy)?c.ch.dy[1]:c.ch.dy)||''):'';
+    const dyB=!!p&&((f==='dy'&&dyBad(b,chB||cur(p,'b')))||(f==='b'&&(chD||cur(p,'dy'))&&dyBad(chD||cur(p,'dy'),b)));items.push({ci,kind:'fix',c,f,a,b,now,ddOld,dyB,changed:!!p&&!sameV(f,a,now),miss:!p,again,on:!!p&&!same&&!again&&!dyB,same,key:ci+'_f'+f})})}
   else items.push({ci,kind:'msg',c,key:ci+'_m'});
   if(c.note&&c.k==='msg'&&items.length&&items[items.length-1].ci===ci&&items[items.length-1].kind==='msg'){const it=items[items.length-1];it.c={...it.c,txt:(it.c.txt||'')+'\n'+L5('Shënim: ','Bemerkung: ','Remark: ','Remarque : ','Nota: ')+c.note}}
   if(c.note&&c.k!=='msg')items.push({ci,kind:'msg',c:{...c,txt:c.note},key:ci+'_n'})});return items}
@@ -252,12 +253,13 @@ TF.RV.importo_after=v=>{
 function imDone(R){const q=(n,a)=>n===1?a[0]:a[1].replace('{n}',n);const out=[];
   if(R.nA)out.push(q(R.nA,L5(['1 i ri','{n} të rinj'],['1 neue Person','{n} neue Personen'],['1 new person','{n} new people'],['1 nouvelle personne','{n} nouvelles personnes'],['1 nuova persona','{n} nuove persone'])));
   if(R.nF)out.push(q(R.nF,L5(['1 korrigjim','{n} korrigjime'],['1 Korrektur','{n} Korrekturen'],['1 correction','{n} corrections'],['1 correction','{n} corrections'],['1 correzione','{n} correzioni'])));
+  if(R.nOk)out.push(q(R.nOk,L5(['Leja u shtua','Leja u shtua te {n}'],['Erlaubnis nachgetragen','Erlaubnis bei {n} nachgetragen'],['Permission added','Permission added for {n}'],['Autorisation ajoutée','Autorisation ajoutée pour {n}'],['Permesso aggiunto','Permesso aggiunto per {n}'])));
   if(R.nB)out.push(q(R.nB,L5(['1 përshtypje','{n} përshtypje'],['1 Eindruck','{n} Eindrücke'],['1 feedback','{n} feedback'],['1 avis','{n} avis'],['1 parere','{n} pareri'])));
   if(R.nM)out.push(q(R.nM,L5(['1 mesazh te «Kontribute»','{n} mesazhe te «Kontribute»'],['1 Nachricht unter «Beiträge»','{n} Nachrichten unter «Beiträge»'],['1 message under «Contributions»','{n} messages under «Contributions»'],['1 message sous « Contributions »','{n} messages sous « Contributions »'],['1 messaggio in «Contributi»','{n} messaggi in «Contributi»'])));
   return out.join(' · ')||L5('Asgjë e re','Nichts Neues','Nothing new','Rien de nouveau','Niente di nuovo')}
 async function apply(){if(!IMP)return;const sel=IMP.items.filter(i=>i.on&&(i.kind==='add'||i.kind==='fix'||i.kind==='fb'||i.kind==='oth'));const msgs=IMP.items.filter(i=>i.kind==='msg'&&!i.saved);if(!sel.length&&!msgs.length){TF.toast(t('im_nothing'));return}
   const btn=document.querySelector('#im_go');if(btn)btn.disabled=true;
-  const before=new Map(),created=[],nextO=new Map();let nA=0,nF=0,nM=0;const now=Date.now();const failed=new Set();const newNames=[];
+  const before=new Map(),created=[],nextO=new Map();let nA=0,nF=0,nM=0,nOk=0;const now=Date.now();const failed=new Set();const newNames=[];
   const keep=id=>{if(!before.has(id))before.set(id,{...P(id)})};
   // Ergänzungen: Reihenfolge hinten anhängen, namenlose Kinder abzählen
   for(const i of sel.filter(x=>x.kind==='add')){const par=P(i.par);if(!par)continue;const p=i.p;
@@ -277,7 +279,7 @@ async function apply(){if(!IMP)return;const sel=IMP.items.filter(i=>i.on&&(i.kin
   /* Eindrücke unter «Përshtypje» speichern, mit Rückgängig */
   let nB=0;const fbIds=[];
   const fbOld=[];
-  for(const i of sel.filter(x=>x.kind==='fb'&&x.upd)){const o=(window.TF_K?window.TF_K().fb||[]:[]).find(f=>f.id===i.upd);if(!o)continue;const ok=window.TF_Kput?await window.TF_Kput('pershtypje',{...o,ok:true}):false;if(ok){fbOld.push(o);i.on=false;i.done=true}else failed.add(i.key)}
+  for(const i of sel.filter(x=>x.kind==='fb'&&x.upd)){const o=(window.TF_K?window.TF_K().fb||[]:[]).find(f=>f.id===i.upd);if(!o)continue;const ok=window.TF_Kput?await window.TF_Kput('pershtypje',{...o,ok:true},true):false;if(ok){fbOld.push(o);nOk++;i.on=false;i.done=true}else failed.add(i.key)}
   for(const i of sel.filter(x=>x.kind==='fb'&&!x.upd)){const c=i.c;const doc={id:'f'+now.toString(36)+Math.random().toString(36).slice(2,6),stars:Math.max(1,Math.min(5,+c.stars||5)),text:c.txt||'',who:c.from||'',ok:!!c.ok,t:now,src:'wa'};
     const ok=window.TF_Kput?await window.TF_Kput('pershtypje',doc):false;if(ok){nB++;fbIds.push(doc.id);i.on=false;i.done=true}else failed.add(i.key)}
   /* Nachrichten und Bemerkungen als offene Beiträge speichern */
@@ -286,13 +288,13 @@ async function apply(){if(!IMP)return;const sel=IMP.items.filter(i=>i.on&&(i.kin
   const total=sel.length+msgs.length,done=total-failed.size;
   IMP.items=IMP.items.filter(i=>!i.done&&!(i.kind==='msg'&&i.saved)||failed.has(i.key));if(!IMP.items.length)IMP=null;
   TF.refresh();if(btn)btn.disabled=false;
-  const undo=created.length||before.size||fbIds.length||fbOld.length?()=>TF.undoAll([...created.map(id=>()=>TF.del(id)),...[...before.values()].map(d=>()=>TF.put(d)),...fbIds.map(id=>()=>window.TF_Kdel?window.TF_Kdel('pershtypje',id):true),...fbOld.map(o=>()=>window.TF_Kput?window.TF_Kput('pershtypje',o):true)]):null;
+  const undo=created.length||before.size||fbIds.length||fbOld.length?()=>TF.undoAll([...created.map(id=>()=>TF.del(id)),...[...before.values()].map(d=>()=>TF.put(d)),...fbIds.map(id=>()=>window.TF_Kdel?window.TF_Kdel('pershtypje',id):true),...fbOld.map(o=>()=>window.TF_Kput?window.TF_Kput('pershtypje',o,true):true)]):null;
   const from=(sel[0]||msgs[0]||{}).c||{};
-  const thx=newNames.length||nF?L5(`Faleminderit${from.from?' '+from.from:''}! I shtova në trungun familjar${newNames.length?': '+newNames.join(', '):''}.`,`Danke${from.from?' '+from.from:''}! Ich habe es in den Stammbaum übernommen${newNames.length?': '+newNames.join(', '):''}.`,`Thank you${from.from?' '+from.from:''}! I added it to the family tree${newNames.length?': '+newNames.join(', '):''}.`,`Merci${from.from?' '+from.from:''} ! Je l’ai ajouté à l’arbre familial${newNames.length?' : '+newNames.join(', '):''}.`,`Grazie${from.from?' '+from.from:''}! L’ho aggiunto all’albero di famiglia${newNames.length?': '+newNames.join(', '):''}.`):nB?L5(`Faleminderit${from.from?' '+from.from:''} për përshtypjen!`,`Danke${from.from?' '+from.from:''} für deinen Eindruck!`,`Thank you${from.from?' '+from.from:''} for your feedback!`,`Merci${from.from?' '+from.from:''} pour votre avis !`,`Grazie${from.from?' '+from.from:''} per il tuo parere!`):'';
+  const thx=newNames.length||nF?L5(`Faleminderit${from.from?' '+from.from:''}! I shtova në trungun familjar${newNames.length?': '+newNames.join(', '):''}.`,`Danke${from.from?' '+from.from:''}! Ich habe es in den Stammbaum übernommen${newNames.length?': '+newNames.join(', '):''}.`,`Thank you${from.from?' '+from.from:''}! I added it to the family tree${newNames.length?': '+newNames.join(', '):''}.`,`Merci${from.from?' '+from.from:''} ! Je l’ai ajouté à l’arbre familial${newNames.length?' : '+newNames.join(', '):''}.`,`Grazie${from.from?' '+from.from:''}! L’ho aggiunto all’albero di famiglia${newNames.length?': '+newNames.join(', '):''}.`):nB?L5(`Faleminderit${from.from?' '+from.from:''} për përshtypjen!`,`Danke${from.from?' '+from.from:''} für deinen Eindruck!`,`Thank you${from.from?' '+from.from:''} for your feedback!`,`Merci${from.from?' '+from.from:''} pour ton avis !`,`Grazie${from.from?' '+from.from:''} per il tuo parere!`):'';
   const thx2=thx||(nM?L5(`Faleminderit${from.from?' '+from.from:''}! Mesazhi yt arriti.`,`Danke${from.from?' '+from.from:''}! Deine Nachricht ist angekommen.`,`Thank you${from.from?' '+from.from:''}! Your message arrived.`,`Merci${from.from?' '+from.from:''} ! Ton message est bien arrivé.`,`Grazie${from.from?' '+from.from:''}! Il tuo messaggio è arrivato.`):'');
   IMP_RES={nA,nF,nM,nB,done,total,fail:failed.size,undo,scroll:1,thanks:thx2?'https://wa.me/?text='+encodeURIComponent(thx2):''};
   TF.renderView(false);
-  if(!failed.size){TF.confetti();TF.toast(imDone({nA,nF,nB,nM}),undo)}else TF.toast(L5(`U ruajtën ${done} nga ${total}`,`${done} von ${total} gespeichert`,`${done} of ${total} saved`,`${done} sur ${total} enregistrés`,`${done} di ${total} salvati`),undo,{err:1})}
+  if(!failed.size){TF.confetti();TF.toast(imDone({nA,nF,nB,nM,nOk}),undo)}else TF.toast(L5(`U ruajtën ${done} nga ${total}`,`${done} von ${total} gespeichert`,`${done} of ${total} saved`,`${done} sur ${total} enregistrés`,`${done} di ${total} salvati`),undo,{err:1})}
 
 /* ---------- Einstellungen: WhatsApp-Nummer für Ergänzungen ---------- */
 const _cs=TF.RV.cilesimet,_csa=TF.RV.cilesimet_after;

@@ -175,7 +175,7 @@
 .dlg .dh h3{font-size:22px}
 .dlg .db{padding:8px 20px 12px;overflow:auto;display:grid;gap:14px}
 .dlg .df{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;padding:12px 20px 20px;border-top:1px solid var(--line)}
-@media (max-width:640px){.dlg{place-items:end stretch;padding:0}.dlg .box{border-radius:26px 26px 0 0;max-height:92vh;width:100%}.dlg .df{padding-bottom:max(20px,env(safe-area-inset-bottom))}.dlg .df .btn{flex:1}}
+@media (max-width:640px){.dlg{place-items:end stretch;padding:0}.dlg .box{border-radius:26px 26px 0 0;max-height:92vh;width:100%}.dlg .df{padding-bottom:max(20px,env(safe-area-inset-bottom))}.dlg .df .btn{flex:1;white-space:normal;height:auto;min-height:48px;line-height:1.25}}
 .g2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
 .stepper{display:flex;align-items:center;gap:6px}
 .stepper button{width:40px;height:40px;border-radius:50%;background:var(--soft);font-size:20px;font-weight:700}
@@ -270,7 +270,7 @@
 /* Toast, Konfetti, Startbild */
 .toast{position:fixed;left:50%;bottom:max(24px,calc(env(safe-area-inset-bottom) + 84px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 10px 10px 18px;border-radius:999px;display:flex;align-items:center;gap:14px;font-weight:600;font-size:15px;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s;z-index:90;box-shadow:0 14px 40px rgba(0,0,0,.25);max-width:calc(100vw - 32px)}
 .toast.on{opacity:1;transform:translate(-50%,0);pointer-events:auto}
-.toast button{color:var(--red3);font-weight:800;padding:6px 12px;border-radius:999px;background:rgba(255,255,255,.08)}
+.toast button{color:#F4D58D;font-weight:800;padding:6px 14px;min-height:44px;border-radius:999px;background:rgba(255,255,255,.12)}
 @media (min-width:1000px){.toast{bottom:28px}}
 .cf{position:fixed;width:10px;height:10px;z-index:95;pointer-events:none;transform:rotate(45deg);animation:cf 1.1s cubic-bezier(.2,.6,.4,1) forwards}
 @keyframes cf{to{transform:translate(var(--x),var(--y)) rotate(400deg);opacity:0}}
@@ -379,7 +379,7 @@
 .treewrap.tpl-stern .hint{color:#c9d2f2}
 .arc.hit:hover{fill:rgba(255,231,166,.1)!important}
 /* Buch-Betrachter */
-.bv-open,.bv-open body{overflow:hidden}
+.bv-open,.bv-open body{overflow:hidden}.bv-open .dlg{z-index:96}.bv-open #toast,.bv-open .toast{z-index:97}
 .bview{position:fixed;inset:0;z-index:95;background:#1b1512;color:#f4ead8;display:grid;grid-template-rows:auto 1fr auto;animation:bubin .2s ease-out}
 .bv-top{display:flex;align-items:center;gap:8px;padding:10px 14px;background:rgba(0,0,0,.25)}
 .bv-top .ib{color:#f4ead8;background:rgba(255,255,255,.08)}

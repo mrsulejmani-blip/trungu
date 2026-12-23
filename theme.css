@@ -392,7 +392,7 @@ button.nm:hover{box-shadow:inset 0 0 0 2px var(--gold)}
 .dlg .box.stack .df{flex-direction:column;align-items:stretch}.dlg .box.stack .df .btn{width:100%;white-space:normal;height:auto;min-height:48px;text-align:center;justify-content:center}
 @media (max-width:640px){.dlg .df .btn.savemore{flex:1 1 100%;order:-1;white-space:normal;height:auto;min-height:48px}}
 /* Fehlermeldung unten */
-#toast.err{background:#7A1424;color:#fff}
+#toast.err{background:#7A1424;color:#fff}#toast.err button{color:#fff;background:rgba(255,255,255,.14);box-shadow:inset 0 0 0 1.5px #fff}:root[data-tf=dark] .toast:not(.err) button{color:#7A1424;background:rgba(0,0,0,.08)}
 /* Sicherung */
 .imsum{margin:0 0 8px;padding-left:20px;line-height:1.7}.imset{background:var(--soft);border-radius:12px;padding:8px 12px;margin-top:8px}
 .imres{border-left:6px solid #2E7D4F}.imres.bad{border-left-color:var(--red)}
@@ -692,3 +692,14 @@ html[data-zbig] .pf-acts{grid-template-columns:repeat(2,minmax(0,1fr))!important
 .qs-l{display:grid;gap:0;margin-top:10px}.qs-r{display:flex;align-items:flex-end;gap:12px;padding:12px 0;border-top:1px solid var(--line)}.qs-r>div{flex:1;min-width:0;display:grid;gap:4px}.qs-r small{color:var(--muted)}
 .qs-to{min-height:42px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:inherit;padding:0 12px;max-width:340px}.qs-r .btn{min-height:44px}
 @media (max-width:600px){.qz-r{flex-direction:column;align-items:stretch}.qz-ra{justify-content:flex-start}.qz-n{font-size:22px}.qs-r{flex-direction:column;align-items:stretch}.qs-to{max-width:none}}
+
+/* Person wählen: Fenster bleibt beim Tippen gleich hoch, das Feld rutscht nicht */
+.dlg .box.pkbox{height:min(calc(88vh / var(--zf,1)),900px)}
+/* Startseite PC: lange Texte in den Hauptknöpfen umbrechen */
+@media (min-width:1000px){.h-txt .cta .btn{white-space:normal;height:auto;line-height:1.2;text-align:center;padding:8px 14px}}
+@media (min-width:1000px) and (max-width:1099px){.h-txt .cta .btn{font-size:14px}}
+.qc-spl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.qz-spx{margin-top:14px}.qz-spx summary{cursor:pointer;font-weight:600;padding:4px 0}.qz-sx{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+@media (max-width:700px){.filters.qonly #p_chips,.filters.qonly .frow{display:none}}
+/* Startanimation: Breite durch den Schrift-Zoom teilen, niedrige Fenster kleinere Begrüssung */
+.sa-line{width:calc(92vw / var(--zf,1))}.sa-kids{max-width:min(calc(92vw / var(--zf,1)),720px)}
+@media (max-height:480px){.sa-hi{font-size:clamp(18px,3.4vw,26px);top:3%}}

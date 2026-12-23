@@ -265,7 +265,7 @@ async function makeBook(progress){
     const ar=canvas.width/canvas.height;let w=PW-2*M,h=w/ar;if(h>140){h=140;w=h*ar}const ix=PW/2-w/2,iy=48;
     doc.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',ix,iy,w,h);draw(st.gold);doc.setLineWidth(0.5);doc.rect(ix-1.5,iy-1.5,w+3,h+3);doc.setLineWidth(0.15);doc.rect(ix-3,iy-3,w+6,h+6);
     /* nur fünf Generationen im Bild, damit man die Namen lesen kann */
-    const mxG=Math.max(...gens.map(G=>G.no));let y=iy+h+7;if(mxG>5){doc.setFont(F,'italic');doc.setFontSize(9.5);col(st.soft);T(TF.L5(`Në pemë janë brezat I–V. Brezat VI–${ROM(mxG)} ${nHid?'vijojnë':'janë të plota'} në faqet e tjera.`,`Im Bild stehen die Generationen I–V. Die Generationen VI–${ROM(mxG)} ${nHid?'folgen':'stehen vollständig'} auf den nächsten Seiten.`,`The picture shows generations I–V. Generations VI–${ROM(mxG)} ${nHid?'follow':'are listed in full'} on the next pages.`,`L’image montre les générations I à V. Les générations VI à ${ROM(mxG)} ${nHid?'figurent':'figurent en entier'} dans les pages suivantes.`,`L’immagine mostra le generazioni I–V. Le generazioni VI–${ROM(mxG)} ${nHid?'proseguono':'sono complete'} nelle pagine seguenti.`),PW/2,y,{align:'center'})}
+    const mxG=Math.max(...gens.map(G=>G.no));let y=iy+h+7;if(mxG>5){doc.setFont(F,'italic');doc.setFontSize(9.5);col(st.soft);T(TF.L5(`Në pemë janë brezat I–V. Brezat VI–${ROM(mxG)} ${nHid?'vijojnë':'janë të plotë'} në faqet e tjera.`,`Im Bild stehen die Generationen I–V. Die Generationen VI–${ROM(mxG)} ${nHid?'folgen':'stehen vollständig'} auf den nächsten Seiten.`,`The picture shows generations I–V. Generations VI–${ROM(mxG)} ${nHid?'follow':'are listed in full'} on the next pages.`,`L’image montre les générations I à V. Les générations VI à ${ROM(mxG)} ${nHid?'figurent':'figurent en entier'} dans les pages suivantes.`,`L’immagine mostra le generazioni I–V. Le generazioni VI–${ROM(mxG)} ${nHid?'proseguono':'sono complete'} nelle pagine seguenti.`),PW/2,y,{align:'center'})}
     y+=9;doc.setFont(F,'bold');doc.setFontSize(13);col(st.acc);T(LB.gens,M+4,y);T(LB.members,PW-M-4,y,{align:'right'});y+=3;draw(st.gold);doc.setLineWidth(0.3);doc.line(M+4,y,PW-M-4,y);y+=6.5;
     const rowH=Math.min(9,(PH-30-y)/Math.max(1,gens.length));
     /* Namen erst nach dem längsten Wort «Generation …» beginnen, in jeder Sprache und Schrift */
@@ -292,7 +292,7 @@ async function makeBook(progress){
     const {hl,bl}=b.m;doc.setFont(F,'bold');doc.setFontSize(10.5);col(st.ink);hl.forEach((l,i)=>doc.text(l,x,y+i*4.6));const yy=y+hl.length*4.6;
     doc.setFont(F,'normal');doc.setFontSize(8.8);col(st.soft);bl.forEach((l,i)=>doc.text(l,x+3,yy+i*3.9-0.6));
     fill(st.acc);doc.rect(x-2.2,y-2.6,0.7,hl.length*4.6+bl.length*3.9-1,'F');
-    index.push([TF.fullName(P(b.id)),G.no,pageNo,{x:x-3,y:y-5,w:76,h:hl.length*4.6+bl.length*3.9+2}])};
+    index.push([TF.fullName(P(b.id)),G.no,pageNo,{x:x-3,y:y-5,w:76,h:hl.length*4.6+bl.length*3.9+2},b.id])};
   const lay=(dry,extra)=>{let vp=0,fy=0;const plan=[];
     const gp=()=>{vp++;if(!dry){newPage('');hdr[pageNo]=[]}};
     const cols=(blocks,start,G)=>{let i=0,colTop=start,bot=start;
@@ -335,6 +335,9 @@ async function makeBook(progress){
   if(B.index){progress&&progress(t('bk_index'));newPage(LB.index);toc.push([LB.index,pageNo]);
     col(st.ink);doc.setFont(F,'bold');doc.setFontSize(20);T(LB.index,PW/2,top+10,{align:'center'});ornament(top+16);
     if(nHid){doc.setFont(F,'italic');doc.setFontSize(8.6);col(st.soft);T(hidS(nHid),PW/2,top+22,{align:'center'})}
+    /* gleiche Namen unterscheiden: Vater oder Mutter in Klammern, wenn nötig auch die Generation */
+    {const cnt=new Map();index.forEach(e=>cnt.set(e[0],(cnt.get(e[0])||0)+1));index.forEach(e=>{if(cnt.get(e[0])<2)return;const p=P(e[4]);const par=p&&P(p.p);if(p&&par&&par.n)e[0]=TF.tidy?TF.tidy(`${p.n} (${par.n}) ${p.ln||''}`):`${p.n} (${par.n}) ${p.ln||''}`.trim()});
+      const c2=new Map();index.forEach(e=>c2.set(e[0],(c2.get(e[0])||0)+1));index.forEach(e=>{if(c2.get(e[0])>1)e[0]=e[0]+' · '+ROM(e[1])})}
     index.sort((a,b)=>a[0].localeCompare(b[0],'sq'));const cw=(PW-2*M-12)/3;
     const sim=lh=>{let c=0,st0=top+28,y=st0,L='',pages=1,last=0;for(const [n] of index){const l=(n[0]||'?').toUpperCase();const hh=l!==L?lh*1.55:0;if(y+hh+lh>bottom){c++;y=st0;if(c>2){pages++;c=0;st0=top+4;y=st0;last=0}}if(l!==L){L=l;y+=lh*1.55}y+=lh;last++}return {pages,last}};
     let LH=4.2;for(const v of [4.2,4.1,4.0,3.9,3.8,3.7]){const r=sim(v);LH=v;if(r.pages===1||r.last>=24)break}
@@ -392,14 +395,16 @@ TF.RV.libri_after=v=>{
   if(!cpLoaded&&!window.TF_OFFLINE){cpLoaded=true;CPS.get().then(x=>{if(x&&x.photo&&!coverPhoto){coverPhoto=x.photo;coverAR=+x.ar||1.43;if(TF.S.view==='libri')re()}})}
   v.querySelector('#bk_phx')?.addEventListener('click',()=>{coverPhoto=null;CPS.set(null);re()});
   v.querySelector('#bk_ph').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const img=await createImageBitmap(f);const m=1400,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);coverPhoto=c.toDataURL('image/jpeg',0.86);coverAR=c.width/Math.max(1,c.height);
-      if(!window.TF_OFFLINE&&!(await CPS.set({photo:coverPhoto,ar:coverAR})))TF.toast(TF.L5('Fotoja vlen vetëm derisa ta mbyllësh aplikacionin.','Das Foto gilt nur, bis du die App schliesst.','The photo only applies until you close the app.','La photo ne vaut que jusqu’à la fermeture de l’app.','La foto vale solo finché chiudi l’app.'),null,{ms:7000})}catch(x){TF.toast(t('photoFail'))}re()};
+      if(!window.TF_OFFLINE&&!(await CPS.set({photo:coverPhoto,ar:coverAR})))TF.toast(TF.L5('Fotoja vlen vetëm derisa ta mbyllësh aplikacionin.','Das Foto gilt nur, bis du die App schliesst.','The photo only applies until you close the app.','La photo ne vaut que jusqu’à la fermeture de l’app.','La foto vale solo finché non chiudi l’app.'),null,{ms:7000})}catch(x){TF.toast(t('photoFail'))}re()};
   /* Buch öffnen: oben, beim Umschlag oder unten – alle drei machen dasselbe */
   const goB=v.querySelector('#bk_go');v.querySelector('#bk_go2').onclick=()=>goB.click();const cov=v.querySelector('#bk_cov');cov.onclick=()=>goB.click();cov.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goB.click()}};
   goB.onclick=async e=>{const btn=goB,b2=v.querySelector('#bk_go2');if(btn.disabled)return;const st1=v.querySelector('#bk_st'),st2=v.querySelector('#bk_st2');const stl={set textContent(x){st1.textContent=x;st2.textContent=x}};btn.disabled=true;b2.disabled=true;stl.textContent=BL().making;
     try{/* neu machen, sobald sich eine Person, die Einstellungen, das Titelfoto oder der Tag geändert hat */
       const pv=[...TF.S.P.values()].reduce((m,p)=>(m+(+p.t||0)%1e9)%1e12,0);const cv=coverPhoto?coverPhoto.length+':'+coverPhoto.slice(-48):'';
       const key=[B.style,B.scope,B.village,B.about,B.tree,B.index,B.thanks,B.author,TF.lang,TF.S.P.size,pv,cv,JSON.stringify(TF.S.meta||{}),new Date().toISOString().slice(0,10)].join('|');
-      const book=LAST&&LAST.key===key?LAST.book:await makeBook(m=>{stl.textContent=m});LAST={key,book};
+      const m0=window.TF_miss||0;const book=LAST&&LAST.key===key?LAST.book:await makeBook(m=>{stl.textContent=m});
+      /* fehlt wegen des Netzes ein Bild: nicht merken und Bescheid geben */
+      if((window.TF_miss||0)>m0){LAST=null;TF.toast(TF.L5('Disa foto nuk u ngarkuan (interneti). Libri nuk është i plotë.','Einige Bilder wurden nicht geladen (Internet). Das Buch ist nicht vollständig.','Some pictures did not load (internet). The book is not complete.','Certaines images ne se sont pas chargées (internet). Le livre n’est pas complet.','Alcune immagini non sono state caricate (internet). Il libro non è completo.'),()=>{btn.click()},{err:1,label:TF.L5('Provo përsëri','Nochmals versuchen','Try again','Réessayer','Riprova'),ms:15000})}else LAST={key,book};
       stl.textContent=`${book.pages} ${t('bk_pages')} · ${book.count} ${BL().mN}`;
       /* inzwischen eine andere Seite gewählt: das Buch nicht mehr öffnen */
       if(TF.S.view!=='libri'){btn.disabled=false;b2.disabled=false;return}
