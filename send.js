@@ -1,0 +1,182 @@
+/* Plotësim: Familie schickt Ergänzungen per WhatsApp (Formular), Admin importiert sie mit einem Klick */
+(function(){
+const TF=window.TF,S=TF.S,t=TF.t,esc=TF.esc,ico=TF.ico,P=TF.P,OFF=window.TF_OFFLINE||null;
+const norm=TF.norm;
+/* ---------- Code für Claude: JSON → Base64url, UTF-8 sicher ---------- */
+function enc(o){const b=new TextEncoder().encode(JSON.stringify(o));let s='';b.forEach(x=>s+=String.fromCharCode(x));return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(c){c=c.replace(/-/g,'+').replace(/_/g,'/');while(c.length%4)c+='=';const s=atob(c);const b=new Uint8Array(s.length);for(let i=0;i<s.length;i++)b[i]=s.charCodeAt(i);return JSON.parse(new TextDecoder().decode(b))}
+function codes(txt){const out=[];const re=/TF1:([A-Za-z0-9_\-]+)/g;let m;while((m=re.exec(txt))){try{out.push(dec(m[1]))}catch(e){out.push({err:true})}}return out}
+/* Datum: «21.05.2024», «21/5/2024», «2024» → ISO oder Jahr */
+function parseB(s){s=String(s||'').trim();if(!s)return '';let m=s.match(/^(\d{1,2})[.\/\-](\d{1,2})[.\/\-](\d{4})$/);if(m){const d=+m[1],mo=+m[2];if(d>=1&&d<=31&&mo>=1&&mo<=12)return `${m[3]}-${String(mo).padStart(2,'0')}-${String(d).padStart(2,'0')}`;return null}
+  m=s.match(/^(\d{4})$/);if(m){const y=+m[1];return y>=1500&&y<=new Date().getFullYear()+1?m[1]:null}return null}
+const showB=b=>!b?'':b.length===4?b:b.split('-').reverse().join('.');
+const today=()=>{const d=new Date();return `${String(d.getDate()).padStart(2,'0')}.${String(d.getMonth()+1).padStart(2,'0')}.${d.getFullYear()}`};
+const lbl=id=>{const p=P(id);if(!p)return '';const c=TF.childPhrase(id);return TF.fullName(p)+(c?' ('+c+')':'')};
+const waNum=()=>String((S.meta&&S.meta.wa)||'').replace(/\D/g,'');
+
+/* ---------- Formular für die Familie ---------- */
+const FX=[['n','dg_f_n'],['ln','dg_f_ln'],['nk','dg_f_nk'],['g','dg_f_g'],['b','dg_f_b'],['dy','dg_f_dy'],['pl','dg_f_pl'],['res','dg_f_res'],['sp','dg_f_sp'],['job','dg_f_job']];
+const cur=(p,f)=>f==='b'?(p.bd||p.by||''):f==='sp'?(TF.spouseOf(p)||''):String(p[f]||'');
+function st(){if(!S.dg)S.dg={k:'',par:'',oth:'',rows:[{n:'',ln:'',g:'',b:'',sp:'',dy:''}],fid:'',fix:{},why:'',mid:'',txt:'',note:''};return S.dg}
+const expLn=()=>{const d=S.dg||{};const p=d.par&&P(d.par);if(!p)return '';if(p.g!=='f')return p.ln||'';const w=String(d.oth||TF.spouseShort(p)||'').trim().split(/\s+/);return w.length>1?w.pop():''};
+const dupHTML=dup=>dup?`<p class="dgwarn">${ico('x')}${esc(t('dg_dup',TF.fullName(dup)+(dup.by?' ('+dup.by+')':'')))}</p>`:'';
+function rowHTML(r,i,par){const kids=par?TF.kidsOf(par).map(id=>P(id)):[];const dup=r.n&&kids.find(k=>norm(k.n)===norm(r.n));
+  return `<div class="card dgrow" data-r="${i}"><div class="dgrow-h"><b>${i+1}.</b>${S.dg.rows.length>1?`<button class="ib" data-rdel="${i}" aria-label="${esc(t('dg_rowDel'))}">${ico('x')}</button>`:''}</div>
+  <div class="g2"><label class="f"><span>${esc(t('dg_f_n'))} *</span><input type="text" data-rf="n" value="${esc(r.n)}" maxlength="60" autocomplete="off"></label>
+  <label class="f"><span>${esc(t('dg_f_ln'))}</span><input type="text" data-rf="ln" value="${esc(r.ln)}" maxlength="60" autocomplete="off" placeholder="${esc(expLn())}"></label></div>
+  <div class="dgdup">${dupHTML(dup)}</div>
+  <div class="f"><span>${esc(t('dg_f_g'))} *</span><div class="seg"><button type="button" data-rg="m" class="${r.g==='m'?'on':''}">${esc(t('dg_m'))}</button><button type="button" data-rg="f" class="${r.g==='f'?'on':''}">${esc(t('dg_f'))}</button></div></div>
+  <div class="g2"><label class="f"><span>${esc(t('dg_f_b'))}</span><input type="text" inputmode="numeric" data-rf="b" value="${esc(r.b)}" placeholder="21.05.2024 ${esc(t('dg_or'))} 2024" maxlength="12"></label>
+  <label class="f"><span>${esc(t('dg_f_dy'))}</span><input type="text" inputmode="numeric" data-rf="dy" value="${esc(r.dy)}" placeholder="${esc(t('dg_alive'))}" maxlength="4"></label></div>
+  <label class="f"><span>${esc(t('dg_f_sp'))}</span><input type="text" data-rf="sp" value="${esc(r.sp)}" maxlength="80" autocomplete="off" placeholder="${esc(t('dg_spPh'))}"></label></div>`}
+TF.RV.dergo=()=>{const g=TF.guard();if(g)return g;const d=st();const who=TF.LS.get('sender','');
+  const tabs=[['fix','dg_t_fix'],['add','dg_t_add'],['msg','dg_t_msg']];
+  let body='';
+  if(d.k==='add'){const par=d.par&&P(d.par)?d.par:'';const kids=par?TF.kidsOf(par):[];const pp=par&&P(par);
+    body=`<div class="card"><h3>${esc(t('dg_par'))} *</h3><p class="muted">${esc(t('dg_parT'))}</p>
+      ${par?`<div class="dgsel">${TF.av(par,44)}<div><b>${esc(TF.fullName(pp))}</b><small class="muted">${esc(TF.childPhrase(par)||'')}</small></div><button class="btn line sm" id="dg_par">${esc(t('po_other'))}</button></div>
+        <p class="muted" style="margin-top:10px">${kids.length?esc(t('dg_have',kids.length))+' '+kids.map(id=>esc(P(id).n)).join(', '):esc(t('dg_none'))}${pp.um||pp.uf?' · '+esc(TF.unnamedText(pp)):''}</p>`
+        :`<button class="btn" id="dg_par">${ico('anetaret')}${esc(t('dg_parPick'))}</button>`}
+      ${par?`<label class="f" style="margin-top:12px"><span>${esc(t(pp.g==='f'?'dg_othF':'dg_othM'))}</span><input type="text" id="dg_oth" value="${esc(d.oth||TF.spouseShort(pp)||'')}" maxlength="80" autocomplete="off"></label>`:''}</div>
+      ${par?`<h3 class="dgh">${esc(t('dg_new'))}</h3>${d.rows.map((r,i)=>rowHTML(r,i,par)).join('')}<button class="btn soft" id="dg_row">${ico('plus')}${esc(t('dg_more'))}</button>`:''}`}
+  if(d.k==='fix'){const p=d.fid&&P(d.fid);
+    body=`<div class="card"><h3>${esc(t('dg_who'))} *</h3>${p?`<div class="dgsel">${TF.av(d.fid,44)}<div><b>${esc(TF.fullName(p))}</b><small class="muted">${esc(TF.childPhrase(d.fid)||'')}</small></div><button class="btn line sm" id="dg_fp">${esc(t('po_other'))}</button></div>`:`<button class="btn" id="dg_fp">${ico('anetaret')}${esc(t('dg_whoPick'))}</button>`}</div>
+    ${p?`<div class="card"><h3>${esc(t('dg_what'))}</h3><p class="muted">${esc(t('dg_whatT'))}</p>${FX.map(([f,k])=>{const now=f==='b'?showB(cur(p,f)):f==='g'?(p.g==='m'?t('dg_m'):p.g==='f'?t('dg_f'):''):cur(p,f);const v=d.fix[f]!==undefined?d.fix[f]:'';
+      return f==='g'?`<div class="f"><span>${esc(t(k))} <small class="muted">(${esc(now||'–')})</small></span><div class="seg"><button type="button" data-fg="" class="${v===''?'on':''}">${esc(t('dg_keep'))}</button><button type="button" data-fg="m" class="${v==='m'?'on':''}">${esc(t('dg_m'))}</button><button type="button" data-fg="f" class="${v==='f'?'on':''}">${esc(t('dg_f'))}</button></div></div>`
+      :`<label class="f"><span>${esc(t(k))} <small class="muted">· ${esc(t('dg_now'))}: ${esc(now||'–')}</small></span><input type="text" data-ff="${f}" value="${esc(v)}" maxlength="80" autocomplete="off" placeholder="${esc(t('dg_newV'))}"></label>`}).join('')}</div>`:''}`}
+  if(d.k==='msg'){const p=d.mid&&P(d.mid);
+    body=`<div class="card"><h3>${esc(t('dg_about'))}</h3>${p?`<div class="dgsel">${TF.av(d.mid,44)}<div><b>${esc(TF.fullName(p))}</b></div><button class="btn line sm" id="dg_mp">${esc(t('po_other'))}</button></div>`:`<button class="btn line" id="dg_mp">${ico('anetaret')}${esc(t('dg_aboutPick'))}</button>`}
+      <label class="f" style="margin-top:12px"><span>${esc(t('dg_txt'))} *</span><textarea id="dg_txt" maxlength="1500" rows="5">${esc(d.txt)}</textarea></label></div>`}
+  const head=`<div class="ph"><div><h1>${esc(t('nav_dergo'))}</h1><p class="muted" style="margin-top:8px;max-width:62ch">${esc(t('dg_intro'))}</p></div></div>`;
+  if(!d.k)return head+`<div class="dgwrap"><h3 class="dgh">${esc(t('dg_q'))}</h3><div class="dgpick">${[['fix','edit'],['add','child'],['msg','dergo']].map(([k,i])=>`<button class="card dgopt" data-dk="${k}"><span class="dgoi">${ico(i)}</span><span><b>${esc(t('dg_o_'+k))}</b><small class="muted">${esc(t('dg_o_'+k+'T'))}</small></span></button>`).join('')}</div></div>`;
+  return head+`
+  <div class="dgwrap">
+  <div class="seg scroll" style="margin-bottom:14px">${tabs.map(([k,l])=>`<button data-dk="${k}" class="${d.k===k?'on':''}">${esc(t(l))}</button>`).join('')}</div>
+  ${body}
+  <div class="card"><label class="f"><span>${esc(t('dg_note'))}</span><textarea id="dg_note" maxlength="600" rows="2">${esc(d.note)}</textarea></label>
+    <label class="f"><span>${esc(t('dg_sender'))} *</span><input type="text" id="dg_sender" value="${esc(who)}" maxlength="60" autocomplete="name" placeholder="${esc(t('dg_senderPh'))}"></label></div>
+  <div class="dgsend"><button class="btn big" id="dg_go">${ico('dergo')}${esc(t('dg_wa'))}</button><button class="btn line" id="dg_copy">${esc(t('dg_copy'))}</button>${navigator.share&&window.top===window&&!window.TFAndroid?`<button class="btn line" id="dg_share">${esc(t('dg_share'))}</button>`:''}</div>
+  <p class="muted" style="font-size:14px">${esc(waNum()?t('dg_toNum'):t('dg_toAny'))}</p></div>`};
+function read(v){const d=st();const q=s=>v.querySelector(s);
+  if(q('#dg_oth'))d.oth=q('#dg_oth').value;if(q('#dg_note'))d.note=q('#dg_note').value;if(q('#dg_txt'))d.txt=q('#dg_txt').value;
+  const sn=q('#dg_sender');if(sn)TF.LS.set('sender',sn.value.trim());
+  v.querySelectorAll('[data-r]').forEach(el=>{const r=d.rows[+el.dataset.r];el.querySelectorAll('[data-rf]').forEach(i=>r[i.dataset.rf]=i.value)});
+  v.querySelectorAll('[data-ff]').forEach(i=>{if(i.value.trim())d.fix[i.dataset.ff]=i.value.trim();else delete d.fix[i.dataset.ff]})}
+function build(){const d=st();const who=TF.LS.get('sender','').trim();const err=[];if(!who)err.push(t('dg_e_who'));
+  const note=(d.note||'').trim();let noteUsed=false,hint='';
+  const head=[`📋 TRUNGU FAMILJAR – PLOTËSIM`,`Nga: ${who||'?'} · ${today()}`];const o={v:1,k:d.k,from:who,d:new Date().toISOString().slice(0,10),ver:OFF?OFF.date:''};let lines=[];
+  const asFix=(p,ch)=>{o.k='fix';o.id=p.id;o.idN=TF.fullName(p);o.ch=ch;lines=[`Lloji: Korrigjim`,`Personi: ${lbl(p.id)}`];
+    Object.entries(ch).forEach(([f,[a,b]])=>{const L=t(FX.find(x=>x[0]===f)[1]);const sh=x=>f==='b'?showB(x):f==='g'?(x==='m'?'mashkull':x==='f'?'femër':x):x;lines.push(`${L}: ${sh(a)||'–'} → ${sh(b)}`)})};
+  const asMsg=(p,tx)=>{o.k='msg';o.txt=tx;if(p){o.id=p.id;o.idN=TF.fullName(p)}lines=[`Lloji: Mesazh`];if(p)lines.push(`Personi: ${lbl(p.id)}`);lines.push(tx)};
+  if(d.k==='add'){const par=d.par&&P(d.par);if(!par)err.push(t('dg_e_par'));
+    const rows=d.rows.filter(r=>r.n.trim()||r.ln.trim()||r.b.trim()||r.g);
+    if(!rows.length){
+      /* keine Kinder: dann zählt, was sonst geändert wurde – niemand muss Kinder angeben */
+      if(par){const oth=(d.oth||'').trim(),was=cur(par,'sp'),sh=TF.spouseShort(par)||'';
+        if(oth&&norm(oth)!==norm(was)&&norm(oth)!==norm(sh))asFix(par,{sp:[was,oth]});
+        else if(note){asMsg(par,note);noteUsed=true}
+        else{err.push(t('dg_e_rows'));hint=par.id}}}
+    else{const ppl=[];rows.forEach((r,i)=>{if(!r.n.trim())err.push(t('dg_e_n',i+1));if(!r.g)err.push(t('dg_e_g',i+1));const b=parseB(r.b);if(b===null)err.push(t('dg_e_b',i+1));
+        const dy=String(r.dy||'').trim();if(dy&&!/^\d{4}$/.test(dy))err.push(t('dg_e_dy',i+1));
+        ppl.push({n:r.n.trim(),ln:(r.ln||'').trim(),g:r.g,b:b||'',sp:(r.sp||'').trim(),dy})});
+      if(par){o.par=par.id;o.parN=TF.fullName(par);o.oth=(d.oth||'').trim();o.ppl=ppl;
+        lines=[`Lloji: Persona të rinj`,`Prindi: ${lbl(par.id)}`];if(o.oth)lines.push(`${par.g==='f'?'Babai':'Nëna'}: ${o.oth}`);
+        ppl.forEach((p,i)=>lines.push(`${i+1}. ${[p.n+(p.ln?' '+p.ln:''),p.g==='m'?'djalë':p.g==='f'?'vajzë':'',p.b?showB(p.b):'',p.sp?'bashkëshort/e: '+p.sp:'',p.dy?'† '+p.dy:''].filter(Boolean).join(' · ')}`))}}}
+  if(d.k==='fix'){const p=d.fid&&P(d.fid);if(!p)err.push(t('dg_e_who2'));const ch={};
+    if(p){Object.entries(d.fix).forEach(([f,v])=>{if(f==='b'){const b=parseB(v);if(b===null){err.push(t('dg_e_b2'));return}v=b}if(f==='dy'&&v&&!/^\d{4}$/.test(v)){err.push(t('dg_e_dy2'));return}ch[f]=[cur(p,f),v]});
+      if(Object.keys(ch).length)asFix(p,ch);else if(note){asMsg(p,note);noteUsed=true}else err.push(t('dg_e_fix'))}}
+  if(d.k==='msg'){const tx=(d.txt||'').trim();if(!tx)err.push(t('dg_e_txt'));asMsg(d.mid&&P(d.mid),tx)}
+  if(note&&!noteUsed){o.note=note;lines.push(`Shënim: ${note}`)}
+  if(OFF)lines.push(`Gjendja e aplikacionit: ${OFF.date}`);
+  const txt=[...head,...lines,'','Kodi për Claude (mos e ndrysho):','TF1:'+enc(o)].join('\n');
+  return {err,txt,hint}}
+function copyTxt(s){const done=()=>TF.toast(t('dg_copied'));if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(done,()=>fb());else fb();
+  function fb(){const a=document.createElement('textarea');a.value=s;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){TF.toast(t('dg_copyFail'))}a.remove()}}
+TF.RV.dergo_after=v=>{const d=st();
+  v.querySelectorAll('[data-dk]').forEach(b=>b.onclick=()=>{read(v);d.k=b.dataset.dk;TF.renderView(false)});
+  v.querySelector('#dg_par')?.addEventListener('click',()=>{read(v);TF.pickPerson({title:t('dg_parPick'),onPick:id=>{if(!id)return;if(d.par!==id){d.par=id;d.oth=''}TF.renderView(false)}})});
+  v.querySelector('#dg_fp')?.addEventListener('click',()=>{read(v);TF.pickPerson({title:t('dg_whoPick'),onPick:id=>{if(!id)return;d.fid=id;d.fix={};TF.renderView(false)}})});
+  v.querySelector('#dg_mp')?.addEventListener('click',()=>{read(v);TF.pickPerson({title:t('dg_aboutPick'),onPick:id=>{d.mid=id||'';TF.renderView(false)}})});
+  v.querySelector('#dg_row')?.addEventListener('click',()=>{read(v);const pp=P(d.par);d.rows.push({n:'',ln:pp&&pp.g!=='f'?pp.ln||'':'',g:'',b:'',sp:'',dy:''});TF.renderView(false);setTimeout(()=>{const l=v.querySelectorAll('.dgrow');l[l.length-1]?.querySelector('input')?.focus()},50)});
+  v.querySelectorAll('[data-rdel]').forEach(b=>b.onclick=()=>{read(v);d.rows.splice(+b.dataset.rdel,1);TF.renderView(false)});
+  v.querySelectorAll('[data-rg]').forEach(b=>b.onclick=()=>{read(v);d.rows[+b.closest('[data-r]').dataset.r].g=b.dataset.rg;TF.renderView(false)});
+  v.querySelectorAll('[data-fg]').forEach(b=>b.onclick=()=>{read(v);if(b.dataset.fg)d.fix.g=b.dataset.fg;else delete d.fix.g;TF.renderView(false)});
+  v.querySelectorAll('[data-rf="n"]').forEach(i=>i.addEventListener('input',()=>{const kids=d.par?TF.kidsOf(d.par).map(id=>P(id)):[];const n=i.value.trim();const dup=n&&kids.find(k=>norm(k.n)===norm(n));i.closest('[data-r]').querySelector('.dgdup').innerHTML=dupHTML(dup)}));
+  const errs=r=>{const acts=[{label:t('close'),kind:r.hint?'line':''}];if(r.hint)acts.push({label:t('dg_toFix'),icon:'edit',fn:()=>{d.k='fix';d.fid=r.hint;d.fix={};TF.renderView(false);scrollTo(0,0);return true}});
+    TF.dialog({title:t('dg_e_title'),body:`<ul class="dgerr">${r.err.map(e=>`<li>${esc(e)}</li>`).join('')}</ul>`,actions:acts})};
+  const pre=fn=>()=>{read(v);const r=build();if(r.err.length){errs(r);return}
+    TF.dialog({title:t('dg_prev'),body:`<pre class="dgpre">${esc(r.txt)}</pre>`,actions:[{label:t('cancel'),kind:'line'},{label:t('dg_send'),icon:'dergo',fn:()=>{fn(r.txt);return true}}]})};
+  /* WhatsApp: ein echter Link, den man antippt – funktioniert im Browser, in der Android-App und im geteilten Link */
+  v.querySelector('#dg_go').onclick=()=>{read(v);const r=build();if(r.err.length){errs(r);return}
+    const u=`https://wa.me/${waNum()}?text=${encodeURIComponent(r.txt)}`;
+    TF.dialog({title:t('dg_prev'),body:`<pre class="dgpre">${esc(r.txt)}</pre><a class="btn big dgwa" id="dg_wa_a" href="${esc(u)}" target="_blank" rel="noopener">${ico('dergo')}${esc(t('dg_wa'))}</a><p class="muted" style="font-size:14px;margin:8px 0 0">${esc(t('dg_waHint'))}</p>`,actions:[{label:t('cancel'),kind:'line'}],
+      onMount:el=>{el.querySelector('#dg_wa_a').addEventListener('click',()=>{TF.closeDlg();sent()})}})};
+  v.querySelector('#dg_copy').onclick=pre(txt=>{copyTxt(txt);sent(true)});
+  v.querySelector('#dg_share')?.addEventListener('click',pre(txt=>{navigator.share({text:txt}).then(()=>sent(),()=>{})}));
+  function sent(keep){setTimeout(()=>{TF.dialog({title:t('dg_thanks'),body:`<p>${esc(t('dg_thanksT'))}</p>`,actions:[{label:t('dg_again'),kind:'line',fn:()=>{S.dg=null;TF.renderView(false);return true}},{label:t('close')}]})},keep?300:900)}};
+/* Einstieg aus dem Profil und von der Startseite */
+TF.sendFix=id=>{S.dg=null;const d=st();d.k='fix';d.fid=id;TF.go('dergo')};
+TF.sendKid=id=>{S.dg=null;const d=st();d.k='add';d.par=id;const p=P(id);d.rows[0].ln=p&&p.g!=='f'?p.ln||'':'';TF.go('dergo')};
+const _ball=TF.RV.ballina;TF.RV.ballina=()=>{const h=_ball();if(!OFF||typeof h!=='string'||!S.P.size)return h;
+  return h+`<section class="sec"><div class="card dgcta"><div><h3>${esc(t('dg_ctaT'))}</h3><p class="muted">${esc(t('dg_ctaX'))}</p></div><button class="btn" data-go="dergo">${ico('dergo')}${esc(t('dg_cta'))}</button></div></section>`};
+
+/* ---------- Import für den Admin ---------- */
+let IMP=null;
+const sameV=(f,a,b)=>{a=String(a||'');b=String(b||'');if(f==='b'&&a.length===4&&b.startsWith(a))return true;return norm(a).trim()===norm(b).trim()};
+function analyse(txt){const items=[],seen=new Set();codes(txt).forEach((c,ci)=>{
+  if(c.err||c.v!==1){items.push({ci,kind:'err'});return}
+  if(c.k==='add'){let par=c.par&&P(c.par)?c.par:'';if(!par&&c.parN){const m=[...S.P.values()].filter(p=>norm(TF.fullName(p))===norm(c.parN));if(m.length===1)par=m[0].id}
+    (c.ppl||[]).forEach((p,i)=>{const kids=par?TF.kidsOf(par).map(id=>P(id)):[];const dup=kids.find(k=>norm(k.n)===norm(p.n));
+      const k=(par||c.parN)+'|'+norm(p.n);const again=seen.has(k);seen.add(k);
+      items.push({ci,kind:'add',c,p,par,dup:dup?dup.id:'',again,on:!!par&&!dup&&!again,key:ci+'_a'+i})})}
+  else if(c.k==='fix'){const p=c.id&&P(c.id);Object.entries(c.ch||{}).forEach(([f,[a,b]])=>{const now=p?cur(p,f):'';const k=c.id+'|'+f+'|'+norm(b);const again=seen.has(k);seen.add(k);
+    const same=!!p&&sameV(f,b,now)&&String(now).length>=String(b).length;items.push({ci,kind:'fix',c,f,a,b,now,changed:!!p&&!sameV(f,a,now),miss:!p,again,on:!!p&&!same&&!again,same,key:ci+'_f'+f})})}
+  else items.push({ci,kind:'msg',c,key:ci+'_m'});
+  if(c.note&&c.k!=='msg')items.push({ci,kind:'msg',c:{...c,txt:c.note},key:ci+'_n'})});return items}
+TF.RV.importo=()=>{const g=TF.guard();if(g)return g;
+  if(!S.canWrite)return `<div class="ph"><h1>${esc(t('nav_importo'))}</h1></div><div class="empty"><h3>${esc(t('im_admin'))}</h3></div>`;
+  const it=IMP?IMP.items:[];const fieldL=f=>t((FX.find(x=>x[0]===f)||[0,f])[1]);const sh=(f,x)=>f==='b'?showB(x):f==='g'?(x==='m'?t('dg_m'):x==='f'?t('dg_f'):x):x;
+  const grp=[...new Set(it.map(i=>i.ci))];
+  return `<div class="ph"><div><h1>${esc(t('nav_importo'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(t('im_intro'))}</p></div></div>
+  <div class="card"><label class="f"><span>${esc(t('im_paste'))}</span><textarea id="im_tx" rows="6" placeholder="📋 TRUNGU FAMILJAR – PLOTËSIM …">${esc(IMP?IMP.txt:'')}</textarea></label>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="im_read">${ico('importo')}${esc(t('im_read'))}</button>${IMP?`<button class="btn line" id="im_clear">${esc(t('im_clear'))}</button>`:''}</div></div>
+  ${IMP&&!it.length?`<div class="empty"><h3>${esc(t('im_none'))}</h3></div>`:''}
+  ${grp.map(ci=>{const its=it.filter(i=>i.ci===ci);const c=its[0].c||{};return `<div class="card imc"><div class="imh"><b>${esc(c.from||'?')}</b><small class="muted">${esc(c.d||'')}${c.ver?' · '+esc(t('im_ver',c.ver)):''}</small></div>
+    ${its.map(i=>{if(i.kind==='err')return `<p class="dgwarn">${esc(t('im_bad'))}</p>`;
+      if(i.kind==='msg')return `<div class="imr"><span class="badge ink">${esc(t('dg_t_msg'))}</span><p style="white-space:pre-wrap;margin:6px 0">${esc(i.c.txt||'')}</p>${i.c.id&&P(i.c.id)?`<button class="btn line sm" data-open="${esc(i.c.id)}">${esc(TF.fullName(P(i.c.id)))}</button>`:''}<p class="muted" style="font-size:13px">${esc(t('im_manual'))}</p></div>`;
+      if(i.kind==='add'){const p=i.p;return `<label class="imr ck"><input type="checkbox" data-ik="${esc(i.key)}" ${i.on?'checked':''} ${i.par?'':'disabled'}><span><span class="iml"><b>${esc(p.n+(p.ln?' '+p.ln:''))}</b> · ${esc(p.g==='m'?t('dg_m'):t('dg_f'))}${p.b?' · '+esc(showB(p.b)):''}${p.sp?' · ⚭ '+esc(p.sp):''}${p.dy?' · † '+esc(p.dy):''}</span>
+        <small class="muted">${i.par?esc(t('im_under',TF.fullName(P(i.par)))):esc(t('im_noPar',i.c.parN||'?'))}</small>${i.dup?`<small class="dgwarn">${esc(t('im_dup',TF.fullName(P(i.dup))))}</small>`:i.again?`<small class="dgwarn">${esc(t('im_again'))}</small>`:''}</span></label>`}
+      if(i.kind==='fix')return `<label class="imr ck"><input type="checkbox" data-ik="${esc(i.key)}" ${i.on?'checked':''} ${i.miss?'disabled':''}><span><span class="iml"><b>${esc(i.c.idN||'?')}</b> · ${esc(fieldL(i.f))}: ${esc(sh(i.f,i.now)||'–')} → <b>${esc(sh(i.f,i.b))}</b></span>
+        ${i.miss?`<small class="dgwarn">${esc(t('im_miss'))}</small>`:i.again?`<small class="dgwarn">${esc(t('im_again'))}</small>`:i.same?`<small class="muted">${esc(t('im_same'))}</small>`:i.changed?`<small class="dgwarn">${esc(t('im_changed',sh(i.f,i.a)||'–'))}</small>`:''}</span></label>`}).join('')}</div>`}).join('')}
+  ${it.some(i=>i.kind==='add'||i.kind==='fix')?`<div class="dgsend"><button class="btn big" id="im_go">${ico('plus')}${esc(t('im_apply'))}</button></div>`:''}`};
+TF.RV.importo_after=v=>{
+  v.querySelector('#im_read')?.addEventListener('click',()=>{const txt=v.querySelector('#im_tx').value;IMP={txt,items:analyse(txt)};TF.renderView(false)});
+  v.querySelector('#im_clear')?.addEventListener('click',()=>{IMP=null;TF.renderView(false)});
+  v.querySelectorAll('[data-ik]').forEach(c=>c.onchange=()=>{const i=IMP.items.find(x=>x.key===c.dataset.ik);if(i)i.on=c.checked});
+  v.querySelector('#im_go')?.addEventListener('click',apply)};
+async function apply(){const sel=IMP.items.filter(i=>i.on&&(i.kind==='add'||i.kind==='fix'));if(!sel.length){TF.toast(t('im_nothing'));return}
+  const before=new Map(),created=[],nextO=new Map();let nA=0,nF=0;const now=Date.now();
+  const keep=id=>{if(!before.has(id))before.set(id,{...P(id)})};
+  // Ergänzungen: Reihenfolge hinten anhängen, namenlose Kinder abzählen
+  for(const i of sel.filter(x=>x.kind==='add')){const par=P(i.par);if(!par)continue;const p=i.p;
+    if(!nextO.has(par.id))nextO.set(par.id,TF.kidsOf(par.id).map(id=>P(id)).reduce((m,k)=>Math.max(m,+k.o||0),0)+1);const o=nextO.get(par.id);nextO.set(par.id,o+1);
+    const oth=i.c.oth||TF.spouseShort(par)||'';
+    const ln=p.ln||(par.g==='f'?(oth.trim().split(/\s+/).length>1?oth.trim().split(/\s+/).pop():''):par.ln||'');
+    const doc={id:'p'+now.toString(36)+Math.random().toString(36).slice(2,7),n:p.n,ln,g:p.g,p:par.id,o,
+      bd:p.b&&p.b.length===10?p.b:'',by:p.b?p.b.slice(0,4):'',dy:p.dy||'',sp:p.sp||'',cs:p.sp?'martuar':'',
+      mt:par.g==='f'?TF.fullName(par):oth,ft:par.g==='f'?oth:'',src:'plotesim:'+(i.c.from||'')+':'+(i.c.d||''),c:now,t:now,um:0,uf:0,unk:false,nok:false};
+    if(await TF.put(doc)){created.push(doc.id);nA++}
+    const cnt=p.g==='f'?'uf':'um';const pr=P(par.id);if(pr&&(+pr[cnt]||0)>0){keep(pr.id);await TF.put({...pr,[cnt]:(+pr[cnt])-1})}}
+  for(const i of sel.filter(x=>x.kind==='fix')){const p=P(i.c.id);if(!p)continue;keep(p.id);const q={...P(p.id)};
+    if(i.f==='b'){q.bd=i.b.length===10?i.b:'';q.by=i.b.slice(0,4)}else if(i.f==='sp'){q.sp=i.b;q.spId='';if(i.b)q.cs='martuar'}else q[i.f]=i.b;
+    if(await TF.put(q))nF++}
+  IMP=null;TF.refresh();TF.confetti();
+  TF.toast(t('im_done',nA,nF),async()=>{for(const id of created)await TF.del(id);for(const [,d] of before)await TF.put(d);TF.refresh();TF.toast(t('restored'))})}
+
+/* ---------- Einstellungen: WhatsApp-Nummer für Ergänzungen ---------- */
+const _cs=TF.RV.cilesimet,_csa=TF.RV.cilesimet_after;
+TF.RV.cilesimet=()=>{const h=_cs();if(OFF||!S.canWrite||typeof h!=='string')return h;
+  return h.replace(/<\/div>\s*$/,`<div class="card row"><div><h3>${esc(t('c_wa'))}</h3><small>${esc(t('c_waT'))}</small></div><div style="display:flex;gap:8px;flex-wrap:wrap"><input type="tel" id="c_wa" value="${esc((S.meta&&S.meta.wa)||'')}" placeholder="41 76 123 45 67" style="max-width:220px"><button class="btn sm" id="c_wa_s">${esc(t('save'))}</button></div></div></div>`)};
+TF.RV.cilesimet_after=v=>{if(_csa)_csa(v);v.querySelector('#c_wa_s')?.addEventListener('click',()=>{const n=v.querySelector('#c_wa').value.replace(/\D/g,'').replace(/^00/,'').replace(/^0(\d{9})$/,'41$1');TF.saveMeta({wa:n});TF.toast(t('saved'))})};
+TF.dgCodes=codes;TF.dgEnc=enc;
+})();

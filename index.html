@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+<meta name="robots" content="noindex,nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1d0304">
+<link rel="apple-touch-icon" href="art/icon-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Trungu">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Trungu Familjar</title>
+<link rel="stylesheet" href="fonts.css">
+<style>
+:root{color-scheme:light dark;--page:light-dark(#F5EEDF,#120809);--bg:light-dark(#FFFCF5,#1B0F10);--ink:light-dark(#2A1A12,#F3E8D6);--ink2:light-dark(#4A3628,#DCCDB6);--muted:light-dark(#7A6652,#B2A08A);--line:light-dark(#E8DCC6,#34201F);--line2:light-dark(#D7C5A5,#4B3230);--soft:light-dark(#F2EADA,#241415);--soft2:light-dark(#E9DDC6,#2F1B1C)}
+:root{--linen:light-dark(#FFFCF5,#1B0F10);--aida:light-dark(#EFE5D1,#2A1819);--red:light-dark(#7A1424,#D8687A);--red2:light-dark(#5E0F1C,#E5899A);--red3:light-dark(#A8323F,#9E2A3B);--red-soft:light-dark(#F4E3DD,#2E1417);--red-soft2:light-dark(#EBD2CA,#3D1A1F);--st:light-dark(#2A1A12,#F3E8D6);--edge:light-dark(#D7C5A5,#4B3230);--box:light-dark(#3A0D16,#2A1012)}
+:root{--gold:light-dark(#A07C2C,#D4B26A);--gold2:light-dark(#7E6020,#E6CB8C);--gold-soft:light-dark(#F2E7CD,#2E2413);--rail:light-dark(#2B0A10,#0C0505);--on-rail:#F5EADB;--on-rail2:#CDB49C}
+:root{--fd:'Cormorant Garamond',Garamond,'Times New Roman',serif;--fb:'Inter',system-ui,-apple-system,'Segoe UI',sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root[data-tf=light]{color-scheme:light!important}:root[data-tf=dark]{color-scheme:dark!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.st{opacity:1!important}}
+</style>
+<script>(function(){var R=document.documentElement,M=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+function pref(){try{var v=JSON.parse(localStorage.getItem('tf.theme'));return v==='light'||v==='dark'?v:'auto'}catch(e){return 'auto'}}
+function apply(){var p=pref(),d=R.getAttribute('data-theme'),eff=p!=='auto'?p:(d==='light'||d==='dark'?d:(M&&M.matches?'dark':'light'));if(R.getAttribute('data-tf')!==eff){R.setAttribute('data-tf',eff);if(window.TF_onTheme)try{window.TF_onTheme(eff)}catch(e){}}return eff}
+window.TF_theme={pref:pref,apply:apply,set:function(v){try{localStorage.setItem('tf.theme',JSON.stringify(v))}catch(e){}return apply()}};
+apply();try{new MutationObserver(apply).observe(R,{attributes:true,attributeFilter:['data-theme']})}catch(e){}
+if(M){try{M.addEventListener('change',apply)}catch(e){try{M.addListener(apply)}catch(e2){}}}})();</script>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="views.css">
+<link rel="stylesheet" href="theme.css">
+</head>
+<body>
+<script>(function(){var f=100;try{f=+JSON.parse(localStorage.getItem('tf.size')||'100')||100}catch(e){}
+window.TF_size=function(v){v=Math.max(80,Math.min(130,Math.round(v/5)*5));f=v;var r=document.documentElement;r.style.zoom=v===100?'':String(v/100);if(v>=115)r.setAttribute('data-zbig','');else r.removeAttribute('data-zbig');
+  var p=document.createElement('div');p.style.cssText='position:fixed;top:0;left:0;width:1px;height:100vh;visibility:hidden;pointer-events:none';document.body.appendChild(p);
+  var k=p.getBoundingClientRect().height/(window.innerHeight||1);p.remove();r.style.setProperty('--zf',String(k>0.3&&k<3?k:1));
+  try{localStorage.setItem('tf.size',JSON.stringify(v))}catch(e){}return v};
+window.TF_size.get=function(){return f};
+if(f!==100)window.TF_size(f)})();</script>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <pattern id="kb" width="24" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 1.4H24M0 16.6H24" style="stroke:var(--gold);stroke-width:.9;fill:none"/>
+      <path d="M0 9C4 3.6 8 3.6 12 9S20 14.4 24 9" style="fill:none;stroke:var(--gold);stroke-width:1.1"/>
+      <path d="M0 9C4 14.4 8 14.4 12 9S20 3.6 24 9" style="fill:none;stroke:var(--gold);stroke-width:1.1"/>
+      <circle cx="0" cy="9" r="1.7" style="fill:var(--gold)"/><circle cx="12" cy="9" r="1.7" style="fill:var(--gold)"/><circle cx="24" cy="9" r="1.7" style="fill:var(--gold)"/>
+      <circle cx="6" cy="9" r="1.25" style="fill:var(--red)"/><circle cx="18" cy="9" r="1.25" style="fill:var(--red)"/>
+    </pattern>
+    <pattern id="kbv" width="24" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(90) scale(.78)" href="#kb"/>
+    <pattern id="kz" width="14" height="10" patternUnits="userSpaceOnUse">
+      <path d="M0 8 7 2 14 8" style="fill:none;stroke:var(--gold);stroke-width:1.4"/>
+      <circle cx="7" cy="8" r="1" style="fill:var(--red)"/>
+    </pattern>
+    <pattern id="kst" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="5" height="10" style="fill:var(--red)"/>
+      <rect x="5" width="5" height="10" style="fill:var(--gold)"/>
+    </pattern>
+  </defs>
+</svg>
+
+<div class="splash" id="splash" aria-hidden="true">
+  <div class="in">
+    <svg class="sp-orn" viewBox="0 0 240 40"><path d="M10 20H92M148 20H230" pathLength="1"/><path d="M96 20c6-14 18-14 24 0 6 14 18 14 24 0M96 20c6 14 18 14 24 0 6-14 18-14 24 0" pathLength="1"/><circle cx="120" cy="20" r="3.4"/><circle cx="96" cy="20" r="2.2"/><circle cx="144" cy="20" r="2.2"/></svg>
+    <div class="wm2">Trungu<span>Familjar</span></div>
+    <svg class="sp-orn b" viewBox="0 0 240 40"><path d="M10 20H92M148 20H230" pathLength="1"/><path d="M96 20c6-14 18-14 24 0 6 14 18 14 24 0M96 20c6 14 18 14 24 0 6-14 18-14 24 0" pathLength="1"/><circle cx="120" cy="20" r="3.4"/><circle cx="96" cy="20" r="2.2"/><circle cx="144" cy="20" r="2.2"/></svg>
+  </div>
+</div>
+
+<div class="app">
+  <aside class="rail" aria-label="Menu">
+    <svg class="vband" aria-hidden="true"><rect width="100%" height="100%" fill="url(#kbv)"/></svg>
+    <div class="wm">Trungu <b>Familjar</b></div>
+    <nav id="railnav" style="display:grid;gap:4px"></nav>
+    <div class="foot">
+      <div id="rolebox" style="display:grid"></div>
+      <div class="lang" id="lang1"></div>
+      <button class="me-pill" id="mepill"></button>
+    </div>
+  </aside>
+  <div class="main">
+    <header class="top">
+      <div class="wm">Trungu <b>Familjar</b></div>
+      <div class="srch" id="srch">
+        <svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" autocomplete="off" data-tp="searchPh" placeholder="Kërko një emër…" aria-label="Kërko">
+        <div class="drop" id="drop" hidden></div>
+      </div>
+      <div class="acts">
+        <button class="ib only-m" id="qbtn" aria-label="Kërko"><svg class="ico" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></button>
+        <button class="ib" id="szbtn" aria-label="Madhësia"></button>
+        <button class="ib" id="thbtn" aria-label="Pamja"></button>
+        <button class="ib lgbtn" id="lang2" aria-label="Gjuha"></button>
+        <button class="btn sm" id="addbtn"><svg class="ico" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="add">Shto</span></button>
+      </div>
+    </header>
+    <div class="banner" id="banner" hidden></div>
+    <main id="view" class="view"></main>
+  </div>
+</div>
+<nav class="tabs" id="tabs" aria-label="Menu"></nav>
+
+<div class="scrim" id="scrim"></div>
+<aside class="sheet" id="sheet" aria-hidden="true">
+  <div class="sh-top">
+    <button class="ib" id="sheetBack" aria-label="Mbrapa" hidden><svg class="ico" viewBox="0 0 24 24"><path d="M15 5l-7 7 7 7"/></svg></button>
+    <span></span>
+    <button class="ib" id="sheetClose" aria-label="Mbyll"><svg class="ico" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+  </div>
+  <div class="body" id="sheetBody"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script>window.TF_CLOUD={"url": "https://xtcaudsosailyaocyxyo.supabase.co", "key": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0Y2F1ZHNvc2FpbHlhb2N5eHlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5Njg5MDgsImV4cCI6MjExMzU0NDkwOH0.bFBTN6SjzhoLCcRpixjC-JEiSfnukSfNmGt1xWrJdjM", "scripts": ["i18n.js", "i18n_x.js", "convert.js", "app.js", "studio.js", "book.js", "extra.js", "send.js", "offline.js"]};</script>
+<script src="cloud.js"></script>
+</body>
+</html>

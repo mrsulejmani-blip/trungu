@@ -1,0 +1,17 @@
+name: Wecker
+on:
+  schedule:
+    - cron: '23 6 */3 * *'
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Datenbank wecken, damit sie nicht pausiert
+        run: curl -fsS -X POST "https://xtcaudsosailyaocyxyo.supabase.co/rest/v1/rpc/tf_ping" -H "apikey: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0Y2F1ZHNvc2FpbHlhb2N5eHlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5Njg5MDgsImV4cCI6MjExMzU0NDkwOH0.bFBTN6SjzhoLCcRpixjC-JEiSfnukSfNmGt1xWrJdjM" -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Inh0Y2F1ZHNvc2FpbHlhb2N5eHlvIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTc5Njg5MDgsImV4cCI6MjExMzU0NDkwOH0.bFBTN6SjzhoLCcRpixjC-JEiSfnukSfNmGt1xWrJdjM" -H "Content-Type: application/json" -d '{}'
+      - uses: actions/checkout@v4
+      - name: Einmal im Monat ein kleiner Eintrag, damit GitHub den Wecker nicht abstellt
+        run: |
+          if [ "$(date +%d)" -le 03 ]; then date -u > .wecker; git config user.name wecker; git config user.email wecker@users.noreply.github.com; git add .wecker; git commit -m "Wecker" && git push || true; fi

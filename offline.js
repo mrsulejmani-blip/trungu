@@ -1,0 +1,72 @@
+/* Trungu Familjar – «Për familjen»: eine einzige HTML-Datei zum Anschauen, ohne Konto und ohne Internet.
+   Enthält Baum, Bild-Studio und Buch. Telefonnummern fehlen, bei lebenden Personen steht nur das Geburtsjahr. */
+{
+'use strict';
+const TF=window.TF;const {S,P,t,esc,ico}=TF;
+const TXT=['fonts.css','app.css','views.css','theme.css','i18n.js','i18n_x.js','convert.js','app.js','studio.js','booktext.js','book.js','extra.js','fixes.js','send.js','offline.js'];
+const BIN=['art/poster_oak.jpg','art/tree_gold_hero.jpg','art/poster_gold.jpg','art/poster_ink.jpg','art/poster_aquarel.jpg','art/thumb_oak.jpg','art/thumb_gold.jpg','art/thumb_ink.jpg','art/thumb_aquarel.jpg','art/wm_ink.png','art/cover_oak.jpg','art/cover_gold.jpg','art/halil_color.jpg','art/halil_sepia.jpg','art/jeton.jpg',
+  'fonts/CormorantGaramond_500Medium.sub.ttf','fonts/CormorantGaramond_700Bold.sub.ttf','fonts/CormorantGaramond_500Medium_Italic.sub.ttf','fonts/Inter_400Regular.sub.ttf','fonts/Inter_600SemiBold.sub.ttf','vendor/jspdf.umd.min.js'];
+const toData=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})};
+const dstr=()=>{const d=new Date();return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`};
+
+function familyData(full){
+  const persons=[...S.P.values()].map(p=>{const q={...p};delete q.tel;delete q.ph;delete q.hid;
+    if(!full&&TF.alive(q)&&q.bd){if(!q.by)q.by=q.bd.slice(0,4);delete q.bd}return q});
+  const m=S.meta||{};return {persons,meta:{title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',fams:m.fams||[]}};
+}
+function shim(date){
+  return `window.TF_OFFLINE={date:${JSON.stringify(date)}};
+(function(){var RC=window.claude;var F=window.TF_FILES||{};var of=window.fetch.bind(window);function du(d){var i=d.indexOf(','),h=d.slice(5,i),ty=h.split(';')[0],raw=h.indexOf(';base64')>=0?atob(d.slice(i+1)):decodeURIComponent(d.slice(i+1)),u8=new Uint8Array(raw.length);for(var j=0;j<raw.length;j++)u8[j]=raw.charCodeAt(j);return new Response(new Blob([u8],{type:ty}),{status:200,headers:{'Content-Type':ty}})}
+window.fetch=function(u,o){var k=typeof u==='string'?u.replace(/^\\.\\//,''):'';if(F[k]){try{return Promise.resolve(du(F[k]))}catch(e){return of(F[k])}}return of(u,o)};
+var D=window.TF_DATA;function sn(id,d){return {id:id,exists:!!d,data:function(){return d},metadata:{fromCache:false}}}
+var ro=function(){return Promise.reject(new Error('read-only'))};
+var db={doc:function(p){var d=p==='meta/info'?D.meta:null;return {onSnapshot:function(cb){setTimeout(function(){cb(sn(p.split('/')[1],d))},0);return function(){}},get:function(){return Promise.resolve(sn(p.split('/')[1],d))},set:ro,update:ro,delete:ro}},
+  collection:function(c){return {onSnapshot:function(cb){var docs=c==='persons'?D.persons.map(function(x){return sn(x.id,x)}):[];setTimeout(function(){cb({docs:docs,size:docs.length,metadata:{fromCache:false}})},0);return function(){}}}}};
+var dl={save:function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data],{type:o.mimeType||''});
+ if(window.TFAndroid){return new Promise(function(res){var r=new FileReader();r.onload=function(){var s=String(r.result);window.TFAndroid.save(String(o.filename),b.type||o.mimeType||'',s.slice(s.indexOf(',')+1));res({status:'saved'})};r.onerror=function(){res({status:'error'})};r.readAsDataURL(b)})}
+var R2=(window.claude&&window.claude!==window.TF_SHIM)?window.claude:RC;if(R2&&R2.use&&window.top!==window){return R2.use('downloads').then(function(d){return d?d.save({filename:o.filename,mimeType:b.type||o.mimeType||'',data:b}):Promise.reject(new Error('no downloads'))})}
+var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=String(o.filename).normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^\\x20-\\x7E]/g,'');document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},5000);return Promise.resolve({status:'saved'})}};
+var user={can:function(){return Promise.resolve(false)},canEdit:function(){return Promise.resolve(false)},isOwner:function(){return Promise.resolve(false)}};
+window.TF_SHIM={use:function(n){return Promise.resolve(n==='db'?db:n==='downloads'?dl:n==='user'?user:null)}};try{window.claude=window.TF_SHIM}catch(e){}})();`;
+}
+const js=s=>s.replace(/<\/script/gi,'<\\/script');
+const json=o=>JSON.stringify(o).replace(/</g,'\\u003c');
+
+async function buildOffline(progress,opts){opts=opts||{};const SRC=window.TF_SRC||{},FL=window.TF_FILES||{};
+  const date=dstr();
+  progress&&progress(t('off_wait1'));
+  const texts=await Promise.all([window.TF_CLOUD?'tpl.html':'index.html',...TXT].map(async u=>{if(SRC[u])return SRC[u];if(u==='fixes.js'&&window.TF_CLOUD)return '';let r;try{r=await fetch(u,{cache:'no-cache'})}catch(e){r=null}if(!r||!r.ok){if(u==='fixes.js')return '';throw new Error(u)}return r.text()}));
+  const idx=texts[0];const T={};TXT.forEach((f,i)=>T[f]=texts[i+1]);
+  progress&&progress(t('off_wait2'));
+  const files={};const woff=[...T['fonts.css'].matchAll(/url\((fonts\/[^)]+)\)/g)].map(m=>m[1]);
+  await Promise.all([...new Set([...BIN,...woff])].map(async u=>{try{files[u]=FL[u]&&String(FL[u]).startsWith('data:')?FL[u]:await toData(u)}catch(e){}}));
+  const fonts=T['fonts.css'].replace(/url\((fonts\/[^)]+)\)/g,(m,u)=>`url(${files[u]||u})`);
+  const data=familyData(!!opts.full);const fam=(S.meta.title||'Familja');
+  let h=idx;
+  h=h.replace(/<title>[^<]*<\/title>/,`<title>Trungu Familjar – ${esc(fam)}</title>`);
+  h=h.replace(/<meta name="claude:search"[^>]*>/,'');
+  h=h.replace('<link rel="stylesheet" href="fonts.css">',()=>`<style>${fonts}</style>`);
+  ['app.css','views.css','theme.css'].forEach(f=>{h=h.replace(`<link rel="stylesheet" href="${f}">`,()=>`<style>${T[f]}</style>`)});
+  const pre=`<script>window.TF_FILES=${json(files)};window.TF_DATA=${json(data)};${shim(date)}</script>\n`;
+  h=h.replace('<script src="i18n.js"></script>',()=>pre+`<script>${js(T['i18n.js'])}</script>`);
+  ['i18n_x.js','convert.js','app.js','studio.js','booktext.js','book.js','extra.js','fixes.js','send.js','offline.js'].forEach(f=>{h=h.replace(`<script src="${f}"></script>`,()=>`<script>${js(T[f])}</script>`)});
+  const name=`Trungu Familjar - ${fam.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()} - ${date}.html`;
+  return {html:h,name,size:h.length,count:data.persons.length};
+}
+window.TF_buildOffline=buildOffline;
+
+/* Karte in den Einstellungen */
+if(!window.TF_OFFLINE){
+  const orig=TF.RV.cilesimet;
+  TF.RV.cilesimet=()=>{const base=orig();if(!S.canWrite||!S.loaded||!S.P.size)return base;
+    const card=`<div class="card offc"><div class="offc-t"><span class="offc-i">${ico('download')}</span><div><h3>${esc(t('off_title'))}</h3><p class="muted" style="margin-top:6px;max-width:62ch">${esc(t('off_text'))}</p></div></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px"><button class="btn" id="off_go">${ico('download')}${esc(t('off_btn'))}</button><span class="muted" id="off_st" style="font-size:14px"></span></div></div>`;
+    return base.replace('<div class="card','\u0000').replace('\u0000',card+'<div class="card')};
+  const oa=TF.RV.cilesimet_after;
+  TF.RV.cilesimet_after=v=>{oa&&oa(v);const b=v.querySelector('#off_go');if(!b)return;
+    b.onclick=async()=>{const st=v.querySelector('#off_st');b.disabled=true;
+      try{const r=await buildOffline(m=>{st.textContent=m});st.textContent=t('off_done',r.count,(r.size/1048576).toFixed(1));
+        await TF.saveFile(r.name,new Blob([r.html],{type:'text/html'}));TF.confetti()}
+      catch(e){st.textContent=t('off_fail')}b.disabled=false}};
+}
+}
