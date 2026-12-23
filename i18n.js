@@ -132,7 +132,7 @@ window.TF_T = {
   dg_parPick:['Zgjidh prindin','Elternteil wählen'], dg_have:['Në pemë tashmë ({0}):','Schon im Baum ({0}):'], dg_none:['Ende pa fëmijë në pemë.','Noch keine Kinder im Baum.'],
   dg_othM:['Nëna e fëmijëve','Mutter der Kinder'], dg_othF:['Babai i fëmijëve','Vater der Kinder'], dg_new:['Fëmijët e rinj','Neue Kinder'], dg_more:['Shto edhe një fëmijë','Weiteres Kind'], dg_rowDel:['Hiqe','Entfernen'],
   dg_f_n:['Emri','Vorname'], dg_f_dec:['I/e ndjerë','Verstorben'], dg_f_ln:['Mbiemri','Nachname'], dg_f_nk:['Nofka','Spitzname'], dg_f_g:['Gjinia','Geschlecht'], dg_f_b:['Datëlindja ose viti','Geburtsdatum oder Jahr'], dg_f_dy:['Viti i vdekjes','Todesjahr'],
-  dg_f_pl:['Vendlindja','Geburtsort'], dg_f_res:['Vendbanimi','Wohnort'], dg_f_sp:['Bashkëshorti / bashkëshortja','Ehepartner/in'], dg_f_job:['Puna','Beruf'],
+  dg_f_pl:['Vendlindja','Geburtsort'], dg_f_res:['Vendbanimi','Wohnort'], dg_f_sp:['Bashkëshorti / bashkëshortja','Ehepartner/in'], dg_f_job:['Puna','Beruf'], dg_f_cs:['Gjendja civile','Zivilstand'], dg_f_nok:['S’ka fëmijë','Keine Kinder'],
   dg_m:['Djalë / mashkull','Sohn / männlich'], dg_f:['Vajzë / femër','Tochter / weiblich'], dg_or:['ose','oder'], dg_alive:['bosh = gjallë','leer = lebt'], dg_spPh:['p.sh. Emri Mbiemri','z. B. Emri Mbiemri'],
   dg_dup:['Kujdes: {0} ekziston tashmë te ky prind. Nëse është i njëjti person, përdor «Korrigjim».','Achtung: {0} gibt es bei diesem Elternteil schon. Ist es dieselbe Person, «Korrektur» benutzen.'],
   dg_who:['Kë do të korrigjosh?','Wen korrigieren?'], dg_whoPick:['Zgjidh personin','Person wählen'], dg_what:['Çfarë duhet ndryshuar?','Was soll geändert werden?'],

@@ -322,10 +322,12 @@ function pickPerson({title,exclude=new Set(),none,onPick,onCancel,spouses=true})
 
 /* ---------- Rahmen: Menü, Suche, Sprache ---------- */
 const OFF=window.TF_OFFLINE||null;const AS=p=>(window.TF_FILES&&window.TF_FILES[p])||p;window.TF_AS=AS;
-const NAV0=['ballina','pema','anetaret','lidhja','dergo','posteri','libri','plotesimi','kontribute','importo','statistika','datat','rreth','cilesimet',...(window.TF_CLOUD?['llogaria','admini']:[])].filter(v=>OFF?!['kontribute','importo','plotesimi','cilesimet'].includes(v):v!=='dergo');
+const NAV0=['ballina','pema','anetaret','lidhja','dergo','posteri','libri','plotesimi','kontribute','importo','statistika','datat','rreth','cilesimet',...(window.TF_CLOUD?['llogaria','admini']:[])].filter(v=>OFF?!['kontribute','importo','cilesimet'].includes(v):v!=='dergo');
 const MORE0=NAV0.filter(v=>!['ballina','pema','anetaret','lidhja'].includes(v));const NAV=[],MORE=[];
 const navOK=v=>!window.TF_navAllow||window.TF_navAllow(v);
 const navVis=v=>!(window.TF_navHide&&window.TF_navHide(v));
+/* Zahl offener Fragen für das Menü: die grosse Fragen-Liste (extra.js), sonst die alten Lücken */
+const qOpenN=()=>{try{return window.TF_qCnt?window.TF_qCnt():D.open}catch(e){return D.open}};
 function navSync(){NAV.length=0;NAV.push(...NAV0.filter(navOK));MORE.length=0;MORE.push(...MORE0.filter(navOK));if(S.view&&!NAV.includes(S.view))S.view='ballina'}navSync();
 function thBtn(){const tb=$('#thbtn');if(!tb||!window.TF_theme)return;const dk=document.documentElement.dataset.tf==='dark';tb.innerHTML=ico(dk?'sun':'moon');tb.setAttribute('aria-label',t('th_btn'));tb.title=t(dk?'th_light':'th_dark')}
 window.TF_onTheme=()=>thBtn();
@@ -345,7 +347,7 @@ function draftHint(){if(S._dh||!S.loaded||!S.canWrite||!S.P.size)return;S._dh=1;
   const [id,par]=String(sv.k||'|').split('|');if(id&&!S.P.has(id))return;
   setTimeout(()=>toast(L5(`Ke filluar: ${sv.title||'person i ri'}`,`Angefangen: ${sv.title||'neue Person'}`,`Started: ${sv.title||'new person'}`,`Commencé : ${sv.title||'nouvelle personne'}`,`Iniziato: ${sv.title||'nuova persona'}`),()=>personForm({id:id||undefined,parent:par||''}),{label:L5('Vazhdo','Weiter','Continue','Continuer','Continua'),ms:12000,force:1}),900)}
 function renderChrome(){setTimeout(draftHint,0);const kN=S.canWrite&&window.TF_Kopen?window.TF_Kopen():0;
-  $('#railnav').innerHTML=NAV.filter(navVis).map(v=>`<button class="nav${S.view===v?' on':''}" data-go="${v}">${ico(v)}<span>${esc(t('nav_'+v))}</span>${v==='plotesimi'&&D.open?`<span class="dot">${D.open}</span>`:''}${v==='kontribute'&&kN?`<span class="dot">${kN}</span>`:''}</button>`).join('');
+  $('#railnav').innerHTML=NAV.filter(navVis).map(v=>`<button class="nav${S.view===v?' on':''}" data-go="${v}">${ico(v)}<span>${esc(t('nav_'+v))}</span>${v==='plotesimi'&&qOpenN()?`<span class="dot">${qOpenN()}</span>`:''}${v==='kontribute'&&kN?`<span class="dot">${kN}</span>`:''}</button>`).join('');
   const tabs=['ballina','pema','anetaret','lidhja'];
   $('#tabs').innerHTML=tabs.map(v=>`<button class="tab${S.view===v?' on':''}" data-go="${v}">${ico(v)}<span>${esc(v==='lidhja'&&lang==='de'?'Verwandt':t('nav_'+v))}</span></button>`).join('')+
     `<button class="tab${MORE.includes(S.view)?' on':''}" id="moreTab">${ico('more')}<span>${esc(t('more'))}</span>${kN&&navVis('kontribute')?`<b class="tdot" aria-label="${kN}">${kN>9?'9+':kN}</b>`:''}</button>`;
@@ -404,7 +406,7 @@ function moreMenu(){
   const tb=$('#thbtn'),inMore=!!(tb&&getComputedStyle(tb).display==='none');const pref=window.TF_theme?window.TF_theme.pref():'auto';
   const set=inMore?`<div class="mm-set"><div class="mm-row"><b>${esc(t('th_title'))}</b><div class="seg thseg">${['auto','light','dark'].map(k=>`<button data-thm="${k}" class="${pref===k?'on':''}">${ico(k==='auto'?'auto':k==='light'?'sun':'moon')}${esc(t('th_'+k))}</button>`).join('')}</div></div>
     <div class="mm-row"><b>${esc(t('c_lang'))}</b><div class="seg wrap">${LANGS.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>${sizeHTML()}</div>`:'';
-  dialog({title:t('more'),body:`<div class="pick moremenu">${MORE.filter(navVis).map(v=>`<button data-go="${v}" style="min-height:56px"${S.view===v?' class="on" aria-current="page"':''}>${ico(v)}<span><b>${esc(t('nav_'+v))}</b>${v==='plotesimi'&&D.open?`<small>${D.open} ${esc(t('d_open'))}</small>`:''}${v==='kontribute'&&S.canWrite&&window.TF_Kopen&&window.TF_Kopen()?`<small class="kopen">${window.TF_Kopen()} ${esc(L5('presin','warten','waiting','en attente','in attesa'))}</small>`:''}</span></button>`).join('')}</div>${set}`,
+  dialog({title:t('more'),body:`<div class="pick moremenu">${MORE.filter(navVis).map(v=>`<button data-go="${v}" style="min-height:56px"${S.view===v?' class="on" aria-current="page"':''}>${ico(v)}<span><b>${esc(t('nav_'+v))}</b>${v==='plotesimi'&&qOpenN()?`<small>${qOpenN()} ${esc(t('d_open'))}</small>`:''}${v==='kontribute'&&S.canWrite&&window.TF_Kopen&&window.TF_Kopen()?`<small class="kopen">${window.TF_Kopen()} ${esc(L5('presin','warten','waiting','en attente','in attesa'))}</small>`:''}</span></button>`).join('')}</div>${set}`,
   onMount:w=>{w.addEventListener('click',e=>{if(e.target.closest('[data-go]'))closeDlg();if(e.target.closest('[data-sz],[data-szr]'))sizeAct(e,w);
     const th=e.target.closest('[data-thm]');if(th)setTimeout(()=>w.querySelectorAll('[data-thm]').forEach(b=>b.classList.toggle('on',b===th)),0);if(e.target.closest('[data-lang]'))setTimeout(()=>{closeDlg();moreMenu()},0)});
     w.addEventListener('input',e=>{if(e.target.closest('[data-szr]'))sizeAct(e,w)})}})}
@@ -1060,7 +1062,7 @@ function renderSheet(){const id=S.open,p=P(id);if(!p){closeSheet();return}
 /* Korrektur direkt im Profil: kleines Fenster, mehrere sammeln, alles in einer Nachricht.
    Gemerkte Korrekturen bleiben auf dem Gerät und der Balken steht auf jeder Seite, bis sie geschickt oder verworfen sind */
 function fxCnt(){const n=(S.fixQ||[]).length;return L5(n===1?'1 korrigjim gati':n+' korrigjime gati',n===1?'1 Korrektur bereit':n+' Korrekturen bereit',n===1?'1 correction ready':n+' corrections ready',n===1?'1 correction prête':n+' corrections prêtes',n===1?'1 correzione pronta':n+' correzioni pronte')}
-function fixSave(){LS.set('fixQ',(S.fixQ||[]).slice(0,40));fxBar()}
+function fixSave(){LS.set('fixQ',(S.fixQ||[]).slice(0,300));fxBar()}
 function fixDrop(){dialog({title:L5('Hiq korrigjimet?','Korrekturen verwerfen?','Discard the corrections?','Supprimer les corrections ?','Eliminare le correzioni?'),stack:true,
   body:`<p>${esc(L5('Korrigjimet që ke shënuar nuk do të dërgohen.','Die gemerkten Korrekturen werden nicht geschickt.','The corrections you noted will not be sent.','Les corrections notées ne seront pas envoyées.','Le correzioni annotate non verranno inviate.'))}</p>`,
   actions:[{label:t('cancel'),kind:'line',fn:()=>true},{label:L5('Hiqi','Verwerfen','Discard','Supprimer','Elimina'),fn:()=>{S.fixQ=[];fixSave();if(S.open)renderSheet();return true}}]})}
@@ -1677,7 +1679,7 @@ window.TF_startAnim=startAnim;
 
 const hv=location.hash.slice(1);S.view=NAV.includes(hv)?hv:'ballina';
 const start=d=>{if(S.started)return;S.started=true;if(d&&d.v&&NAV.includes(d.v)){S.view=d.v;S.relA=d.relA||'';S.relB=d.relB||'';S.restore=d;if(location.hash.slice(1)!==S.view)history.replaceState(null,'','#'+S.view)}try{renderChrome();renderView(true)}catch(e){console.error(e)}bootData()};
-window.TF={qNeed,kidsPre,multiAdd,derive,nameKey,closeSheet,exportJSON,kidW,parentName,kidOfLbl,pName,fxBar,commonAnc,spMatches,inLaw,spMember,fuzzyHits,isMinor,blocked,fatherTxt,trText,frEl,dLong,layerOpen,undoAll,askDiscard,qTok,qHit,sunExport,SUNT,famList,navSync,L5,tidy,place,sibPhrase,coGroup,epOf,siblings,upcoming,whenTxt,evTxt,S,AS,spouseOf,spouseFirst,spouseShort,get D(){return D},P,kidsOf,chain,descOf,fullName,fullGen,genit,years,alive,childPhrase,t,esc,norm,get lang(){return lang},saveFile,toast,ico,dialog,closeDlg,pickPerson,confetti,RV,renderView,refresh,go,band,lifeTree,put,del,personForm,openProfile,unnamedText,csLabel,fmtN,ring,countUp,growBars,guard,av,saveMeta,LS,RM,renderChrome};
+window.TF={qNeed,kidsPre,multiAdd,fixSend,derive,nameKey,closeSheet,exportJSON,kidW,parentName,kidOfLbl,pName,fxBar,commonAnc,spMatches,inLaw,spMember,fuzzyHits,isMinor,blocked,fatherTxt,trText,frEl,dLong,layerOpen,undoAll,askDiscard,qTok,qHit,sunExport,SUNT,famList,navSync,L5,tidy,place,sibPhrase,coGroup,epOf,siblings,upcoming,whenTxt,evTxt,S,AS,spouseOf,spouseFirst,spouseShort,get D(){return D},P,kidsOf,chain,descOf,fullName,fullGen,genit,years,alive,childPhrase,t,esc,norm,get lang(){return lang},saveFile,toast,ico,dialog,closeDlg,pickPerson,confetti,RV,renderView,refresh,go,band,lifeTree,put,del,personForm,openProfile,unnamedText,csLabel,fmtN,ring,countUp,growBars,guard,av,saveMeta,LS,RM,renderChrome};
 const boot=()=>{if(H&&H.ready){try{H.ready(start)}catch(e){start(null)}}else start(null);setTimeout(()=>start(null),1500)};
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 addEventListener('claude:export',e=>{try{e.detail.setRows('#view',[...S.P.values()].map(p=>({[t('fName')]:p.n,[t('fNick')]:p.nk||'',[t('p_parent')]:parentName(p.id),[t('p_gen')]:String(D.gen.get(p.id)||''),[t('fGender')]:p.g==='m'?t('gM'):p.g==='f'?t('gF'):t('gU'),[t('fUnnamed')]:unnamedText(p),[t('p_notes')]:p.nt||''})))}catch(x){}});

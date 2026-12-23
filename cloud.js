@@ -293,6 +293,7 @@ const QW={
  qTitle:['Pyetje për pemën e familjes','Fragen zum Familienbaum','Questions about the family tree','Questions sur l’arbre de famille','Domande sull’albero di famiglia'],
  qLead:['{0} të pyet për {1} gjëra. Përgjigju me një prekje. Nuk të duhet kod.','{0} fragt dich {1} Dinge. Antworte mit einem Tipp. Du brauchst keinen Code.','{0} asks you {1} things. Answer with one tap. No code needed.','{0} vous pose {1} questions. Répondez d’un geste. Pas besoin de code.','{0} ti fa {1} domande. Rispondi con un tocco. Non serve il codice.'],
  qStart:['Fillo','Los geht’s','Start','Commencer','Inizia'],
+ qOther:['Tjetër…','Anderes…','Other…','Autre…','Altro…'],
  qNow:['Në pemë tani:','Im Baum steht:','In the tree now:','Dans l’arbre :','Nell’albero ora:'],
  qYes:['Po, është e saktë','Ja, stimmt','Yes, that’s right','Oui, c’est juste','Sì, è giusto'],
  qNo:['Jo, e saktë është …','Nein, richtig ist …','No, it should be …','Non, c’est plutôt …','No, è giusto …'],
@@ -343,7 +344,20 @@ function qHTML(){const d=Q.d;if(!d)return shell('');const it=d.items||[],n=it.le
   if(d.status==='done')return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1><p class="lg-lead">${esc(QL(lg,'qClosed'))}</p><a class="lg-btn" href="${esc(location.pathname)}">${esc(QL(lg,'qOpen'))}</a>`);
   if(Q.i<0)return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1>${d.title?`<p class="q-fis">${esc(d.title)}</p>`:''}<p class="lg-lead">${esc(QL(lg,'qLead',d.from||'',n))}</p>${d.status==='answered'?`<p class="lg-ok">${esc(QL(lg,'qAgain'))}</p>`:''}<button class="lg-btn" data-q="start">${esc(QL(lg,'qStart'))}</button>`);
   if(Q.i>=n)return shell(`<h1>${esc(QL(lg,'qSend'))}</h1><form id="q_send">${field('q_name',QL(lg,'qName'),'text',`autocomplete="name" maxlength="80" value="${esc(Q.name)}"`)}<button class="lg-btn" type="submit">${esc(QL(lg,'qSend'))}</button></form><button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`);
-  const x=it[Q.i],a=Q.ans[Q.i]||{},chk=x.kind==='check'&&x.cur;const showTx=!chk||a.v==='no'||Q.no;
+  const x=it[Q.i],a=Q.ans[Q.i]||{},chk=x.kind==='check'&&x.cur;
+  if(x.kind==='pick'||x.kind==='year'||(x.opts&&x.opts.length)){const op=x.opts||[];let mid='';
+    if(x.kind==='year'){const lo=+x.lo||1880,hi=+x.hi||new Date().getFullYear();
+      if(Q.dec){const ys=[];for(let y=Math.max(lo,Q.dec);y<=Math.min(hi,Q.dec+9);y++)ys.push(y);mid=`<div class="q-grid">${ys.map(y=>`<button class="q-b${a.txt===String(y)?' on':''}" data-q="yr" data-y="${y}">${y}</button>`).join('')}</div><button class="lg-link" data-q="dec" data-d="0">← ${esc(QL(lg,'qBack'))}</button>`}
+      else{const ds=[];for(let d=Math.floor(lo/10)*10;d<=hi;d+=10)ds.push(d);mid=`<div class="q-grid">${ds.map(d=>`<button class="q-b" data-q="dec" data-d="${d}">${d}–${String(d+9).slice(2)}</button>`).join('')}</div>`}}
+    const chips=op.length?`<div class="q-grid">${op.map((o,i)=>`<button class="q-b opt${a.c===o.v&&a.v&&(o.v||a.txt===o.l)?' on':''}" data-q="opt" data-o="${i}">${esc(o.l)}</button>`).join('')}${x.other?`<button class="q-b" data-q="other">✎ ${esc(QL(lg,'qOther'))}</button>`:''}</div>`:'';
+    const tx=x.kind==='text'||Q.no;
+    return shell(`<div class="q-step"><span>${esc(QL(lg,'qOf',Q.i+1,n))}</span><b><i style="width:${Math.round((Q.i+1)/n*100)}%"></i></b></div>
+    <div class="q-who"><b>${esc(x.who||'')}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</div><h1 class="q-q">${esc(x.q||'')}</h1>
+    ${x.cur?`<div class="q-cur"><b>${esc(x.cur)}</b></div>`:''}
+    <div class="q-btns">${mid}${chips}${tx?`<label class="lg-f q-tx"><textarea id="q_txt" rows="2" maxlength="500" placeholder="${esc(QL(lg,'qType'))}">${esc(a.c?'':a.txt||'')}</textarea></label><button class="lg-btn" data-q="next">${esc(QL(lg,'qNext'))}</button>`:''}
+      <button class="q-b idk${a.v==='idk'?' on':''}" data-q="idk">? ${esc(QL(lg,'qIdk'))}</button></div>
+    <button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`)}
+  const showTx=!chk||a.v==='no'||Q.no;
   return shell(`<div class="q-step"><span>${esc(QL(lg,'qOf',Q.i+1,n))}</span><b><i style="width:${Math.round((Q.i+1)/n*100)}%"></i></b></div>
     <div class="q-who"><b>${esc(x.who||'')}</b>${x.sub?`<small>${esc(x.sub)}</small>`:''}</div><h1 class="q-q">${esc(x.q||'')}</h1>
     ${x.cur?`<div class="q-cur"><small>${esc(QL(lg,'qNow'))}</small><b>${esc(x.cur)}</b></div>`:''}
@@ -352,12 +366,17 @@ function qHTML(){const d=Q.d;if(!d)return shell('');const it=d.items||[],n=it.le
       <button class="q-b idk${a.v==='idk'?' on':''}" data-q="idk">? ${esc(QL(lg,'qIdk'))}</button></div>
     <button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`)}
 function qClick(e){const b=e.target.closest('[data-q]');if(!b||mode!=='q')return false;const a=b.dataset.q;const cur=Q.ans[Q.i];const tx=()=>((box.querySelector('#q_txt')||{}).value||'').trim();
-  if(a==='start'){Q.i=0;Q.no=false}
-  else if(a==='back'){Q.i=Math.max(-1,Q.i-1);Q.no=false}
+  const x=(Q.d.items||[])[Q.i]||{};
+  if(a==='start'){Q.i=0;Q.no=false;Q.dec=0}
+  else if(a==='back'){Q.i=Math.max(-1,Q.i-1);Q.no=false;Q.dec=0}
+  else if(a==='dec'){Q.dec=+b.dataset.d||0}
+  else if(a==='yr'){cur.v='txt';cur.c='';cur.o=1;cur.txt=b.dataset.y;Q.i++;Q.dec=0;Q.no=false}
+  else if(a==='opt'){const o=(x.opts||[])[+b.dataset.o];if(!o)return true;if(o.then){cur.c=o.v;cur.v='';Q.no=true;render();setTimeout(()=>{const t=box.querySelector('#q_txt');t&&t.focus()},50);return true}cur.v='txt';cur.c=o.v||'';cur.o=1;cur.txt=o.l;Q.i++;Q.no=false;Q.dec=0}
+  else if(a==='other'){cur.c='';delete cur.o;Q.no=true;render();setTimeout(()=>{const t=box.querySelector('#q_txt');t&&t.focus()},50);return true}
   else if(a==='yes'){cur.v='yes';cur.txt='';Q.i++;Q.no=false}
   else if(a==='no'){cur.v='no';Q.no=true;render();setTimeout(()=>{const t=box.querySelector('#q_txt');t&&t.focus()},50);return true}
-  else if(a==='idk'){cur.v='idk';cur.txt='';Q.i++;Q.no=false}
-  else if(a==='next'){const t=tx();if(!t){const el=box.querySelector('#q_txt');el&&el.focus();return true}cur.v=cur.v==='no'?'no':'txt';cur.txt=t;Q.i++;Q.no=false}
+  else if(a==='idk'){cur.v='idk';cur.txt='';cur.c='';delete cur.o;Q.i++;Q.no=false;Q.dec=0}
+  else if(a==='next'){const t=tx();if(!t){const el=box.querySelector('#q_txt');el&&el.focus();return true}cur.v=cur.v==='no'?'no':'txt';cur.txt=t;delete cur.o;if(!(x.opts||[]).some(o=>o.then&&o.v===cur.c))cur.c='';Q.i++;Q.no=false;Q.dec=0}
   render();return true}
 /* Admin: Fragen stellen */
 const QF=['n','by','dy','sp','kids','res','job'];const QMAX=30;
@@ -399,11 +418,12 @@ Object.assign(W,{
  q_openN:['{0} pyetje ende pa përgjigje','{0} Fragen noch ohne Antwort','{0} questions not answered yet','{0} questions sans réponse','{0} domande ancora senza risposta'],
  q_openAll:['{0} pyetje – ende pa përgjigje','{0} Fragen – noch keine Antwort','{0} questions – no answer yet','{0} questions – pas encore de réponse','{0} domande – ancora nessuna risposta'],
  q_empty:['Këtu s’ka asgjë.','Hier ist nichts.','Nothing here.','Rien ici.','Niente qui.'],
- qs_n:['Emri','Name','Name','Nom','Nome'],qs_by:['Viti i lindjes','Geburtsjahr','Year of birth','Année de naissance','Anno di nascita'],qs_dy:['Gjallë / viti i vdekjes','Lebt / Todesjahr','Alive / year of death','En vie / année du décès','In vita / anno della morte'],
+ qs_n:['Emri','Name','Name','Nom','Nome'],qs_g:['Gjinia','Geschlecht','Gender','Genre','Genere'],qs_alive:['Gjallë?','Lebt noch?','Alive?','En vie ?','In vita?'],qs_cs:['Gjendja civile','Zivilstand','Marital status','Situation familiale','Stato civile'],qs_kn:['Emrat e fëmijëve','Kindernamen','Children’s names','Prénoms des enfants','Nomi dei figli'],qs_by:['Viti i lindjes','Geburtsjahr','Year of birth','Année de naissance','Anno di nascita'],qs_dy:['Gjallë / viti i vdekjes','Lebt / Todesjahr','Alive / year of death','En vie / année du décès','In vita / anno della morte'],
  qs_sp:['Bashkëshorti','Ehepartner','Spouse','Conjoint','Coniuge'],qs_kids:['Fëmijët','Kinder','Children','Enfants','Figli'],qs_res:['Vendbanimi','Wohnort','Lives in','Domicile','Residenza'],qs_job:['Puna','Beruf','Job','Métier','Lavoro'],
  qs_ln:['Mbiemri','Nachname','Surname','Nom de famille','Cognome'],qs_nk:['Nofka','Spitzname','Nickname','Surnom','Soprannome'],qs_pl:['Vendlindja','Geburtsort','Place of birth','Lieu de naissance','Luogo di nascita'],
  qs_bd:['Data e lindjes','Geburtsdatum','Date of birth','Date de naissance','Data di nascita'],qs_mt:['Nëna','Mutter','Mother','Mère','Madre'],qs_ft:['Babai','Vater','Father','Père','Padre'],
  qs_sib:['Vëllezërit e motrat','Geschwister','Siblings','Frères et sœurs','Fratelli e sorelle'],qs_dd:['Data e vdekjes','Todesdatum','Date of death','Date du décès','Data della morte'],qs_bur:['Varri','Grab','Grave','Tombe','Tomba'],qs_story:['Kujtim','Erinnerung','Memory','Souvenir','Ricordo'],
+ q_all:['Merr të gjitha ({0})','Alle übernehmen ({0})','Apply all ({0})','Tout appliquer ({0})','Applica tutto ({0})'],q_allOk:['{0} përgjigje u morën në pemë','{0} Antworten übernommen','{0} answers applied','{0} réponses appliquées','{0} risposte applicate'],q_allBad:['{0} nga {1} u morën. Provo përsëri.','{0} von {1} übernommen. Bitte nochmals versuchen.','{0} of {1} applied. Please try again.','{0} sur {1} appliquées. Réessayez.','{0} di {1} applicate. Riprova.'],
  q_kidsAdd:['Shto fëmijët në pemë','Kinder eintragen','Add the children','Ajouter les enfants','Aggiungi i figli'],
  e_date:['Data nuk u kuptua. Shkruaje si 14.03.1952.','Das Datum ist nicht lesbar. Schreib es so: 14.03.1952.','The date could not be read. Write it like 14.03.1952.','La date n’est pas lisible. Écrivez-la ainsi : 14.03.1952.','La data non è leggibile. Scrivila così: 14.03.1952.'],
  askEmpty:['Për këta persona s’ka pyetje që mund të dërgohen.','Zu diesen Personen gibt es keine Fragen, die man schicken kann.','There are no questions to send about these people.','Il n’y a pas de questions à envoyer sur ces personnes.','Non ci sono domande da inviare su queste persone.']});
@@ -448,10 +468,11 @@ function askMulti(ids){const TF=window.TF;let ql=TF.lang;let items=qItemsFor(ids
       lst.addEventListener('change',e=>{const c=e.target.closest('[data-aqm]');if(!c)return;const i=+c.dataset.aqm;if(c.checked){if(on.size>=MAX){c.checked=false;TF.toast(L('askMax'));return}on.add(i)}else on.delete(i)});
       w.querySelector('#aq_l').onclick=e=>{const b=e.target.closest('[data-aql]');if(!b)return;ql=b.dataset.aql;items=qItemsFor(ids,ql);w.querySelectorAll('[data-aql]').forEach(x=>x.classList.toggle('on',x===b));lst.innerHTML=list()}}})}
 window.TF_qOn=()=>!!(SESS&&SESS.role==='admin'&&V5&&!DEMO);
+window.TF_qSend=(items,o)=>{if(!window.TF_qOn())return;(async()=>{try{const l=await call('tf_q_create',{p_person:'',p_to:(o&&o.to)||'',p_lang:(o&&o.lang)||'sq',p_items:items.slice(0,QMAX)});qShare(l,(o&&o.lang)||'sq');qCache(null)}catch(e){window.TF.toast(errText(e))}})()};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-askm]');if(b&&window.TF_qOn()){e.preventDefault();askMulti(b.dataset.askm.split(',').filter(Boolean))}});
 
 /* ---------- Start nach der Anmeldung ---------- */
-const ALLOW={guest:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria'],family:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria','kontribute','statistika','datat']};
+const ALLOW={guest:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria'],family:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria','kontribute','plotesimi','statistika','datat']};
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.appendChild(s)})}
 let IMP=false,PEND=null,IMPOK=0;
 function importScreen(msg,good){const main=!!(DATA&&DATA.main);const m=msg?`<p class="${good?'lg-ok':'lg-err'}" role="alert">${esc(msg)}</p>`:'';
@@ -530,9 +551,10 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   qCache=x=>{cache.q=x};
   const qTaken=()=>get('tf.qtaken')||{};
   const qAns=(q,i)=>(q.answers||[]).find(a=>a.i===i)||null;
-  const qApplyOk=(it,a)=>!!(it&&a&&(a.v==='no'||a.v==='txt')&&a.txt&&['n','by','dy','sp','res','job','ln','nk','pl','bd','dd','mt','ft'].includes(it.k)&&TF.P(it.pid));
+  const qBigP=(it,a)=>{const p=TF.P(it.pid);if(!p||!TF.qPatch||!a||a.v!=='txt')return null;const r=TF.qPatch(p,it.k,a.c,a.txt);return r&&r.p?r.p:null};
+  const qApplyOk=(it,a)=>it&&it.big?!!qBigP(it,a):!!(it&&a&&(a.v==='no'||a.v==='txt')&&a.txt&&['n','by','dy','sp','res','job','ln','nk','pl','bd','dd','mt','ft'].includes(it.k)&&TF.P(it.pid));
   /* Datum aus einer Antwort lesen: 14.03.1952, 14/3/1952 oder 1952-03-14 */
-  const qKidsOk=(it,a)=>!!(it&&it.k==='kids'&&a&&(a.v==='no'||a.v==='txt')&&a.txt&&TF.P(it.pid)&&TF.S.canWrite);
+  const qKidsOk=(it,a)=>!!(it&&(it.k==='kids'||it.k==='kn')&&a&&(a.v==='no'||a.v==='txt')&&a.txt&&a.c!=='n'&&TF.P(it.pid)&&TF.S.canWrite);
   const qDate=v=>{let m=v.match(/\b(\d{1,2})[.\/\- ](\d{1,2})[.\/\- ](\d{4})\b/),y,mo,d;if(m){d=+m[1];mo=+m[2];y=+m[3]}else if((m=v.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/))){y=+m[1];mo=+m[2];d=+m[3]}else return '';
     const dt=new Date(Date.UTC(y,mo-1,d));if(y<1600||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d||dt>new Date())return '';return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
   const qSt=q=>q.status==='answered'?'ans':q.status==='open'||q.status==='expired'?'open':'done';
@@ -557,7 +579,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
         const wRows=wait.length?`<details class="qa-w"><summary>${esc(L(got.length?'q_openN':'q_openAll',wait.length))}</summary>${wait.map(([it])=>`<div class="qa-wi">${lbl(it)}${it.cur?` <span class="qa-was">${esc(it.cur)}</span>`:''}</div>`).join('')}</details>`:'';
         const old=st==='open'&&Date.now()-Date.parse(q.at)>7*864e5;const more=st!=='done'&&st!=='revoked';
         body=`<div class="qr-b">${q.name?`<p class="qr-by">${esc(L('q_by'))} <b>${esc(q.name)}</b></p>`:''}${gRows}${wRows}${old?`<p class="muted qa-rem">${esc(L('q_remind'))}</p>`:''}
-          <div class="qa-a">${!multi&&it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${more?`<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button><button class="btn line sm qr-more" data-qmore="${q.id}" aria-label="${esc(L('q_more'))}" title="${esc(L('q_more'))}">${ico('more')}</button>`:''}</div></div>`}
+          <div class="qa-a">${(()=>{const n=q.items.filter((it,i)=>{const a=qAns(q,i);return it.big&&a&&(a.o||a.c)&&!tk[q.id+':'+i]&&qApplyOk(it,a)}).length;return n>1?`<button class="btn sm" data-qall="${q.id}">${esc(L('q_all',n))}</button>`:''})()}${!multi&&it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${more?`<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button><button class="btn line sm qr-more" data-qmore="${q.id}" aria-label="${esc(L('q_more'))}" title="${esc(L('q_more'))}">${ico('more')}</button>`:''}</div></div>`}
       return `<div class="qr${isNew?' new':''}${opened?' open':''}" data-qid="${q.id}"><button type="button" class="qr-h" data-qx="${q.id}" aria-expanded="${opened}">${av}<span class="qr-t"><b>${esc(multi?L('askMany',q.items.length,np):it0.who||q.to||'')}</b><small>${esc(L('q_to'))}: ${esc(q.to||'—')} · ${esc(fmt(q.at))}</small></span><span class="qr-p">${esc(L('q_prog',nAns,q.items.length))}</span>${badge}${ico('chev','ico qr-c')}</button>${body}</div>`}).join('');
     return head+chips+(sh.length?`<div class="qadm2">${rows}</div>`:`<p class="muted">${esc(L('q_empty'))}</p>`)}
   function printCodes(codes){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
@@ -568,6 +590,12 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
     v.querySelectorAll('[data-qopen]').forEach(b=>b.onclick=()=>TF.openProfile(b.dataset.qopen));
     v.querySelectorAll('[data-qst]').forEach(b=>b.onclick=async()=>{const [id,st]=b.dataset.qst.split(':');try{await call('tf_q_set',{p_id:+id,p_status:st});cache.q=null;load()}catch(e){toast(errText(e))}});
     const qResend=async q=>{try{const l=await call('tf_q_create',{p_person:q.person_id||'',p_to:q.to||'',p_lang:q.lang||'sq',p_items:q.items});if(q.status==='open'||q.status==='expired')await call('tf_q_set',{p_id:q.id,p_status:'revoked'});qShare(l,q.lang||'sq');cache.q=null;load()}catch(e){toast(errText(e))}};
+    v.querySelectorAll('[data-qall]').forEach(b=>b.onclick=async()=>{const q=(cache.q||[]).find(x=>x.id===+b.dataset.qall);if(!q)return;b.disabled=true;const tk=qTaken();const keys=[];const befs=new Map();let n=0,bad=0;
+      for(let i=0;i<q.items.length;i++){const it=q.items[i],a=qAns(q,i),key=q.id+':'+i;if(!it.big||!a||!(a.o||a.c)||tk[key]||!qApplyOk(it,a))continue;const np=qBigP(it,a);if(!np)continue;if(!befs.has(it.pid))befs.set(it.pid,{...TF.P(it.pid)});
+        if(await TF.put(np,true)){keys.push(key);n++}else bad++}
+      keys.forEach(k=>tk[k]=1);put('tf.qtaken',tk);TF.refresh();renderView(false);
+      const undo=befs.size?async()=>{for(const p of befs.values())await TF.put(p,true);const t2=qTaken();keys.forEach(k=>delete t2[k]);put('tf.qtaken',t2);TF.refresh();renderView(false)}:null;
+      if(bad)toast(L('q_allBad',n,n+bad),undo,{err:1});else{TF.confetti();toast(L('q_allOk',n),undo)}});
     v.querySelectorAll('[data-qkids]').forEach(b=>b.onclick=()=>{const key=b.dataset.qkids;const [id,i]=key.split(':');const q=(cache.q||[]).find(x=>x.id===+id);const it=q&&q.items[+i];const a=q&&qAns(q,+i);if(!qKidsOk(it,a))return;
       TF.multiAdd(it.pid,{pre:TF.kidsPre(it.pid,a.txt),onDone:()=>{const tk=qTaken();tk[key]=1;put('tf.qtaken',tk);renderView(false)}})});
     v.querySelectorAll('[data-qf]').forEach(b=>b.onclick=()=>{cache.qf=b.dataset.qf;renderView(false)});
@@ -577,7 +605,8 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
       dialog({title:L('q_more'),body:`<div class="qm-l"><button class="btn line" data-qm="re">${ico('chat')}${esc(L('q_resend'))}</button>${q.status==='open'?`<button class="btn line" data-qm="rev">${ico('x')}${esc(L('q_revoke'))}</button>`:''}</div>`,
         actions:[{label:TF.t('close'),kind:'line'}],onMount:w=>{w.querySelector('[data-qm="re"]').onclick=()=>{TF.closeDlg();qResend(q)};const r=w.querySelector('[data-qm="rev"]');if(r)r.onclick=async()=>{TF.closeDlg();try{await call('tf_q_set',{p_id:q.id,p_status:'revoked'});cache.q=null;load()}catch(e){toast(errText(e))}}}})});
     v.querySelectorAll('[data-qtake]').forEach(b=>b.onclick=async()=>{const key=b.dataset.qtake;const [id,i]=key.split(':');const q=(cache.q||[]).find(x=>x.id===+id);const it=q&&q.items[+i];const a=q&&qAns(q,+i);if(!qApplyOk(it,a))return;
-      const p={...TF.P(it.pid)};const before={...p};let val=a.txt.trim();
+      let p={...TF.P(it.pid)};const before={...p};let val=a.txt.trim();
+      if(it.big){const np=qBigP(it,a);if(!np)return;p=np}else
       if(it.k==='by'||it.k==='dy'){const m=val.match(/\b(1[6-9]\d\d|20\d\d)\b/);if(!m){toast(L('e_items'));return}p[it.k]=m[1]}
       else if(it.k==='bd'||it.k==='dd'){const d=qDate(val);if(!d){toast(L('e_date'));return}p[it.k]=d;p[it.k==='bd'?'by':'dy']=d.slice(0,4)}
       else if(it.k==='n'){const w=val.split(/\s+/);if(w.length>1&&p.ln&&TF.norm(w[w.length-1])===TF.norm(p.ln))w.pop();p.n=w.join(' ')}

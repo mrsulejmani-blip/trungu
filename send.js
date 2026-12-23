@@ -136,8 +136,8 @@ TF.waSendMulti=(parts,title,onSent)=>{const who=(TF.LS.get('sender','')||'').tri
   const n=parts.reduce((s,x)=>s+(x.o.ch?Object.keys(x.o.ch).length:0)+(x.o.note||x.o.txt?1:0),0);waDialog(txt,onSent,parts.length>1||n>1?partN('fix',n):'')};
 /* eine gemeldete Korrektur auf eine Person anwenden (auch für «Kontribute» in der Login-Version) */
 function fixApply(was,f,b){const q={...was};if(f==='b'){q.bd=b.length===10?b:'';q.by=b.slice(0,4)}else if(f==='sp'){q.sp=b;q.spId='';if(b)q.cs='martuar'}
-  else if(f==='dy'){q.dy=b;if(q.dd&&q.dd.slice(0,4)!==String(b))q.dd='';delete q.dec}else if(f==='dec'){if(!q.dy&&!q.dd)q.dec=true}else q[f]=b;return q}
-TF.curVal=cur;TF.dyBad=dyBad;TF.fixApply=fixApply;TF.fixLabel=f=>t((FX.find(x=>x[0]===f)||[0,f])[1]);
+  else if(f==='dy'){q.dy=b;if(q.dd&&q.dd.slice(0,4)!==String(b))q.dd='';delete q.dec}else if(f==='dec'){if(!q.dy&&!q.dd)q.dec=true}else if(f==='nok'){q.nok=true;q.unk=false;q.um=0;q.uf=0}else q[f]=b;return q}
+TF.curVal=cur;TF.dyBad=dyBad;TF.fixApply=fixApply;TF.fixLabel=f=>{const x=FX.find(y=>y[0]===f);return t(x?x[1]:'dg_f_'+f)};
 TF.parseDate=parseB;TF.lblP=lbl;TF.showDate=showB;
 TF.RV.dergo_after=v=>{const d=st();
   v.querySelectorAll('[data-date]').forEach(dateField);
@@ -216,7 +216,7 @@ function analyse(txt){const items=[],seen=new Set();[...codes(txt),...oldFb(txt)
   if(c.note&&c.k!=='msg')items.push({ci,kind:'msg',c:{...c,txt:c.note},key:ci+'_n'})});return items}
 TF.RV.importo=()=>{const g=TF.guard();if(g)return g;
   if(!S.canWrite)return `<div class="ph"><h1>${esc(t('nav_importo'))}</h1></div><div class="empty"><h3>${esc(t('im_admin'))}</h3></div>`;
-  const it=IMP?IMP.items:[];const fieldL=f=>t((FX.find(x=>x[0]===f)||[0,f])[1]);const sh=(f,x)=>f==='b'?showB(x):f==='g'?(x==='m'?t('dg_m'):x==='f'?t('dg_f'):x):f==='dec'?(x?L5('po','ja','yes','oui','sì'):L5('jo','nein','no','non','no')):x;
+  const it=IMP?IMP.items:[];const fieldL=f=>{const x=FX.find(y=>y[0]===f);return t(x?x[1]:'dg_f_'+f)};const sh=(f,x)=>f==='b'?showB(x):f==='g'?(x==='m'?t('dg_m'):x==='f'?t('dg_f'):x):f==='dec'?(x?L5('po','ja','yes','oui','sì'):L5('jo','nein','no','non','no')):x;
   const grp=[...new Set(it.map(i=>i.ci))];
   const R=IMP_RES;
   return `<div class="ph"><div><h1>${esc(t('nav_importo'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(t('im_intro'))}</p></div></div>
