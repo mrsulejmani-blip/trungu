@@ -360,21 +360,27 @@ function qClick(e){const b=e.target.closest('[data-q]');if(!b||mode!=='q')return
   else if(a==='next'){const t=tx();if(!t){const el=box.querySelector('#q_txt');el&&el.focus();return true}cur.v=cur.v==='no'?'no':'txt';cur.txt=t;Q.i++;Q.no=false}
   render();return true}
 /* Admin: Fragen stellen */
-const QF=['n','by','dy','sp','kids','res','job'];
+const QF=['n','by','dy','sp','kids','res','job'];const QMAX=30;
 function qWho(p){const TF=window.TF;const par=TF.P(p.p);const fa=p.ft?String(p.ft).split(' ')[0]:par&&par.g!=='f'?par.n:'';const mo=par&&par.g==='f'?par.n:'';return {who:TF.fullName(p),sub:fa?['qFa',fa]:mo?['qMo',mo]:null}}
-function askQ(pid){const TF=window.TF;const p=TF.P(pid);if(!p||p.hid||TF.isMinor(p))return;let ql=TF.lang;const al=TF.alive(p);
-  const curOf=k=>k==='n'?TF.fullName(p):k==='by'?(al?'':p.by||''):k==='dy'?(al?'':p.dy||''):k==='sp'?p.sp||'':k==='res'?p.res||'':k==='job'?p.job||'':'';
-  const list=()=>QF.map(k=>`<label class="aq"><input type="checkbox" data-aq="${k}"><span><b>${esc(QL(ql,k))}</b>${curOf(k)?`<small>${esc(QL(ql,'qNow'))} ${esc(curOf(k))}</small>`:''}</span></label>`).join('');
-  TF.dialog({title:L('ask'),body:`<div class="aq-p">${TF.av(pid,44)}<span><b>${esc(TF.fullName(p))}</b><small>${esc(L('askT'))}</small></span></div><div class="aqlist" id="aq_list">${list()}</div>
-    <label class="f"><span>${esc(L('askOwn'))}</span><textarea id="aq_own" rows="2" maxlength="300"></textarea></label>
+const QM=['ln','nk','pl','bd','par','sib','dd','bur','story'];
+function askQ(pid){const TF=window.TF;const p=TF.P(pid);if(!p||p.hid||TF.isMinor(p))return;let ql=TF.lang;const al=TF.alive(p);const par=TF.P(p.p);const parK=par?(par.g==='f'?'ft':'mt'):'';
+  const curOf=k=>k==='n'?TF.fullName(p):k==='by'?(al?'':p.by||''):k==='dy'?(al?'':p.dy||''):k==='sp'?p.sp||'':k==='res'?p.res||'':k==='job'?p.job||'':k==='ln'?p.ln||'':k==='nk'?p.nk||'':k==='pl'?p.pl||'':k==='bd'?(al?'':p.bd||''):k==='dd'?p.dd||'':k==='mt'?p.mt||'':k==='ft'?p.ft||'':'';
+  const more=QM.map(k=>k==='par'?parK:k).filter(k=>k&&!((k==='dd'||k==='bur')&&al));
+  const row=k=>`<label class="aq"><input type="checkbox" data-aq="${k}"><span><b>${esc(QL(ql,k))}</b>${curOf(k)?`<small>${esc(QL(ql,'qNow'))} ${esc(curOf(k))}</small>`:''}</span></label>`;
+  const keep=(w,f)=>{const on=new Set([...w.querySelectorAll('[data-aq]:checked')].map(c=>c.dataset.aq));f();on.forEach(k=>{const c=w.querySelector(`[data-aq="${k}"]`);if(c)c.checked=true})};
+  TF.dialog({title:L('ask'),body:`<div class="aq-p">${TF.av(pid,44)}<span><b>${esc(TF.fullName(p))}</b><small>${esc(L('askT'))}</small></span></div><div class="aqlist" id="aq_list">${QF.map(row).join('')}</div>
+    <details class="aq-more"><summary>${TF.ico('plus')}${esc(L('askMoreQ',more.length))}</summary><div class="aqlist" id="aq_more">${more.map(row).join('')}</div></details>
+    <label class="f"><span>${esc(L('askOwn2'))}</span><textarea id="aq_own" rows="3" maxlength="2000"></textarea></label>
     <label class="f"><span>${esc(L('askTo'))}</span><input id="aq_to" type="text" maxlength="60"></label>
     <div class="f"><span>${esc(L('askLang'))}</span><div class="seg wrap" id="aq_l">${LANGS.map(l=>`<button type="button" data-aql="${l}" class="${l===ql?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>`,
-    actions:[{label:TF.t('cancel'),kind:'line'},{label:L('askGo'),icon:'chat',fn:w=>{const sel=[...w.querySelectorAll('[data-aq]:checked')].map(c=>c.dataset.aq);const own=w.querySelector('#aq_own').value.trim();
-      if(!sel.length&&!own){TF.toast(L('askNone'));return false}const wq=qWho(p);const sub=wq.sub?QL(ql,wq.sub[0],wq.sub[1]):'';
-      const items=sel.map(k=>{const c=curOf(k);return {k,pid,who:wq.who,sub,q:QL(ql,k),cur:k==='kids'?'':c,kind:c&&k!=='kids'?'check':'text'}});if(own)items.push({k:'own',pid,who:wq.who,sub,q:own,cur:'',kind:'text'});
+    actions:[{label:TF.t('cancel'),kind:'line'},{label:L('askGo'),icon:'chat',fn:w=>{const sel=[...w.querySelectorAll('[data-aq]:checked')].map(c=>c.dataset.aq);
+      const own=w.querySelector('#aq_own').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,300));
+      if(!sel.length&&!own.length){TF.toast(L('askNone'));return false}if(sel.length+own.length>QMAX){TF.toast(L('askMax'));return false}
+      const wq=qWho(p);const sub=wq.sub?QL(ql,wq.sub[0],wq.sub[1]):'';
+      const items=sel.map(k=>{const c=curOf(k);const tx=['kids','sib','bur','story'].includes(k);return {k,pid,who:wq.who,sub,q:QL(ql,k),cur:tx?'':c,kind:c&&!tx?'check':'text'}});own.forEach(q=>items.push({k:'own',pid,who:wq.who,sub,q,cur:'',kind:'text'}));
       (async()=>{try{const l=await call('tf_q_create',{p_person:pid,p_to:w.querySelector('#aq_to').value.trim(),p_lang:ql,p_items:items});qShare(l,ql);qCache(null)}catch(e){TF.toast(errText(e))}})();return true}}],
-    onMount:w=>{w.querySelector('#aq_l').onclick=e=>{const b=e.target.closest('[data-aql]');if(!b)return;const on=new Set([...w.querySelectorAll('[data-aq]:checked')].map(c=>c.dataset.aq));ql=b.dataset.aql;
-      w.querySelectorAll('[data-aql]').forEach(x=>x.classList.toggle('on',x===b));w.querySelector('#aq_list').innerHTML=list();on.forEach(k=>{const c=w.querySelector(`[data-aq="${k}"]`);if(c)c.checked=true})}}})}
+    onMount:w=>{w.querySelector('#aq_l').onclick=e=>{const b=e.target.closest('[data-aql]');if(!b)return;ql=b.dataset.aql;
+      w.querySelectorAll('[data-aql]').forEach(x=>x.classList.toggle('on',x===b));keep(w,()=>{w.querySelector('#aq_list').innerHTML=QF.map(row).join('');w.querySelector('#aq_more').innerHTML=more.map(row).join('')})}}})}
 function qShare(l,ql){const TF=window.TF;const url=location.origin+location.pathname+'?q='+encodeURIComponent(l);const msg=QL(ql,'askMsg',url);
   TF.dialog({title:L('linkReady'),body:`<p class="muted">${esc(L('askReady'))}</p><pre class="ivtxt">${esc(msg)}</pre><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">${TF.ico('chat')}WhatsApp</a><button class="btn line" id="qs_cp">${TF.ico('copy')}${esc(L('copy'))}</button></div>`,
     actions:[{label:TF.t('close'),kind:'line'}],onMount:w=>{w.querySelector('#qs_cp').onclick=async()=>{try{await navigator.clipboard.writeText(msg);TF.toast(L('copied'))}catch(e){}}}})}
@@ -385,9 +391,33 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-askq]');if
 Object.assign(W,{
  askMany:['{0} pyetje për {1} persona','{0} Fragen zu {1} Personen','{0} questions about {1} people','{0} questions sur {1} personnes','{0} domande su {1} persone'],
  askT2:['I afërmi merr një lidhje dhe përgjigjet me një prekje. Lidhja s’tregon emra fëmijësh dhe as data lindjeje të të gjallëve.','Der Verwandte bekommt einen Link und antwortet mit einem Tipp. Der Link zeigt keine Kindernamen und keine Geburtsdaten von Lebenden.','The relative gets a link and answers with one tap. The link shows no children’s names and no birth dates of living people.','Le proche reçoit un lien et répond d’un geste. Le lien ne montre ni prénoms d’enfants ni dates de naissance de vivants.','Il parente riceve un link e risponde con un tocco. Il link non mostra nomi di bambini né date di nascita di persone in vita.'],
- askMax:['Në një lidhje hyjnë deri në 12 pyetje. Të tjerat i pyet me një lidhje tjetër.','In einen Link passen bis zu 12 Fragen. Den Rest fragst du mit einem weiteren Link.','A link holds up to 12 questions. Ask the rest with another link.','Un lien contient jusqu’à 12 questions. Posez les autres avec un autre lien.','Un link contiene fino a 12 domande. Il resto lo chiedi con un altro link.'],
+ askMax:['Në një lidhje hyjnë deri në 30 pyetje. Të tjerat i pyet me një lidhje tjetër.','In einen Link passen bis zu 30 Fragen. Den Rest fragst du mit einem weiteren Link.','A link holds up to 30 questions. Ask the rest with another link.','Un lien contient jusqu’à 30 questions. Posez les autres avec un autre lien.','Un link contiene fino a 30 domande. Il resto lo chiedi con un altro link.'],
+ askMoreQ:['Më shumë pyetje ({0})','Weitere Fragen ({0})','More questions ({0})','Autres questions ({0})','Altre domande ({0})'],
+ askOwn2:['Pyetjet e tua (një pyetje për rresht)','Eigene Fragen (eine Frage pro Zeile)','Your own questions (one per line)','Vos propres questions (une par ligne)','Le tue domande (una per riga)'],
+ qf_ans:['Me përgjigje','Mit Antwort','Answered','Avec réponse','Con risposta'],qf_open:['Në pritje','Warten','Waiting','En attente','In attesa'],qf_done:['Të mbyllura','Abgeschlossen','Closed','Clôturées','Chiuse'],qf_all:['Të gjitha','Alle','All','Toutes','Tutte'],
+ q_prog:['{0} nga {1}','{0} von {1}','{0} of {1}','{0} sur {1}','{0} di {1}'],st_new:['E re','Neu','New','Nouveau','Nuovo'],q_more:['Më shumë','Mehr','More','Plus','Altro'],
+ q_openN:['{0} pyetje ende pa përgjigje','{0} Fragen noch ohne Antwort','{0} questions not answered yet','{0} questions sans réponse','{0} domande ancora senza risposta'],
+ q_openAll:['{0} pyetje – ende pa përgjigje','{0} Fragen – noch keine Antwort','{0} questions – no answer yet','{0} questions – pas encore de réponse','{0} domande – ancora nessuna risposta'],
+ q_empty:['Këtu s’ka asgjë.','Hier ist nichts.','Nothing here.','Rien ici.','Niente qui.'],
+ qs_n:['Emri','Name','Name','Nom','Nome'],qs_by:['Viti i lindjes','Geburtsjahr','Year of birth','Année de naissance','Anno di nascita'],qs_dy:['Gjallë / viti i vdekjes','Lebt / Todesjahr','Alive / year of death','En vie / année du décès','In vita / anno della morte'],
+ qs_sp:['Bashkëshorti','Ehepartner','Spouse','Conjoint','Coniuge'],qs_kids:['Fëmijët','Kinder','Children','Enfants','Figli'],qs_res:['Vendbanimi','Wohnort','Lives in','Domicile','Residenza'],qs_job:['Puna','Beruf','Job','Métier','Lavoro'],
+ qs_ln:['Mbiemri','Nachname','Surname','Nom de famille','Cognome'],qs_nk:['Nofka','Spitzname','Nickname','Surnom','Soprannome'],qs_pl:['Vendlindja','Geburtsort','Place of birth','Lieu de naissance','Luogo di nascita'],
+ qs_bd:['Data e lindjes','Geburtsdatum','Date of birth','Date de naissance','Data di nascita'],qs_mt:['Nëna','Mutter','Mother','Mère','Madre'],qs_ft:['Babai','Vater','Father','Père','Padre'],
+ qs_sib:['Vëllezërit e motrat','Geschwister','Siblings','Frères et sœurs','Fratelli e sorelle'],qs_dd:['Data e vdekjes','Todesdatum','Date of death','Date du décès','Data della morte'],qs_bur:['Varri','Grab','Grave','Tombe','Tomba'],qs_story:['Kujtim','Erinnerung','Memory','Souvenir','Ricordo'],
+ q_kidsAdd:['Shto fëmijët në pemë','Kinder eintragen','Add the children','Ajouter les enfants','Aggiungi i figli'],
+ e_date:['Data nuk u kuptua. Shkruaje si 14.03.1952.','Das Datum ist nicht lesbar. Schreib es so: 14.03.1952.','The date could not be read. Write it like 14.03.1952.','La date n’est pas lisible. Écrivez-la ainsi : 14.03.1952.','La data non è leggibile. Scrivila così: 14.03.1952.'],
  askEmpty:['Për këta persona s’ka pyetje që mund të dërgohen.','Zu diesen Personen gibt es keine Fragen, die man schicken kann.','There are no questions to send about these people.','Il n’y a pas de questions à envoyer sur ces personnes.','Non ci sono domande da inviare su queste persone.']});
 Object.assign(QW,{
+ ln:['Cili është mbiemri i këtij personi?','Wie lautet der Nachname dieser Person?','What is this person’s surname?','Quel est le nom de famille de cette personne ?','Qual è il cognome di questa persona?'],
+ nk:['A e thërrasin me ndonjë nofkë?','Hat diese Person einen Spitznamen?','Does this person have a nickname?','Cette personne a-t-elle un surnom ?','Questa persona ha un soprannome?'],
+ pl:['Ku ka lindur?','Wo ist diese Person geboren?','Where was this person born?','Où cette personne est-elle née ?','Dove è nata questa persona?'],
+ bd:['Cila është data e saktë e lindjes? (p.sh. 14.03.1952)','Wann genau ist diese Person geboren? (z. B. 14.03.1952)','What is the exact date of birth? (e.g. 14.03.1952)','Quelle est la date de naissance exacte ? (p. ex. 14.03.1952)','Qual è la data di nascita esatta? (es. 14.03.1952)'],
+ mt:['Si quhet nëna e këtij personi?','Wie heisst die Mutter dieser Person?','What is the name of this person’s mother?','Comment s’appelle la mère de cette personne ?','Come si chiama la madre di questa persona?'],
+ ft:['Si quhet babai i këtij personi?','Wie heisst der Vater dieser Person?','What is the name of this person’s father?','Comment s’appelle le père de cette personne ?','Come si chiama il padre di questa persona?'],
+ sib:['Sa vëllezër e motra ka dhe si quhen?','Wie viele Geschwister hat diese Person und wie heissen sie?','How many brothers and sisters does this person have, and what are their names?','Combien de frères et sœurs a cette personne et comment s’appellent-ils ?','Quanti fratelli e sorelle ha questa persona e come si chiamano?'],
+ dd:['Cila është data e saktë e vdekjes? (p.sh. 02.11.2015)','Wann genau ist diese Person gestorben? (z. B. 02.11.2015)','What is the exact date of death? (e.g. 02.11.2015)','Quelle est la date exacte du décès ? (p. ex. 02.11.2015)','Qual è la data esatta della morte? (es. 02.11.2015)'],
+ bur:['Ku është varrosur?','Wo ist diese Person begraben?','Where is this person buried?','Où cette personne est-elle enterrée ?','Dove è sepolta questa persona?'],
+ story:['A ke një kujtim ose ndodhi për këtë person? Shkruaje shkurt.','Hast du eine Erinnerung oder Geschichte zu dieser Person? Schreib sie kurz auf.','Do you have a memory or story about this person? Write it briefly.','Avez-vous un souvenir ou une histoire sur cette personne ? Écrivez-la brièvement.','Hai un ricordo o una storia su questa persona? Scrivila in breve.'],
  kidsUn:['Si quhen fëmijët që në pemë ende s’kanë emër?','Wie heissen die Kinder, die im Baum noch keinen Namen haben?','What are the names of the children who have no name in the tree yet?','Comment s’appellent les enfants qui n’ont pas encore de nom dans l’arbre ?','Come si chiamano i figli che nell’albero non hanno ancora un nome?'],
  kid1m:['Si quhet djali që në pemë ende s’ka emër?','Wie heisst der Sohn, der im Baum noch keinen Namen hat?','What is the name of the son who has no name in the tree yet?','Comment s’appelle le fils qui n’a pas encore de nom dans l’arbre ?','Come si chiama il figlio che nell’albero non ha ancora un nome?'],
  kid1f:['Si quhet vajza që në pemë ende s’ka emër?','Wie heisst die Tochter, die im Baum noch keinen Namen hat?','What is the name of the daughter who has no name in the tree yet?','Comment s’appelle la fille qui n’a pas encore de nom dans l’arbre ?','Come si chiama la figlia che nell’albero non ha ancora un nome?'],
@@ -405,7 +435,7 @@ function qItemsFor(ids,ql){const TF=window.TF;const out=[];
       else if(n.k==='co')out.push({...base,k:'own',q:QL(ql,n.g==='f'?'coF':'coM'),cur:''})})});
   return out}
 function askMulti(ids){const TF=window.TF;let ql=TF.lang;let items=qItemsFor(ids,ql);if(!items.length){TF.toast(L('askEmpty'));return}
-  const MAX=12;const ppl=[...new Set(items.map(x=>x.pid))];const one=ppl.length===1;const on=new Set(items.slice(0,MAX).map((_,i)=>i));
+  const MAX=QMAX;const ppl=[...new Set(items.map(x=>x.pid))];const one=ppl.length===1;const on=new Set(items.slice(0,MAX).map((_,i)=>i));
   const head=one?`<div class="aq-p">${TF.av(ppl[0],44)}<span><b>${esc(TF.fullName(TF.P(ppl[0])))}</b><small>${esc(L('askT'))}</small></span></div>`:`<p class="muted"><b>${esc(L('askMany',items.length,ppl.length))}</b><br>${esc(L('askT2'))}</p>`;
   const sm=x=>[one?'':x.who+(x.sub?' · '+x.sub:''),x.cur].filter(Boolean).join(' · ');
   const list=()=>items.map((x,i)=>`<label class="aq"><input type="checkbox" data-aqm="${i}"${on.has(i)?' checked':''}><span><b>${esc(x.q)}</b>${sm(x)?`<small>${esc(sm(x))}</small>`:''}</span></label>`).join('');
@@ -500,16 +530,36 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   qCache=x=>{cache.q=x};
   const qTaken=()=>get('tf.qtaken')||{};
   const qAns=(q,i)=>(q.answers||[]).find(a=>a.i===i)||null;
-  const qApplyOk=(it,a)=>!!(it&&a&&(a.v==='no'||a.v==='txt')&&a.txt&&['n','by','dy','sp','res','job'].includes(it.k)&&TF.P(it.pid));
+  const qApplyOk=(it,a)=>!!(it&&a&&(a.v==='no'||a.v==='txt')&&a.txt&&['n','by','dy','sp','res','job','ln','nk','pl','bd','dd','mt','ft'].includes(it.k)&&TF.P(it.pid));
+  /* Datum aus einer Antwort lesen: 14.03.1952, 14/3/1952 oder 1952-03-14 */
+  const qKidsOk=(it,a)=>!!(it&&it.k==='kids'&&a&&(a.v==='no'||a.v==='txt')&&a.txt&&TF.P(it.pid)&&TF.S.canWrite);
+  const qDate=v=>{let m=v.match(/\b(\d{1,2})[.\/\- ](\d{1,2})[.\/\- ](\d{4})\b/),y,mo,d;if(m){d=+m[1];mo=+m[2];y=+m[3]}else if((m=v.match(/\b(\d{4})-(\d{1,2})-(\d{1,2})\b/))){y=+m[1];mo=+m[2];d=+m[3]}else return '';
+    const dt=new Date(Date.UTC(y,mo-1,d));if(y<1600||dt.getUTCMonth()!==mo-1||dt.getUTCDate()!==d||dt>new Date())return '';return y+'-'+String(mo).padStart(2,'0')+'-'+String(d).padStart(2,'0')};
+  const qSt=q=>q.status==='answered'?'ans':q.status==='open'||q.status==='expired'?'open':'done';
+  const qShort=it=>it.k==='own'||!W['qs_'+it.k]?it.q:L('qs_'+it.k);
   function qAdminHTML(){const list=cache.q;const head=`<p class="muted">${esc(L('askT'))}</p><button class="btn sm" id="q_new" style="margin:4px 0 14px">${ico('plus')}${esc(L('q_new'))}</button>`;
-    if(!list)return head+'<p class="muted">…</p>';const tk=qTaken();
+    if(!list)return head+'<p class="muted">…</p>';
     if(!list.length)return head+`<p class="muted">${esc(L('q_none'))}</p>`;
-    return head+`<div class="qadm">${list.map(q=>{const st=q.status;const old=st==='open'&&Date.now()-Date.parse(q.at)>7*864e5;const it0=q.items[0]||{};const np=new Set(q.items.map(x=>x.pid)).size;const multi=np>1;
-      return `<div class="card qa${st==='answered'&&!q.seen?' new':''}" data-qid="${q.id}"><div class="qa-h"><div><b>${esc(multi?L('askMany',q.items.length,np):it0.who||q.to||'')}</b><small>${esc(L('q_to'))}: ${esc(q.to||'—')} · ${esc(fmt(q.at))}${q.name?` · ${esc(L('q_by'))} ${esc(q.name)}`:''}</small></div><span class="badge${st==='answered'?'':' ink'}">${esc(L('st_'+st))}</span></div>
-      ${q.items.map((it,i)=>{const a=qAns(q,i);const key=q.id+':'+i;const ans=!a||!a.v?`<i class="muted">${esc(L('q_wait'))}</i>`:a.v==='yes'?`<b class="qa-y">✓ ${esc(L('a_yes'))}</b>`:a.v==='idk'?`<span class="muted">? ${esc(L('a_idk'))}</span>`:`<b class="qa-n">${esc(a.txt)}</b>`;
-        return `<div class="qa-i"><div><small>${esc((multi&&it.who?it.who+' · ':'')+it.q)}</small>${it.cur?`<span class="qa-cur">${esc(it.cur)}</span>`:''}<div>${ans}</div></div>${qApplyOk(it,a)?(tk[key]?`<span class="badge ink">✓ ${esc(L('q_taken'))}</span>`:`<button class="btn sm" data-qtake="${key}">${esc(L('q_take'))}</button>`):''}</div>`}).join('')}
-      ${old?`<p class="muted qa-rem">${esc(L('q_remind'))}</p>`:''}
-      <div class="qa-a">${!multi&&it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${st!=='done'?`<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button>`:''}${st!=='done'?`<button class="btn line sm" data-qre="${q.id}">${ico('chat')}${esc(L('q_resend'))}</button>`:''}${st==='open'?`<button class="btn line sm" data-qst="${q.id}:revoked">${ico('x')}${esc(L('q_revoke'))}</button>`:''}</div></div>`}).join('')}</div>`}
+    const n={ans:0,open:0,done:0,all:list.length};list.forEach(q=>n[qSt(q)]++);
+    if(!cache.qf)cache.qf=n.ans?'ans':n.open?'open':'all';const f=cache.qf;const ox=cache.qx||(cache.qx=new Set());const tk=qTaken();
+    const sh=list.filter(q=>f==='all'||qSt(q)===f);
+    const chips=`<div class="qf" role="group">${['ans','open','done','all'].map(k=>`<button type="button" class="qf-c${k===f?' on':''}" data-qf="${k}" aria-pressed="${k===f}">${esc(L('qf_'+k))} · ${n[k]}</button>`).join('')}</div>`;
+    const rows=sh.map(q=>{const st=q.status;const np=new Set(q.items.map(x=>x.pid)).size;const multi=np>1;const it0=q.items[0]||{};const opened=ox.has(q.id);
+      const nAns=q.items.filter((_,i)=>{const a=qAns(q,i);return a&&a.v}).length;const isNew=st==='answered'&&!q.seen;
+      const av=!multi&&it0.pid&&TF.P(it0.pid)?TF.av(it0.pid,38):`<span class="qr-n">${q.items.length}</span>`;
+      const badge=isNew?`<span class="badge qa-newb">${esc(L('st_new'))}</span>`:`<span class="badge${st==='answered'?'':' ink'}">${esc(L('st_'+st))}</span>`;
+      let body='';
+      if(opened){const got=[],wait=[];q.items.forEach((it,i)=>{const a=qAns(q,i);(a&&a.v?got:wait).push([it,i,a])});
+        const lbl=it=>esc((multi&&it.who?it.who+' · ':'')+qShort(it));
+        const gRows=got.map(([it,i,a])=>{const key=q.id+':'+i;
+          const val=a.v==='yes'?`<b class="qa-y">✓ ${esc(L('a_yes'))}</b>${it.cur?` <span class="qa-was">${esc(it.cur)}</span>`:''}`:a.v==='idk'?`<span class="muted">? ${esc(L('a_idk'))}</span>`:`${it.cur?`<s class="qa-old">${esc(it.cur)}</s> → `:''}<b class="qa-n">${esc(a.txt)}</b>`;
+          return `<div class="qa-i"><div><small>${lbl(it)}</small><div>${val}</div></div>${qApplyOk(it,a)?(tk[key]?`<span class="badge ink">✓ ${esc(L('q_taken'))}</span>`:`<button class="btn sm" data-qtake="${key}">${esc(L('q_take'))}</button>`):qKidsOk(it,a)?(tk[key]?`<span class="badge ink">✓ ${esc(L('q_taken'))}</span>`:`<button class="btn sm" data-qkids="${key}">${ico('child')}${esc(L('q_kidsAdd'))}</button>`):''}</div>`}).join('');
+        const wRows=wait.length?`<details class="qa-w"><summary>${esc(L(got.length?'q_openN':'q_openAll',wait.length))}</summary>${wait.map(([it])=>`<div class="qa-wi">${lbl(it)}${it.cur?` <span class="qa-was">${esc(it.cur)}</span>`:''}</div>`).join('')}</details>`:'';
+        const old=st==='open'&&Date.now()-Date.parse(q.at)>7*864e5;const more=st!=='done'&&st!=='revoked';
+        body=`<div class="qr-b">${q.name?`<p class="qr-by">${esc(L('q_by'))} <b>${esc(q.name)}</b></p>`:''}${gRows}${wRows}${old?`<p class="muted qa-rem">${esc(L('q_remind'))}</p>`:''}
+          <div class="qa-a">${!multi&&it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${more?`<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button><button class="btn line sm qr-more" data-qmore="${q.id}" aria-label="${esc(L('q_more'))}" title="${esc(L('q_more'))}">${ico('more')}</button>`:''}</div></div>`}
+      return `<div class="qr${isNew?' new':''}${opened?' open':''}" data-qid="${q.id}"><button type="button" class="qr-h" data-qx="${q.id}" aria-expanded="${opened}">${av}<span class="qr-t"><b>${esc(multi?L('askMany',q.items.length,np):it0.who||q.to||'')}</b><small>${esc(L('q_to'))}: ${esc(q.to||'—')} · ${esc(fmt(q.at))}</small></span><span class="qr-p">${esc(L('q_prog',nAns,q.items.length))}</span>${badge}${ico('chev','ico qr-c')}</button>${body}</div>`}).join('');
+    return head+chips+(sh.length?`<div class="qadm2">${rows}</div>`:`<p class="muted">${esc(L('q_empty'))}</p>`)}
   function printCodes(codes){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
     const d=f.contentDocument;d.open();d.write(`<!doctype html><meta charset="utf-8"><title>Trungu Familjar</title><body style="font:16px Arial,sans-serif;padding:30px"><h2>Trungu Familjar – ${esc(L('resT'))}</h2><p>${esc(SESS.name||'')} · ${esc(new Date().toLocaleDateString())}</p><ol style="font:22px monospace;line-height:1.8">${codes.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><p>${esc(L('resX'))}</p></body>`);d.close();
     setTimeout(()=>{try{f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)},300)}
@@ -517,15 +567,22 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
     v.querySelector('#q_new')?.addEventListener('click',()=>TF.pickPerson({title:L('q_new'),onPick:pid=>{if(pid)setTimeout(()=>askQ(pid),60)}}));
     v.querySelectorAll('[data-qopen]').forEach(b=>b.onclick=()=>TF.openProfile(b.dataset.qopen));
     v.querySelectorAll('[data-qst]').forEach(b=>b.onclick=async()=>{const [id,st]=b.dataset.qst.split(':');try{await call('tf_q_set',{p_id:+id,p_status:st});cache.q=null;load()}catch(e){toast(errText(e))}});
-    v.querySelectorAll('[data-qre]').forEach(b=>b.onclick=async()=>{const q=(cache.q||[]).find(x=>x.id===+b.dataset.qre);if(!q)return;b.disabled=true;
-      try{const l=await call('tf_q_create',{p_person:q.person_id||'',p_to:q.to||'',p_lang:q.lang||'sq',p_items:q.items});if(q.status==='open'||q.status==='expired')await call('tf_q_set',{p_id:q.id,p_status:'revoked'});qShare(l,q.lang||'sq');cache.q=null;load()}catch(e){toast(errText(e));b.disabled=false}});
+    const qResend=async q=>{try{const l=await call('tf_q_create',{p_person:q.person_id||'',p_to:q.to||'',p_lang:q.lang||'sq',p_items:q.items});if(q.status==='open'||q.status==='expired')await call('tf_q_set',{p_id:q.id,p_status:'revoked'});qShare(l,q.lang||'sq');cache.q=null;load()}catch(e){toast(errText(e))}};
+    v.querySelectorAll('[data-qkids]').forEach(b=>b.onclick=()=>{const key=b.dataset.qkids;const [id,i]=key.split(':');const q=(cache.q||[]).find(x=>x.id===+id);const it=q&&q.items[+i];const a=q&&qAns(q,+i);if(!qKidsOk(it,a))return;
+      TF.multiAdd(it.pid,{pre:TF.kidsPre(it.pid,a.txt),onDone:()=>{const tk=qTaken();tk[key]=1;put('tf.qtaken',tk);renderView(false)}})});
+    v.querySelectorAll('[data-qf]').forEach(b=>b.onclick=()=>{cache.qf=b.dataset.qf;renderView(false)});
+    v.querySelectorAll('[data-qx]').forEach(b=>b.onclick=()=>{const id=+b.dataset.qx;const ox=cache.qx||(cache.qx=new Set());if(ox.has(id))ox.delete(id);else{ox.add(id);const q=(cache.q||[]).find(x=>x.id===id);
+      if(q&&q.status==='answered'&&!q.seen)call('tf_q_set',{p_id:id,p_status:'seen'}).then(()=>{q.seen=true;nPoll()}).catch(()=>{})}renderView(false)});
+    v.querySelectorAll('[data-qmore]').forEach(b=>b.onclick=()=>{const q=(cache.q||[]).find(x=>x.id===+b.dataset.qmore);if(!q)return;
+      dialog({title:L('q_more'),body:`<div class="qm-l"><button class="btn line" data-qm="re">${ico('chat')}${esc(L('q_resend'))}</button>${q.status==='open'?`<button class="btn line" data-qm="rev">${ico('x')}${esc(L('q_revoke'))}</button>`:''}</div>`,
+        actions:[{label:TF.t('close'),kind:'line'}],onMount:w=>{w.querySelector('[data-qm="re"]').onclick=()=>{TF.closeDlg();qResend(q)};const r=w.querySelector('[data-qm="rev"]');if(r)r.onclick=async()=>{TF.closeDlg();try{await call('tf_q_set',{p_id:q.id,p_status:'revoked'});cache.q=null;load()}catch(e){toast(errText(e))}}}})});
     v.querySelectorAll('[data-qtake]').forEach(b=>b.onclick=async()=>{const key=b.dataset.qtake;const [id,i]=key.split(':');const q=(cache.q||[]).find(x=>x.id===+id);const it=q&&q.items[+i];const a=q&&qAns(q,+i);if(!qApplyOk(it,a))return;
       const p={...TF.P(it.pid)};const before={...p};let val=a.txt.trim();
       if(it.k==='by'||it.k==='dy'){const m=val.match(/\b(1[6-9]\d\d|20\d\d)\b/);if(!m){toast(L('e_items'));return}p[it.k]=m[1]}
+      else if(it.k==='bd'||it.k==='dd'){const d=qDate(val);if(!d){toast(L('e_date'));return}p[it.k]=d;p[it.k==='bd'?'by':'dy']=d.slice(0,4)}
       else if(it.k==='n'){const w=val.split(/\s+/);if(w.length>1&&p.ln&&TF.norm(w[w.length-1])===TF.norm(p.ln))w.pop();p.n=w.join(' ')}
       else p[it.k]=val;
       if(await TF.put(p)){const tk=qTaken();tk[key]=1;put('tf.qtaken',tk);renderView(false);toast(L('q_taken'),async()=>{if(await TF.put(before)){const t2=qTaken();delete t2[key];put('tf.qtaken',t2);renderView(false)}})}});
-    v.querySelectorAll('.qa.new').forEach(c=>{const id=+c.dataset.qid;call('tf_q_set',{p_id:id,p_status:'seen'}).then(()=>{const q=(cache.q||[]).find(x=>x.id===id);if(q)q.seen=true;nPoll()}).catch(()=>{})});
     v.querySelectorAll('[data-acclink]').forEach(b=>b.onclick=()=>TF.pickPerson({title:L('sendLink'),onPick:async pid=>{if(!pid)return;
       try{const l=await call('tf_link_create',{p_person:pid,p_acc:b.dataset.acclink?+b.dataset.acclink:null});const url=location.origin+location.pathname+'?k='+encodeURIComponent(l);const p=TF.P(pid);const msg=L('linkMsg',p?p.n:'',url);
         dialog({title:L('linkReady'),body:`<p class="muted">${esc(L('sendLinkT'))}</p><pre class="ivtxt">${esc(msg)}</pre><div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(msg)}">${ico('chat')}WhatsApp</a><button class="btn line" id="lk_cp">${ico('copy')}${esc(L('copy'))}</button></div>`,
