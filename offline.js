@@ -34,7 +34,8 @@ function familyData(full){
     if(!full&&isKid(p)){const k={hid:true,n:'Fëmijë'};KEEP.forEach(f=>{if(q[f]!==undefined&&q[f]!=='')k[f]=q[f]});return k}
     if(!full&&TF.alive(q)&&q.bd){if(!q.by)q.by=q.bd.slice(0,4);delete q.bd;q.bdk=true}
     if(!full&&q.nt)q.nt=yearOnly(q.nt);return q});
-  const m=S.meta||{};return {persons,stats:full?null:famStats(),meta:{title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',fams:m.fams||[]}};
+  const fb=((window.TF_K&&window.TF_K().fb)||[]).filter(f=>f.pub&&f.ok&&String(f.text||'').trim()).map(f=>({id:f.id,stars:+f.stars||0,text:String(f.text),who:String(f.who||'').trim().split(/\s+/)[0]||'',t:f.t||0,reply:f.reply||'',pub:true,ok:true}));
+  const m=S.meta||{};return {persons,zerat:fb,stats:full?null:famStats(),meta:{ownerMe:m.ownerMe||'',title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',fams:m.fams||[]}};
 }
 function shim(date){
   return `window.TF_OFFLINE={date:${JSON.stringify(date)}};
@@ -43,7 +44,7 @@ window.fetch=function(u,o){var k=typeof u==='string'?u.replace(/^\\.\\//,''):'';
 var D=window.TF_DATA;function sn(id,d){return {id:id,exists:!!d,data:function(){return d},metadata:{fromCache:false}}}
 var ro=function(){return Promise.reject(new Error('read-only'))};
 var db={doc:function(p){var d=p==='meta/info'?D.meta:null;return {onSnapshot:function(cb){setTimeout(function(){cb(sn(p.split('/')[1],d))},0);return function(){}},get:function(){return Promise.resolve(sn(p.split('/')[1],d))},set:ro,update:ro,delete:ro}},
-  collection:function(c){return {onSnapshot:function(cb){var docs=c==='persons'?D.persons.map(function(x){return sn(x.id,x)}):[];setTimeout(function(){cb({docs:docs,size:docs.length,metadata:{fromCache:false}})},0);return function(){}}}}};
+  collection:function(c){return {onSnapshot:function(cb){var docs=c==='persons'?D.persons.map(function(x){return sn(x.id,x)}):c==='pershtypje'?(D.zerat||[]).map(function(x){return sn(x.id,x)}):[];setTimeout(function(){cb({docs:docs,size:docs.length,metadata:{fromCache:false}})},0);return function(){}}}}};
 var dl={save:function(o){var b=o.data instanceof Blob?o.data:new Blob([o.data],{type:o.mimeType||''});
  if(window.TFAndroid){return new Promise(function(res){var r=new FileReader();r.onload=function(){var s=String(r.result);window.TFAndroid.save(String(o.filename),b.type||o.mimeType||'',s.slice(s.indexOf(',')+1));res({status:'saved'})};r.onerror=function(){res({status:'error'})};r.readAsDataURL(b)})}
 var R2=(window.claude&&window.claude!==window.TF_SHIM)?window.claude:RC;if(R2&&R2.use&&window.top!==window){return R2.use('downloads').then(function(d){return d?d.save({filename:o.filename,mimeType:b.type||o.mimeType||'',data:b}):Promise.reject(new Error('no downloads'))})}

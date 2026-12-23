@@ -1,7 +1,7 @@
 /* Texte (Shqip | Deutsch) und Verwandtschaftsbegriffe */
 window.TF_T = {
   nav_admini:['Administrimi','Verwaltung','Administration','Administration','Amministrazione'], nav_llogaria:['Llogaria ime','Mein Zugang','My account','Mon compte','Il mio accesso'], kid_hidden:['Fëmijë','Kind','Child','Enfant','Bambino/a'],
-  fb_title:['Si ju duket aplikacioni?','Wie gefällt dir die App?'], fb_lead:['Na shkruani mendimin, një ide ose një gabim që keni parë.','Schreib uns deine Meinung, eine Idee oder einen Fehler, den du gesehen hast.'],
+  fb_q:['Si ju duket aplikacioni?','Wie gefällt dir die App?'], fb_lead:['Na shkruani mendimin, një ide ose një gabim që keni parë.','Schreib uns deine Meinung, eine Idee oder einen Fehler, den du gesehen hast.'],
   fb_wa:['Mendimi yt dërgohet me WhatsApp. Shtyp butonin dhe dërgoje mesazhin.','Deine Rückmeldung geht per WhatsApp. Tippe auf den Knopf und sende die Nachricht.'],
   h_fams:['Familjet {0}','Familien {0}','The {0} families','Familles {0}','Famiglie {0}'], w_and:['dhe','und','and','et','e'],
   sz_title:['Madhësia','Grösse'], sz_T:['Zvogëlo ose zmadho gjithë aplikacionin në këtë pajisje.','Die ganze App auf diesem Gerät verkleinern oder vergrössern.'], sz_smaller:['Më e vogël','Kleiner'], sz_bigger:['Më e madhe','Grösser'], sz_reset:['100%','100%'],
@@ -125,7 +125,7 @@ window.TF_T = {
   dlFail:['Shkarkimi nuk u bë.','Download nicht möglich.'], photoFail:['Foto nuk u ngarkua.','Foto konnte nicht hochgeladen werden.'], close:['Mbyll','Schliessen'],
   d_spouse:['Pa emër bashkëshorti','Ehepartner fehlt'], d_spouseT:['Këta janë shënuar si të martuar, por mungon emri i bashkëshortes ose bashkëshortit. Shtoje me një klik.','Diese Personen sind als verheiratet eingetragen, aber der Name von Ehefrau oder Ehemann fehlt. Mit einem Klick eintragen.'], d_addSp:['Shto bashkëshortin','Ehepartner eintragen'], d_spName:['Emri dhe mbiemri i bashkëshortes / bashkëshortit','Vor- und Nachname von Ehefrau oder Ehemann'],
   nav_dergo:['Dërgo plotësim','Ergänzung senden'], nav_importo:['Merr plotësime','Ergänzungen laden'], save:['Ruaj','Speichern'],
-  dg_fix:['Korrigjo','Korrigieren'], dg_kid:['Shto fëmijë','Kind melden'],
+  dg_fix:['Korrigjo','Korrigieren'], dg_kid:['Shto fëmijë','Kind hinzufügen'],
   dg_intro:['Mungon dikush apo diçka është gabim? Plotëso formularin dhe dërgoje me WhatsApp. Administratori i kontrollon dhe i shton në pemë.','Fehlt jemand oder stimmt etwas nicht? Formular ausfüllen und per WhatsApp schicken. Admin prüft es und trägt es in den Baum ein.'],
   dg_t_add:['Persona të rinj','Neue Personen'], dg_t_fix:['Korrigjim','Korrektur'], dg_t_msg:['Diçka tjetër','Etwas anderes'],
   dg_par:['Prindi','Elternteil'], dg_parT:['Zgjidh babain ose nënën nga pema. Kështu fëmijët vendosen në vendin e saktë.','Vater oder Mutter aus dem Baum wählen. So landen die Kinder am richtigen Ort.'],

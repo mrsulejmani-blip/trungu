@@ -179,8 +179,8 @@ box.addEventListener('submit',async e=>{e.preventDefault();const v=id=>((box.que
 /* ---------- Daten-Brücke (gleiche Schnittstelle wie in der Artefakt-Version) ---------- */
 let DATA=null;const subs={meta:[],persons:[],kontribute:[],pershtypje:[]};const extra={kontribute:[],pershtypje:[]};
 const snap=(id,d)=>({id,exists:!!d,data:()=>d,metadata:{fromCache:false}});
-const kidName=()=>window.TF&&window.TF.t?window.TF.t('kid_hidden'):'Fëmijë';
-function persons(){return DATA.persons.map(p=>p.hid?{...p,n:kidName()}:p)}
+const kidName=p=>window.TF&&window.TF.kidW?window.TF.kidW(p):window.TF&&window.TF.t?window.TF.t('kid_hidden'):'Fëmijë';
+function persons(){return DATA.persons.map(p=>p.hid?{...p,n:kidName(p)}:p)}
 function emit(k){if(k==='meta'){subs.meta.forEach(cb=>cb(snap('info',DATA.meta)));return}
   const list=k==='persons'?persons():extra[k];const docs=list.map(x=>snap(x.id,x));subs[k].forEach(cb=>cb({docs,size:docs.length,metadata:{fromCache:false}}))}
 async function reload(){const d=await call('tf_data');DATA=d;emit('meta');emit('persons');if(SESS.role==='admin'){try{extra.kontribute=await call('tf_contrib_list');extra.pershtypje=await call('tf_fb_list');emit('kontribute');emit('pershtypje')}catch(e){}}else if(SESS.role==='family'){try{extra.kontribute=await call('tf_contrib_mine');emit('kontribute')}catch(e){}}}
@@ -262,12 +262,19 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   const VIEWT=['kontribute','importo','cilesimet'];
   const nCount={contrib:0,acc:0,fb:0};
   const ADM=()=>[['log',L('t_log')],['kontribute',TF.t('nav_kontribute')],['acc',L('t_acc')],['importo',TF.t('nav_importo')],['inv',L('t_inv')],['logins',L('t_logins')],['admins',L('t_admins')],['bak',L('t_bak')],['cilesimet',TF.t('nav_cilesimet')]];
-  const admBar=act=>`<div class="ph"><div><h1>${esc(TF.t('nav_admini'))}</h1></div></div><div class="seg admtabs" role="tablist">${ADM().map(([k,l])=>`<button data-adm="${k}" role="tab" aria-selected="${act===k}" class="${act===k?'on':''}">${esc(l)}${k==='kontribute'&&nCount.contrib?`<span class="cnt n">${nCount.contrib}</span>`:''}${k==='acc'&&nCount.acc?`<span class="cnt n">${nCount.acc}</span>`:''}</button>`).join('')}</div>`;
+  const AD5={log:['Ndryshimet e fundit në pemë','Letzte Änderungen im Baum','Latest changes in the tree','Dernières modifications','Ultime modifiche'],kontribute:['Propozime nga familja','Vorschläge der Familie','Suggestions from the family','Propositions de la famille','Proposte della famiglia'],acc:['Kërkesa për hyrje','Zugangsanfragen','Access requests','Demandes d’accès','Richieste di accesso'],importo:['Ngjit mesazhe nga WhatsApp','Nachrichten aus WhatsApp einlesen','Read messages from WhatsApp','Lire des messages WhatsApp','Leggi messaggi da WhatsApp'],inv:['Fto anëtarë të rinj','Neue Mitglieder einladen','Invite new members','Inviter de nouveaux membres','Invita nuovi membri'],logins:['Kush hyri dhe kur','Wer sich wann angemeldet hat','Who signed in and when','Qui s’est connecté et quand','Chi è entrato e quando'],admins:['Kush mund të ndihmojë','Wer mithelfen darf','Who may help','Qui peut aider','Chi può aiutare'],bak:['Kopje rezervë','Sicherungen','Backups','Sauvegardes','Backup'],cilesimet:['Emri, fshati, rregullat','Name, Dorf, Regeln','Name, village, rules','Nom, village, règles','Nome, villaggio, regole']};
+  let admList=true,admLay=null;const admMob=()=>matchMedia('(max-width:760px)').matches;
+  const admCnt=k=>k==='kontribute'?nCount.contrib:k==='acc'?nCount.acc:0;
+  const admListHTML=()=>`<div class="ph"><div><h1>${esc(TF.t('nav_admini'))}</h1></div></div><div class="admlist">${ADM().map((x,i)=>[x,i]).sort((a,b)=>(admCnt(b[0][0])>0)-(admCnt(a[0][0])>0)||a[1]-b[1]).map(([[k,l]])=>`<button data-adm="${k}" data-admopen="1"><span><b>${esc(l)}</b><small>${esc((AD5[k]||[])[LANGS.indexOf(TF.lang)]||(AD5[k]||[''])[0])}</small></span>${admCnt(k)?`<span class="cnt">${admCnt(k)}</span>`:''}</button>`).join('')}</div>`;
+  document.addEventListener('click',e=>{if(e.target.closest('[data-admlist]')){e.preventDefault();if(admLay){const f=admLay;admLay=null;f()}admList=true;renderView(false)}},true);
+  const admBar0=act=>`<div class="ph"><div><h1>${esc(TF.t('nav_admini'))}</h1></div></div><div class="seg admtabs" role="tablist">${ADM().map(([k,l])=>`<button data-adm="${k}" role="tab" aria-selected="${act===k}" class="${act===k?'on':''}">${esc(l)}${k==='kontribute'&&nCount.contrib?`<span class="cnt n">${nCount.contrib}</span>`:''}${k==='acc'&&nCount.acc?`<span class="cnt n">${nCount.acc}</span>`:''}</button>`).join('')}</div>`;
+  const admBar=act=>!admMob()?admBar0(act):admList?admListHTML():`<button class="admback" data-admlist="1">‹ ${esc(TF.t('nav_admini'))}</button><div class="ph" style="margin-top:0"><div><h1>${esc((ADM().find(x=>x[0]===act)||[0,''])[1])}</h1></div></div>`;
   const tabScroll=v=>{const b=v&&v.querySelector('.admtabs .on');if(b&&b.parentElement.scrollWidth>b.parentElement.clientWidth)b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.clientWidth/2+b.offsetWidth/2};
   window.TF_navHide=v=>SESS.role==='admin'&&VIEWT.includes(v);
-  VIEWT.forEach(k=>{const o=RV[k];if(!o||o.__adm)return;const w=()=>SESS.role==='admin'?admBar(k)+`<div class="adm-sub">${o()}</div>`:o();w.__adm=1;RV[k]=w;
+  VIEWT.forEach(k=>{const o=RV[k];if(!o||o.__adm)return;const w=()=>SESS.role==='admin'?admBar(k)+(admMob()&&admList?'':`<div class="adm-sub">${o()}</div>`):o();w.__adm=1;RV[k]=w;
     const oa=RV[k+'_after'];RV[k+'_after']=(v,...a)=>{oa&&oa(v,...a);if(SESS.role==='admin')tabScroll(v)}});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b)return;e.preventDefault();const k=b.dataset.adm;
+    if(admMob()){admList=false;if(!admLay&&TF.layerOpen)admLay=TF.layerOpen('admlist',()=>{admLay=null;admList=true;renderView(false);return true})}
     if(VIEWT.includes(k)){TF.go(k);return}tab=k;if(TF.S.view!=='admini'){TF.go('admini');return}if(tab==='inv')renderView(false);else load()});
   const fmt=d=>{try{return new Date(d).toLocaleString({sq:'sq-AL',de:'de-CH',en:'en-GB',fr:'fr-CH',it:'it-CH'}[TF.lang]||'de-CH',{dateStyle:'short',timeStyle:'short'})}catch(e){return d}};
   const pname=(x)=>{const d=x.after||x.before||{};return [d.n,d.ln].filter(Boolean).join(' ')};
@@ -314,7 +321,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
       <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${SESS.main?`<button class="btn" id="ad_inv">${ico('plus')}${esc(L('inviteBtn'))}</button>`:''}<button class="btn line" id="ad_pass">${ico('key')}${esc(L('changePass'))}</button></div>
       ${SESS.main?`<div class="card" style="margin-top:18px"><h3>${esc(L('codeT'))}</h3><small class="muted">${esc(L('codeX'))}</small><form id="ad_code" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><input type="text" id="ad_codev" minlength="6" autocomplete="off" style="flex:1;min-width:180px" placeholder="${esc(L('newcode'))}"><button class="btn">${esc(L('setCode'))}</button></form></div>`:''}
       <div class="card" style="margin-top:18px"><h3>${esc(L('linkT'))}</h3><p class="muted" style="word-break:break-all">${esc(location.origin+location.pathname)}</p><a class="btn line sm" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent('Trungu Familjar: '+location.origin+location.pathname)}">${ico('chat')}${esc(L('share'))}</a></div>`}
-    return admBar(tab)+body};
+    return admBar(tab)+(admMob()&&admList?'':body)};
   RV.admini_after=v=>{
     tabScroll(v);pushCard(v.querySelector('#ad_push'));
     v.querySelectorAll('[data-lf]').forEach(b=>b.onclick=()=>{logF=b.dataset.lf;renderView(false)});

@@ -62,7 +62,14 @@ const L=(o)=>{if(o[TF.lang])return o[TF.lang];if(TF.lang==='sq')return o.sq;cons
 const O=Object.assign({ringTpl:'sonnenrad',colorBy:'br',fam:'all',alive:false,spouses:true,tpl:'pema',lay:'crown',fmt:'a2l',names:'first',years:true,nick:false,unnamed:true,vert:true,photos:false,scope:'all',from:'',depth:0,
   title:'',sub:'',foot:'',showDate:true,photoPos:'head',edge:'auto',node:'box'},TF.LS.get('poster',{}));
 if(!TPL[O.tpl]){O.tpl='pema';O.lay='crown'}if(!LAY[O.lay])O.lay=TPL[O.tpl].lay;
-let famPhoto=null; // Familienfoto, nur im Speicher
+let famPhoto=null,famHead=null; // Familienfoto (und Ausschnitt für den Kreis), nur im Speicher
+function cropDlg(src,done){const img=new Image();img.onload=()=>{const Dz=260,w=img.width,h=img.height,s0=Dz/Math.min(w,h);let z=1,ox=(Dz-w*s0)/2,oy=h>w?Math.max(Dz-h*s0,-(h*s0-Dz)*.12):(Dz-h*s0)/2;const sc=()=>s0*z;const clamp=()=>{const S2=sc();ox=Math.min(0,Math.max(Dz-w*S2,ox));oy=Math.min(0,Math.max(Dz-h*S2,oy))};clamp();
+  TF.dialog({title:TF.L5('Zgjidh pjesën e fotos','Ausschnitt wählen','Choose the crop','Choisir le cadrage','Scegli il ritaglio'),body:`<p class="muted" style="margin:0 0 10px;font-size:14px">${esc(TF.L5('Tërhiq foton dhe zmadhoje, që fytyrat të jenë brenda rrethit.','Foto schieben und vergrössern, bis die Gesichter im Kreis sind.','Drag and zoom the photo until the faces are inside the circle.','Déplacez et agrandissez la photo jusqu’à ce que les visages soient dans le cercle.','Sposta e ingrandisci la foto finché i volti sono nel cerchio.'))}</p><div class="phcrop"><canvas id="fc_c" width="${Dz*2}" height="${Dz*2}" style="width:${Dz}px;height:${Dz}px"></canvas></div><label class="f" style="margin-top:12px"><span>${esc(TF.L5('Madhësia','Grösse','Size','Taille','Dimensione'))}</span><input type="range" id="fc_z" min="1" max="4" step="0.01" value="1"></label>`,
+    actions:[{label:t('cancel'),kind:'line'},{label:TF.L5('Merre','Übernehmen','Apply','Appliquer','Applica'),fn:()=>{const o=document.createElement('canvas');o.width=o.height=700;const S2=sc();o.getContext('2d').drawImage(img,-ox/S2,-oy/S2,Dz/S2,Dz/S2,0,0,700,700);done(o.toDataURL('image/jpeg',0.9));return true}}],
+    onMount:w2=>{const cv=w2.querySelector('#fc_c'),cx=cv.getContext('2d'),zr=w2.querySelector('#fc_z');const draw=()=>{clamp();cx.setTransform(2,0,0,2,0,0);cx.clearRect(0,0,Dz,Dz);cx.drawImage(img,ox,oy,w*sc(),h*sc())};draw();
+      const zoomTo=(nz,px,py)=>{nz=Math.max(1,Math.min(4,nz));const S1=sc();const ix=(px-ox)/S1,iy=(py-oy)/S1;z=nz;const S2=sc();ox=px-ix*S2;oy=py-iy*S2;draw();zr.value=z};zr.addEventListener('input',()=>zoomTo(+zr.value,Dz/2,Dz/2));
+      let st=null;cv.style.touchAction='none';cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);st={x:e.clientX,y:e.clientY,ox,oy}});cv.addEventListener('pointermove',e=>{if(!st)return;ox=st.ox+(e.clientX-st.x);oy=st.oy+(e.clientY-st.y);draw()});['pointerup','pointercancel'].forEach(k=>cv.addEventListener(k,()=>{st=null}));
+      cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomTo(z*(e.deltaY<0?1.1:0.9),e.clientX-r.left,e.clientY-r.top)},{passive:false})}})};img.src=src}
 
 /* ---------- Auswahl der Personen ---------- */
 function scopeSet(){
@@ -150,7 +157,8 @@ function crown(set,root,T,A){
   const chainTop=[];if(root!=='*'){while(kidsIn(root,set).length===1&&!(P(root).um||P(root).uf)){chainTop.push(root);root=kidsIn(root,set)[0]}}
   const roots=root==='*'?d.roots.filter(r=>set.has(r)):[root];roots.forEach(lc);
   const g0=root==='*'?1:d.gen.get(root);let depth=1;for(const id of set){if(!chainTop.includes(id))depth=Math.max(depth,d.gen.get(id)-g0+(root==='*'?1:0))}
-  const rr=dd=>A.r0+(0.94-A.r0)*(depth<=1?1:(dd-1)/(depth-1));
+  const bk=!!(O.bare&&O.depth);const rr=dd=>A.r0+((bk?0.80:0.94)-A.r0)*(depth<=1?1:(dd-1)/(depth-1));
+  const cyT=chainTop.length>3?Math.min(cy,H*0.46):cy;
   const pt=(a,r)=>[cx+r*RX*Math.cos(a),cy+r*RY*Math.sin(a)];
   const nodes=[],edges=[],trunk=[];const dens=Math.min(2.3,Math.max(1,Math.sqrt(180/Math.max(1,set.size))));const base=W*0.0125*dens;
   const lab=(p,noSp)=>{let n=noSp?labelNoSp(p):label(p);if(O.unnamed){const u=(p.um||0)+(p.uf||0);if(u)n+=' +'+u}return n};
@@ -163,14 +171,14 @@ function crown(set,root,T,A){
     nodes.push({id,x,y,fs,mode,deg,anchor,t:txt,cls:meCls(id)});
     if(par){const [px,py]=par;const [qx,qy]=pt(a,Math.max(A.r0*0.4,rr(Math.max(1,dd-1))*(dd===1?0.4:1)));edges.push(`M${px.toFixed(1)} ${py.toFixed(1)}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`)}
     const ks=kidsIn(id,set);const tot=ks.reduce((q,k)=>q+lv.get(k),0)||1;let b=s;ks.forEach(k=>{const sp=(e-s)*lv.get(k)/tot;place(k,b,b+sp,dd+1,[x,y]);b+=sp})};
-  const center=[cx,cy];
+  const center=[cx,cyT];
   if(root==='*'){const tot=roots.reduce((x,r)=>x+lv.get(r),0);let b=A.a0;roots.forEach(r=>{const sp=(A.a1-A.a0)*lv.get(r)/tot;place(r,b,b+sp,1,center);b+=sp})}
   else{const ks=kidsIn(root,set);const tot=ks.reduce((q,k)=>q+lv.get(k),0)||1;let b=A.a0;ks.forEach(k=>{const sp=(A.a1-A.a0)*lv.get(k)/tot;place(k,b,b+sp,1,center);b+=sp});
-    trunk.push({id:root,x:cx,y:cy,fs:base*2.1,cls:'root '+meCls(root)})}
+    trunk.push({id:root,x:cx,y:cyT,fs:chainTop.length>3?Math.min(base*2.1,(H*0.975-cyT)/(chainTop.length+0.35)/1.3):base*2.1,cls:'root '+meCls(root)})}
   // Vorfahren mit nur einem Kind: am Stamm und in den Wurzeln, der älteste ganz unten
-  const below=H*0.975-cy;chainTop.slice().reverse().forEach((id,i,arr)=>{trunk.push({id,x:cx,y:cy+below*(i+1)/(arr.length+0.35),fs:base*(1.9-i*0.08),cls:'old '+meCls(id)})});
+  const below=H*0.975-cyT;chainTop.slice().reverse().forEach((id,i,arr)=>{const gap=below/(arr.length+0.35);trunk.push({id,x:cx,y:cyT+gap*(i+1),fs:Math.min(base*(1.9-i*0.08),gap/(bk?2:1.62)),cls:'old '+meCls(id)})});
   {const top=trunk.find(x=>!TF.epOf(x.id));const sib=top&&TF.coGroup?TF.coGroup(top.id).filter(x=>x!==top.id&&set.has(x)):[];
-    sib.slice(0,2).forEach((x,i)=>trunk.push({id:x,x:cx+(i%2?-1:1)*W*0.16,y:top.y,fs:top.fs*0.78,cls:'old sib '+meCls(x)}))}
+    sib.slice(0,2).forEach((x,i)=>trunk.push({id:x,x:cx+(i%2?-1:1)*W*(bk?0.12:0.16),y:top.y,fs:top.fs*0.78,cls:'old sib '+meCls(x)}))}
   const minFs=Math.min(...nodes.map(n=>n.fs),base);
   return {kind:'crown',w:W,h:H,A,nodes,edges,trunk,fs:minFs,cx,cy};
 }
@@ -229,7 +237,7 @@ function contentSVG(C,T,photos){
     }
   }else if(C.kind==='crown'){
     const A=C.A;const ah=artHref(T.art);
-    o+=`<defs><radialGradient id="amg" cx="50%" cy="50%" r="50%"><stop offset="88%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/></radialGradient><mask id="amk"><rect width="${C.w}" height="${C.h}" fill="url(#amg)"/></mask></defs>`;
+    o+=`<defs><radialGradient id="amg" cx="50%" cy="50%" r="71%"><stop offset="90%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/></radialGradient><mask id="amk"><rect width="${C.w}" height="${C.h}" fill="url(#amg)"/></mask></defs>`;
     if(!ah){const x=C.cx,y=C.cy,h=C.h*0.97;o+=`<path d="M${x-C.w*0.02} ${h}C${x-C.w*0.012} ${y+(h-y)*0.4} ${x-C.w*0.008} ${y+(h-y)*0.1} ${x} ${y}C${x+C.w*0.008} ${y+(h-y)*0.1} ${x+C.w*0.012} ${y+(h-y)*0.4} ${x+C.w*0.02} ${h}Z" fill="${T.line}" opacity=".55"/>`}
     if(ah)o+=`<image href="${ah}" x="0" y="0" width="${C.w}" height="${C.h}" preserveAspectRatio="none" mask="url(#amk)"/>`;
     o+=`<g fill="none" stroke="${T.cline}" stroke-width="${(C.w*0.0011).toFixed(1)}" stroke-linecap="round">`+C.edges.map(e=>`<path d="${e}"/>`).join('')+`</g>`;
@@ -297,7 +305,7 @@ function build(photos={}){
   if(famPhoto&&O.photoPos==='bg')svg+=`<image href="${famPhoto}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" opacity="0.14"/>`;
   svg+=frameSVG(T,W,H,m);
   let tx=W/2,anchor='middle';
-  if(hasHead){const r=headH*0.42;const cx=ax+r+10,cy=m*1.1+headH*0.45;svg+=`<clipPath id="fp"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${famPhoto}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}" clip-path="url(#fp)" preserveAspectRatio="xMidYMid slice"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.acc}" stroke-width="${W*0.003}"/>`;tx=cx+r+W*0.03;anchor='start'}
+  if(hasHead){const r=headH*0.42;const cx=ax+r+10,cy=m*1.1+headH*0.45;svg+=`<clipPath id="fp"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${famHead||famPhoto}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}" clip-path="url(#fp)" preserveAspectRatio="xMidYMid slice"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.acc}" stroke-width="${W*0.003}"/>`;tx=cx+r+W*0.03;anchor='start'}
   const tl=TF_.lines,tS=TF_.size,tLH=tS*1.08;const base=hasHead?m*1.1+headH*0.42:m*1.1+(headH-(tl.length-1)*tLH)*0.42;
   tl.forEach((l,i)=>{svg+=`<text x="${tx}" y="${(base+i*tLH).toFixed(1)}" text-anchor="${anchor}" font-size="${tS}" font-weight="700"${T.caps?` letter-spacing="${(tS*TF_.ratio).toFixed(1)}"`:''}${T.italic?' font-style="italic"':''} fill="${T.ink}" font-family='${T.tfont}'>${esc(l)}</text>`});
   const tEnd=base+(tl.length-1)*tLH;const k=tS/(T.caps?Math.round(tsz*0.78):tsz);
@@ -332,7 +340,7 @@ async function exportAs(kind,btn){const old=btn.innerHTML;btn.disabled=true;btn.
     TF.confetti();
   }catch(e){TF.toast(t('dlFail'))}
   btn.disabled=false;btn.innerHTML=old}
-window.TF_poster={build,raster,O,TPL,FMT,LAY,setPhoto:p=>{famPhoto=p}};
+window.TF_poster={build,raster,O,TPL,FMT,LAY,setPhoto:p=>{famPhoto=p;famHead=null}};
 
 /* ---------- Seite ---------- */
 const save=()=>TF.LS.set('poster',{...O});
@@ -382,7 +390,7 @@ function ctl(){
         <label class="f"><span>${esc(t('po_foot'))}</span><input type="text" id="po_foot" value="${esc(O.foot)}" placeholder="${esc(t('po_footPh'))}" maxlength="120"></label></section>
       <section><h4>${esc(t('po_photo'))}</h4><p class="muted" style="font-size:14px;margin-bottom:10px">${esc(t('po_photoT'))}</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="btn line sm" style="cursor:pointer">${ico('camera')}${esc(famPhoto?t('po_photo2'):t('po_photo1'))}<input type="file" accept="image/*" id="po_ph" hidden></label>
-        ${famPhoto?`<div class="seg">${[['head','po_head'],['bg','po_bg'],['none','po_none']].map(([k,l])=>`<button data-pp="${k}" class="${O.photoPos===k?'on':''}">${esc(t(l))}</button>`).join('')}</div>`:''}</div></section>
+        ${famPhoto&&O.photoPos==='head'?`<button class="btn line sm" id="po_crop">${ico('camera')}${esc(TF.L5('Pjesa e fotos','Ausschnitt','Crop','Cadrage','Ritaglio'))}</button>`:''}${famPhoto?`<div class="seg">${[['head','po_head'],['bg','po_bg'],['none','po_none']].map(([k,l])=>`<button data-pp="${k}" class="${O.photoPos===k?'on':''}">${esc(t(l))}</button>`).join('')}</div>`:''}</div></section>
     </div>
   </div>`;
 }
@@ -391,7 +399,7 @@ function preview(){clearTimeout(pvT);pvT=setTimeout(()=>{const box=$('#pvbox');i
   box.innerHTML=b.svg.replace(/<svg ([^>]*?)width="\d+" height="\d+"/,'<svg $1width="100%" height="100%" preserveAspectRatio="xMidYMid meet"');
   box.style.aspectRatio=b.W+'/'+b.H;
   /* kleine Vorschau oben auf dem Handy, solange das grosse Bild nicht zu sehen ist */
-  const mini=$('#pvmini');if(mini){mini.innerHTML=box.innerHTML;mini.style.aspectRatio=b.W+'/'+b.H}
+  const mini=$('#pvmini');if(mini){mini.innerHTML=box.innerHTML.replace(/\bid="([^"]+)"/g,'id="mv_$1"').replace(/url\(#([^)]+)\)/g,'url(#mv_$1)').replace(/href="#([^"]+)"/g,'href="#mv_$1"');mini.style.aspectRatio=b.W+'/'+b.H}
   const digital=['sq','st','wd'].includes(O.fmt);const small=!digital&&b.pt<4.5;
   /* Lesbarkeit beim Drucken: ab 7 pt gut, ab 5 pt knapp, darunter zu klein */
   const rd=$('#pvread'),bg=$('#pvbig');if(rd){const lv=digital?'':b.pt>=7?'ok':b.pt>=5?'mid':'bad';rd.hidden=!lv;rd.className='pvread '+lv;
@@ -424,7 +432,8 @@ TF.RV.posteri_after=v=>{
   v.querySelector('#po_edge').onchange=e=>{O.edge=e.target.value;save();preview()};
   [['po_ttl','title'],['po_sub','sub'],['po_foot','foot']].forEach(([id,k])=>v.querySelector('#'+id).addEventListener('input',e=>{O[k]=e.target.value;save();preview()}));
   v.querySelector('#po_pick')?.addEventListener('click',()=>TF.pickPerson({title:t('po_start'),onPick:id=>{O.from=id;if(O.scope!=='line')O.scope='from';re()}}));
-  v.querySelector('#po_ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=async()=>{try{const img=await createImageBitmap(f);const m=1600,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);famPhoto=c.toDataURL('image/jpeg',0.88)}catch(x){famPhoto=fr.result}if(O.photoPos==='none')O.photoPos='head';re()};fr.readAsDataURL(f)};
+  v.querySelector('#po_ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=async()=>{try{const img=await createImageBitmap(f);const m=1600,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);famPhoto=c.toDataURL('image/jpeg',0.88)}catch(x){famPhoto=fr.result}famHead=null;if(O.photoPos==='none')O.photoPos='head';re();if(O.photoPos==='head')setTimeout(()=>cropDlg(famPhoto,d=>{famHead=d;re()}),80)};fr.readAsDataURL(f)};
+  v.querySelector('#po_crop')?.addEventListener('click',()=>{if(famPhoto)cropDlg(famPhoto,d=>{famHead=d;re()})});
   v.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>exportAs(b.dataset.ex,b));
   if(!TF.S.dl)v.querySelectorAll('[data-ex]').forEach(b=>b.title=t('dlFail'));
   preview();
