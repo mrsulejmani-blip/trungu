@@ -25,6 +25,8 @@ async function addFonts(doc){for(const [fam,list] of Object.entries(FONTF))for(c
   if(!FCACHE[f]){const r=await fetch('fonts/'+f);const u=new Uint8Array(await r.arrayBuffer());let b='';for(let i=0;i<u.length;i+=32768)b+=String.fromCharCode.apply(null,u.subarray(i,i+32768));FCACHE[f]=btoa(b)}
   const vn=fam+'-'+style+'.ttf';doc.addFileToVFS(vn,FCACHE[f]);doc.addFont(vn,fam,style)}}
 const L=o=>o[TF.lang]||o.de||o.sq;
+const sepiaOf=src=>new Promise((ok,no)=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas');c.width=im.naturalWidth;c.height=im.naturalHeight;const x=c.getContext('2d');x.drawImage(im,0,0);const d=x.getImageData(0,0,c.width,c.height),p=d.data;
+  for(let i=0;i<p.length;i+=4){const r=p[i],g=p[i+1],b=p[i+2];p[i]=Math.min(255,r*.393+g*.769+b*.189);p[i+1]=Math.min(255,r*.349+g*.686+b*.168);p[i+2]=Math.min(255,r*.272+g*.534+b*.131)}x.putImageData(d,0,0);ok(c.toDataURL('image/jpeg',.9))};im.onerror=no;im.src=src});
 const BX=()=>(window.TF_BOOKTXT&&window.TF_BOOKTXT[TF.lang])||window.TF_BOOKTXT.sq;const BL=()=>BX().L;
 // Nur Zeichen, die die PDF-Standardschriften kennen
 const SAFE=s=>String(s??'').replace(/[^\u0000-\u017F\u0218-\u021B\u2013\u2014\u2018-\u201E\u2022\u2026\u20AC\u00B7]/g,'');
@@ -175,7 +177,8 @@ async function makeBook(progress){
   newPage('');const tocPage=pageNo;
 
   /* Chronik des Dorfes */
-  let HAL=null;try{HAL=await window.TF_toData((window.TF_AS||(x=>x))('art/halil_'+(st.photo==='color'?'color':'sepia')+'.jpg'))}catch(e){}
+  let HAL=null;{const AS=window.TF_AS||(x=>x),col=st.photo==='color';try{HAL=await window.TF_toData(AS('art/halil_'+(col?'color':'sepia')+'.jpg'))}catch(e){}
+    if(!HAL&&!col){try{HAL=await sepiaOf(await window.TF_toData(AS('art/halil_color.jpg')))}catch(e){}}}
   if(B.village){newPage('');progress&&progress(t('bk_village'));const ct=LB.chron+' '+village;toc.push([ct,pageNo]);
     col(st.ink);doc.setFont(F,'bold');doc.setFontSize(22);T(ct,PW/2,44,{align:'center'});ornament(52);
     doc.setFont(F,'italic');col(st.ink);let y=para(BX().village(village),M+6,66,PW-2*M-12,11.5,6)+6;

@@ -221,6 +221,7 @@ const OFF=window.TF_OFFLINE||null;const AS=p=>(window.TF_FILES&&window.TF_FILES[
 const NAV0=['ballina','pema','anetaret','lidhja','dergo','posteri','libri','plotesimi','kontribute','importo','statistika','datat','rreth','cilesimet',...(window.TF_CLOUD?['llogaria','admini']:[])].filter(v=>OFF?!['kontribute','importo'].includes(v):v!=='dergo');
 const MORE0=NAV0.filter(v=>!['ballina','pema','anetaret','lidhja'].includes(v));const NAV=[],MORE=[];
 const navOK=v=>!window.TF_navAllow||window.TF_navAllow(v);
+const navVis=v=>!(window.TF_navHide&&window.TF_navHide(v));
 function navSync(){NAV.length=0;NAV.push(...NAV0.filter(navOK));MORE.length=0;MORE.push(...MORE0.filter(navOK));if(S.view&&!NAV.includes(S.view))S.view='ballina'}navSync();
 function thBtn(){const tb=$('#thbtn');if(!tb||!window.TF_theme)return;const dk=document.documentElement.dataset.tf==='dark';tb.innerHTML=ico(dk?'sun':'moon');tb.setAttribute('aria-label',t('th_btn'));tb.title=t(dk?'th_light':'th_dark')}
 window.TF_onTheme=()=>thBtn();
@@ -234,7 +235,7 @@ function sizeAct(e,el){const b=e.target.closest('[data-sz]'),r=e.target.closest(
   (el||document).querySelectorAll('.szv').forEach(x=>x.textContent=v+'%');(el||document).querySelectorAll('[data-szr]').forEach(x=>{if(x!==r)x.value=v});
   if(S.view==='pema'){clearTimeout(sizeAct.tm);sizeAct.tm=setTimeout(()=>{S.tf=null;S.stf=null;renderView(false)},250)}}
 function renderChrome(){
-  $('#railnav').innerHTML=NAV.map(v=>`<button class="nav${S.view===v?' on':''}" data-go="${v}">${ico(v)}<span>${esc(t('nav_'+v))}</span>${v==='plotesimi'&&D.open?`<span class="dot">${D.open}</span>`:''}</button>`).join('');
+  $('#railnav').innerHTML=NAV.filter(navVis).map(v=>`<button class="nav${S.view===v?' on':''}" data-go="${v}">${ico(v)}<span>${esc(t('nav_'+v))}</span>${v==='plotesimi'&&D.open?`<span class="dot">${D.open}</span>`:''}</button>`).join('');
   const tabs=['ballina','pema','anetaret','lidhja'];
   $('#tabs').innerHTML=tabs.map(v=>`<button class="tab${S.view===v?' on':''}" data-go="${v}">${ico(v)}<span>${esc(t('nav_'+v))}</span></button>`).join('')+
     `<button class="tab${MORE.includes(S.view)?' on':''}" id="moreTab">${ico('more')}<span>${esc(t('more'))}</span></button>`;
@@ -262,9 +263,10 @@ document.addEventListener('click',e=>{
   if(e.target.closest('#moreTab')){moreMenu();return}
   if(e.target.closest('#mepill')){chooseMe();return}
 });
-function moreMenu(){dialog({title:t('more'),body:`<div class="pick">${MORE.map(v=>`<button data-go="${v}" style="min-height:56px">${ico(v)}<span><b>${esc(t('nav_'+v))}</b>${v==='plotesimi'&&D.open?`<small>${D.open} ${esc(t('d_open'))}</small>`:''}</span></button>`).join('')}</div>`,
+function moreMenu(){dialog({title:t('more'),body:`<div class="pick">${MORE.filter(navVis).map(v=>`<button data-go="${v}" style="min-height:56px">${ico(v)}<span><b>${esc(t('nav_'+v))}</b>${v==='plotesimi'&&D.open?`<small>${D.open} ${esc(t('d_open'))}</small>`:''}</span></button>`).join('')}</div>`,
   onMount:w=>w.addEventListener('click',e=>{if(e.target.closest('[data-go]'))closeDlg()})})}
-function chooseMe(){pickPerson({title:t('meNot'),onPick:id=>{S.me=id;LS.set('me',id);if(!S.relA)S.relA=id;confetti();refresh()}})}
+function meSet(id){S.me=id||'';S.meGuess='';LS.set('me',S.me);if(S.me&&!S.relA)S.relA=S.me;if(window.TF_onMe)window.TF_onMe(S.me)}
+function chooseMe(){pickPerson({title:t('meNot'),onPick:id=>{if(!id)return;meSet(id);confetti();refresh()}})}
 $('#addbtn').addEventListener('click',()=>personForm({parent:S.open||''}));
 
 /* Globale Suche */
@@ -337,8 +339,8 @@ function heroNames(){
   const level=g=>maxG<=1?0:Math.round((g-1)*(L-1)/(maxG-1));
   let tip=S.me&&inFam(S.me)?S.me:'';
   if(!tip){let best='';for(const id of D.gen.keys()){if(!best||D.gen.get(id)>D.gen.get(best)||(D.gen.get(id)===D.gen.get(best)&&descOf(chain(id).slice(-2)[0]||id).length>descOf(chain(best).slice(-2)[0]||best).length))best=id}tip=best||root}
-  const line=chain(tip).reverse();{let c=tip;for(let k=0;k<3;k++){const ks=kidsOf(c);if(!ks.length)break;c=ks.slice().sort((x,y)=>descOf(y).length-descOf(x).length)[0];line.push(c)}}const used=new Set(line);const out=[];const taken=new Set();
-  line.forEach(id=>{const lv=level(D.gen.get(id));if(taken.has(lv))return;taken.add(lv);out.push({id,lv,x:50,cls:id===root?'root':id===S.me?'me':''})});
+  const anc=new Set(S.me&&tip===S.me?chain(tip):[]);const line=chain(tip).reverse();{let c=tip;for(let k=0;k<3;k++){const ks=kidsOf(c);if(!ks.length)break;c=ks.slice().sort((x,y)=>descOf(y).length-descOf(x).length)[0];line.push(c)}}const used=new Set(line);const out=[];const taken=new Set();
+  line.forEach(id=>{const lv=level(D.gen.get(id));if(taken.has(lv))return;taken.add(lv);out.push({id,lv,x:50,cls:[id===root?'root':'',id===S.me?'me':'',anc.has(id)&&id!==S.me?'ln':''].join(' ').trim()})});
   const dc=new Map();const dn=id=>{if(!dc.has(id))dc.set(id,descOf(id).length);return dc.get(id)};
   for(let lv=1;lv<L;lv++){const xs=LV[lv][1];if(!xs.length)continue;
     const cand=[...D.gen.keys()].filter(id=>!used.has(id)&&level(D.gen.get(id))===lv).sort((a,b)=>dn(b)-dn(a)||(P(a).n||'').localeCompare(P(b).n||''));
@@ -347,12 +349,23 @@ function heroNames(){
 }
 const orn=()=>`<svg class="orn" viewBox="0 0 240 24" aria-hidden="true"><path d="M4 12H90M150 12H236"/><path d="M94 12c6-9 13-9 18 0 5 9 12 9 18 0 6-9 13-9 18 0M94 12c6 9 13 9 18 0 5-9 12-9 18 0 6 9 13 9 18 0" style="stroke-width:1.1"/><circle cx="112" cy="12" r="2"/><circle cx="130" cy="12" r="2"/><circle class="r" cx="121" cy="12" r="1.6"/><circle cx="94" cy="12" r="2.4"/><circle cx="148" cy="12" r="2.4"/></svg>`;
 const famsJoin=()=>{const f=(S.meta.fams&&S.meta.fams.length?S.meta.fams:[]);return f.length>1?f.slice(0,-1).join(', ')+' '+t('w_and')+' '+f[f.length-1]:f[0]};
+function myLineHTML(){
+  const me=P(S.me);
+  if(!me||!D.gen.has(S.me)){const g=!S.me&&P(S.meGuess);if(!g)return '';const pn=parentName(g.id);
+    return `<div class="myline guess" id="myline"><p class="ml-k">${esc(L5('A je ti','Bist du','Are you','Es-tu','Sei tu'))}</p><h3>${esc(fullName(g))}?</h3>${pn?`<p class="ml-t">${esc(t('child_of',pn))}</p>`:''}
+      <div class="ml-acts"><button class="btn sm" id="ml_yes">${ico('star')}${esc(L5('Po, jam unë','Ja, das bin ich','Yes, that\'s me','Oui, c\'est moi','Sì, sono io'))}</button><button class="btn line sm" id="ml_no">${esc(L5('Jo','Nein','No','Non','No'))}</button></div></div>`}
+  const line=chain(S.me).reverse();const n=line.length;
+  const gw=n===1?L5('brez','Generation','generation','génération','generazione'):L5('breza','Generationen','generations','générations','generazioni');
+  return `<div class="myline" id="myline"><div class="ml-h">${av(me.id,46)}<div><p class="ml-k">${esc(L5('Mirë se erdhe','Willkommen','Welcome','Bienvenue','Benvenuto'))}</p><h3>${esc(me.n||'')}!</h3></div></div>
+    <p class="ml-t">${esc(L5('Kjo është linja jote','Das ist deine Linie','This is your line','Voici ta lignée','Questa è la tua linea'))} · ${n} ${esc(gw)}</p>
+    <ol class="ml-path">${line.map(id=>`<li><button class="${id===S.me?'me':id===D.root?'root':''}" data-open="${esc(id)}">${id===S.me?ico('star'):''}${esc((P(id)||{}).n||'?')}</button></li>`).join('')}</ol>
+    <div class="ml-acts"><button class="btn sm" id="ml_tree">${ico('pema')}${esc(L5('Shiko në pemë','Im Baum zeigen','Show in the tree','Voir dans l\'arbre','Vedi nell\'albero'))}</button><button class="btn line sm" id="ml_not">${esc(L5('Nuk je ti?','Nicht du?','Not you?','Ce n\'est pas toi ?','Non sei tu?'))}</button></div></div>`}
 function heroHTML(total,title){
   const w=String(title||'').trim().split(/\s+/);const h1=w.length>1?`${esc(w[0])}<span>${esc(w.slice(1).join(' '))}</span>`:`Trungu<span>${esc(title||'Familjar')}</span>`;
   const anim=!S.heroDone&&!RM;S.heroDone=true;
   const names=heroNames();
   const lab=names.map(o=>{const p=P(o.id);const d=(1.1+o.lv*.34+(o.x===50?0:.14)).toFixed(2);
-    return `<span class="gl" style="--x:${o.x}%;--y:${o.y}%;--d:${d}s"></span><button class="hn ${o.cls}" style="--x:${o.x}%;--y:${o.y}%;--d:${d}s" data-open="${esc(o.id)}" title="${esc(fullName(p))}">${esc(p.n||'?')}</button>`}).join('');
+    return `<span class="gl" style="--x:${o.x}%;--y:${o.y}%;--d:${d}s"></span><button class="hn ${o.cls}" style="--x:${o.x}%;--y:${o.y}%;--d:${d}s" data-open="${esc(o.id)}" title="${esc(fullName(p))}">${/\bme\b/.test(o.cls)?ico('star'):''}${esc(p.n||'?')}</button>`}).join('');
   return `<section class="hero2">
   <div class="h-txt">
     <div class="eyebrow">Trungu Familjar</div>
@@ -360,6 +373,7 @@ function heroHTML(total,title){
     ${orn()}
     <p class="h-fams">${esc(t('h_fams',famsJoin()))} · ${esc(S.meta.village||'')}</p>
     <p class="h-meta">${esc(t('h_meta',fmtN(total),D.maxGen))}</p>
+    ${myLineHTML()}
     <div class="cta"><button class="btn" data-go="pema">${ico('pema')}${esc(t('openTree'))}</button><button class="btn line" data-go="libri">${ico('libri')}${esc(t('nav_libri'))}</button><button class="btn line" data-go="posteri">${ico('posteri')}${esc(t('nav_posteri'))}</button><button class="btn line" data-go="lidhja">${ico('lidhja')}${esc(t('findRel'))}</button></div>
   </div>
   <div class="h-tree${anim?' anim':''}" id="htree" role="img" aria-label="${esc(t('h_tree'))}">
@@ -411,7 +425,7 @@ ${heroHTML(total,title)}
   <div class="kpi"><div class="v num" data-count="${un}">${un}</div><div class="l">${esc(t('k_unnamed'))}</div></div>
   <div class="kpi ring">${ring(D.pct)}<div><div class="v num" data-count="${D.pct}" data-suf="%">${D.pct}%</div><div class="l">${esc(t('k_done'))}</div></div></div>
 </div>
-${!P(S.me)?`<div class="meme"><div class="t"><h3>${esc(t('meTitle'))}</h3><p>${esc(t('meText'))}</p></div><button class="btn" id="h_me">${ico('star')}${esc(t('meChoose'))}</button>${S.canWrite?`<button class="btn line" id="h_meadd">${ico('plus')}${esc(t('meAdd'))}</button>`:''}</div>`:''}
+${!P(S.me)&&!(S.meGuess&&P(S.meGuess))?`<div class="meme"><div class="t"><h3>${esc(t('meTitle'))}</h3><p>${esc(t('meText'))}</p></div><button class="btn" id="h_me">${ico('star')}${esc(t('meChoose'))}</button>${S.canWrite?`<button class="btn line" id="h_meadd">${ico('plus')}${esc(t('meAdd'))}</button>`:''}</div>`:''}
 <section class="sec">
   <div class="sec-h"><div><h2>${esc(t('gensTitle'))}</h2><p>${esc(t('gensText'))}</p></div></div>
   <div class="gens">${gens.map((a,i)=>`<button class="gen" data-gen="${i+1}" title="${esc(a.slice(0,8).map(id=>P(id).n).join(', '))}"><span class="g">${esc(t('gen',i+1))}</span><span class="bar"><i data-w="${Math.max(2,a.length/gmax*100)}"></i></span><span class="n num">${a.length}</span></button>`).join('')}</div>
@@ -431,6 +445,10 @@ function recentHTML(){const a=[...S.P.values()].filter(p=>p.t).sort((x,y)=>y.t-x
 RV.ballina_after=v=>{
   v.querySelector('#h_replay')?.addEventListener('click',()=>{const h=v.querySelector('#htree');h.classList.remove('anim');void h.offsetWidth;h.classList.add('anim')});
   v.querySelector('#h_me')?.addEventListener('click',chooseMe);
+  v.querySelector('#ml_yes')?.addEventListener('click',()=>{meSet(S.meGuess);confetti();refresh()});
+  v.querySelector('#ml_no')?.addEventListener('click',()=>{meSet('');refresh()});
+  v.querySelector('#ml_not')?.addEventListener('click',chooseMe);
+  v.querySelector('#ml_tree')?.addEventListener('click',()=>{S.sel=S.me;S.tf=null;S.focusOn=S.me;go('pema')});
   v.querySelector('#h_meadd')?.addEventListener('click',()=>personForm({parent:'',setMe:true}));
   v.querySelectorAll('[data-gen]').forEach(b=>b.addEventListener('click',()=>{S.F={...S.F,gen:b.dataset.gen,q:'',g:'',open:false,br:''};go('anetaret')}));
   brWire(v.querySelector('#brsec'));
@@ -749,7 +767,7 @@ function renderSheet(){const id=S.open,p=P(id);if(!p){closeSheet();return}
   $('#sheetBody').querySelectorAll('[data-pa]').forEach(b=>b.onclick=()=>{const a=b.dataset.pa;
     if(a==='sfix'&&window.TF.sendFix){window.TF.sendFix(id);return}if(a==='skid'&&window.TF.sendKid){window.TF.sendKid(id);return}
     if(a==='edit')personForm({id});if(a==='child')personForm({parent:id});if(a==='tree')showInTree(id);if(a==='kids')multiAdd(id);if(a==='del')askDelete(id);
-    if(a==='me'){S.me=id;LS.set('me',id);confetti();refresh()}if(a==='rel'){S.relA=S.me;S.relB=id;closeSheet();go('lidhja')}});
+    if(a==='me'){meSet(id);confetti();refresh()}if(a==='rel'){S.relA=S.me;S.relB=id;closeSheet();go('lidhja')}});
   $('#ph_in')?.addEventListener('change',e=>{const f=e.target.files[0];if(f)uploadPhoto(id,f)});
 }
 function csLabel(v){return t('cs_'+v)}
@@ -791,7 +809,7 @@ function personForm({id,parent,setMe,draft,onSaved,title}){
     if(isNew||prev.p!==d.p){const sib=d.p?kidsOf(d.p):D.roots;d.o=Math.max(0,...sib.filter(x=>x!==d.id).map(x=>P(x).o||0))+1}
     const ok=await put(d);if(!ok)return false;
     if(isNew&&d.p&&P(d.p)){const pp={...P(d.p)};let ch=false;if(pp.unk){pp.unk=false;ch=true}if(pp.nok){pp.nok=false;ch=true}if(d.g==='m'&&pp.um>0){pp.um--;ch=true}else if(d.g==='f'&&pp.uf>0){pp.uf--;ch=true}if(ch)await put(pp)}
-    if(setMe){S.me=d.id;LS.set('me',d.id)}
+    if(setMe){meSet(d.id)}
     if(onSaved){try{await onSaved(d)}catch(e){}}
     refresh();if(isNew)confetti();
     toast(t('saved'),prev?async()=>{await put(prev);refresh();toast(t('restored'))}:async()=>{await del(d.id);refresh();toast(t('restored'))});
