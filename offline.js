@@ -9,20 +9,32 @@ const BIN=['art/poster_oak.jpg','art/tree_gold_hero.jpg','art/poster_gold.jpg','
 const toData=async u=>{const r=await fetch(u);if(!r.ok)throw new Error(u);const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})};
 const dstr=()=>{const d=new Date();return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`};
 
-/* Familien-Version: Kinder unter 18 mit Namen (Wunsch von Admin, 23.12.2026), aber ohne Geburtsdaten, Jahrgang, Orte,
-   Notizen und Ehepartner. Gäste in der Login-Version sehen Kinder weiterhin nur als «Fëmijë» (das regelt der Server).
-   Ganze Daten in Notizen nur mit Jahr. Ohne Jahrgang wird das Alter über die Eltern geschätzt (eher jünger). */
+/* Öffentliche Familien-Version: Kinder unter 18 nur als «Fëmijë» (auch nicht im Hintergrund),
+   ganze Daten in Notizen nur mit Jahr. Ohne Jahrgang wird das Alter über die Eltern geschätzt (eher jünger). */
 const YR=new Date().getFullYear();
 function estYear(p){if(p.by)return +p.by;if(p.bd)return +p.bd.slice(0,4);let c=p,k=0;while(c&&c.p&&S.P.has(c.p)&&k<12){c=S.P.get(c.p);k++;const y=c.by||(c.bd?c.bd.slice(0,4):'');if(y)return +y+28*k}return 0}
-const isKid=p=>TF.alive(p)&&estYear(p)>YR-18;
-const KEEP=['id','p','g','o','n','nk','ln','mt','ft','mo','sib','um','uf','nok','unk'];
+/* Kind unter 18: genau, wenn das ganze Datum bekannt ist; sonst erst sichtbar, wenn die Person sicher 18 ist */
+const exactAge=bd=>{const n=new Date();let a=n.getFullYear()-(+bd.slice(0,4));const md=String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(md<bd.slice(5))a--;return a};
+const isKid=p=>{if(!TF.alive(p))return false;if(p.bd&&/^\d{4}-\d{2}-\d{2}$/.test(p.bd))return exactAge(p.bd)<18;const y=estYear(p);return !!y&&y>=YR-18};
+const KEEP=['id','p','g','o','ln','sib','um','uf','nok','unk'];
 const yearOnly=t=>String(t||'').replace(/(më\s+)?\b\d{1,2}\s*[.\/]\s*\d{1,2}\s*[.\/]\s*(\d{4})\b/g,(m,me,y)=>me?'në vitin '+y:y);
+/* Statistik der Familie aus den vollen Daten: nur Summen, kein Name und kein einzelnes Kind.
+   Orte, die nur bei Kindern vorkommen, zählen unter «andere». */
+function famStats(){const all=[...S.P.values()];const live=all.filter(p=>TF.alive(p));
+  const age=p=>{if(p.bd&&/^\d{4}-\d{2}-\d{2}$/.test(p.bd))return exactAge(p.bd);return p.by?YR-(+p.by):null};
+  const ages=live.map(age).filter(a=>a!=null&&a>=0&&a<120);
+  const G=[[0,17],[18,30],[31,45],[46,60],[61,75],[76,200]].map(([a,b])=>ages.filter(x=>x>=a&&x<=b).length);
+  const cnt=f=>{const m=new Map(),adult=new Set();all.forEach(p=>{const v=String(p[f]||'').trim();if(!v)return;m.set(v,(m.get(v)||0)+1);if(!isKid(p))adult.add(v)});
+    let other=0;const out=[];for(const [k,n] of m){if(adult.has(k))out.push([k,n]);else other+=n}out.sort((a,b)=>b[1]-a[1]);return {list:out,other}};
+  const pl=cnt('pl'),res=cnt('res');
+  return {groups:G,avg:ages.length?Math.round(ages.reduce((a,b)=>a+b,0)/ages.length):0,nAges:ages.length,kids:all.filter(isKid).length,
+    pl:pl.list,plOther:pl.other,res:res.list,resOther:res.other,plMiss:all.filter(p=>!String(p.pl||'').trim()).length,resMiss:all.filter(p=>!String(p.res||'').trim()).length,living:live.length}}
 function familyData(full){
   const persons=[...S.P.values()].map(p=>{const q={...p};delete q.tel;delete q.ph;delete q.hid;
-    if(!full&&isKid(p)){const k={kid:true};KEEP.forEach(f=>{if(q[f]!==undefined&&q[f]!=='')k[f]=q[f]});if(q.bd)k.bdk=true;return k}
+    if(!full&&isKid(p)){const k={hid:true,n:'Fëmijë'};KEEP.forEach(f=>{if(q[f]!==undefined&&q[f]!=='')k[f]=q[f]});return k}
     if(!full&&TF.alive(q)&&q.bd){if(!q.by)q.by=q.bd.slice(0,4);delete q.bd;q.bdk=true}
     if(!full&&q.nt)q.nt=yearOnly(q.nt);return q});
-  const m=S.meta||{};return {persons,meta:{title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',fams:m.fams||[]}};
+  const m=S.meta||{};return {persons,stats:full?null:famStats(),meta:{title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',fams:m.fams||[]}};
 }
 function shim(date){
   return `window.TF_OFFLINE={date:${JSON.stringify(date)}};

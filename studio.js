@@ -71,7 +71,9 @@ function scopeSet(){
   if(O.scope==='from'&&O.from&&P(O.from)){root=O.from;allFrom(root)}
   else if(O.scope==='line'&&P(O.from||S.me)){const me=O.from||S.me;TF.chain(me).forEach(x=>set.add(x));allFrom(me);root=TF.chain(me).slice(-1)[0]}
   else if(O.scope==='village'){d.roots.forEach(allFrom);root='*'}
-  else allFrom(root);
+  else{allFrom(root);
+    /* Geschwister des Stammvaters (Heta) gehören dazu; sie stehen im Bild neben ihm am Stamm */
+    const cs=TF.coGroup?TF.coGroup(root).filter(x=>x!==root&&P(x)):[];if(cs.length&&!TF.epOf(root))cs.forEach(x=>set.add(x))}
   if(O.depth){const g0=root==='*'?1:d.gen.get(root);for(const id of [...set])if(d.gen.get(id)-g0>=O.depth)set.delete(id)}
   const fm=O.fam&&O.fam!=='all'?TF.norm(O.fam).slice(0,6):'';
   if(fm||O.alive){const eff=id=>{let p=P(id),n=0;while(p&&n<40){if(p.ln)return p.ln;p=P(p.p);n++}return ''};const ok=id=>(!fm||TF.norm(eff(id)).startsWith(fm))&&(!O.alive||TF.alive(P(id)));
@@ -167,6 +169,8 @@ function crown(set,root,T,A){
     trunk.push({id:root,x:cx,y:cy,fs:base*2.1,cls:'root '+meCls(root)})}
   // Vorfahren mit nur einem Kind: am Stamm und in den Wurzeln, der älteste ganz unten
   const below=H*0.975-cy;chainTop.slice().reverse().forEach((id,i,arr)=>{trunk.push({id,x:cx,y:cy+below*(i+1)/(arr.length+0.35),fs:base*(1.9-i*0.08),cls:'old '+meCls(id)})});
+  {const top=trunk.find(x=>!TF.epOf(x.id));const sib=top&&TF.coGroup?TF.coGroup(top.id).filter(x=>x!==top.id&&set.has(x)):[];
+    sib.slice(0,2).forEach((x,i)=>trunk.push({id:x,x:cx+(i%2?-1:1)*W*0.16,y:top.y,fs:top.fs*0.78,cls:'old sib '+meCls(x)}))}
   const minFs=Math.min(...nodes.map(n=>n.fs),base);
   return {kind:'crown',w:W,h:H,A,nodes,edges,trunk,fs:minFs,cx,cy};
 }
@@ -273,7 +277,7 @@ function build(photos={}){
   const fam=TF.S.meta.title||'';const fl=(TF.S.meta.fams&&TF.S.meta.fams.length?TF.S.meta.fams:[]);const fj=fl.length>1?fl.slice(0,-1).join(', ')+' '+TF.t('w_and')+' '+fl[fl.length-1]:fl[0];const title=O.title||TF.L5('Trungu i Familjeve {0}','Stammbaum der Familien {0}','The {0} Family Tree','Arbre des familles {0}','Albero delle famiglie {0}').replace('{0}',fj);
   const n=set.size;const genCount=new Set([...set].map(id=>d.gen.get(id))).size;
   const sp=(O.scope==='from'||O.scope==='line')&&P(O.from)?P(O.from):null;
-  const sub=O.sub||`${sp?TF.L5('Nga ','Ab ','From ','À partir de ','Da ')+TF.fullName(sp)+' · ':TF.S.meta.village?(fam?fam+' · ':'')+TF.L5('Fshati ','Dorf ','Village ','Village ','Villaggio ')+TF.S.meta.village+' · ':''}${TF.t('n_people',n).replace(/^(\d+) /,n+' ')} · ${genCount} ${TF.L5('breza','Generationen','generations','générations','generazioni')}`;
+  const sub=O.sub||`${sp?TF.L5('Nga ','Ab ','From ','À partir de ','Da ')+TF.fullName(sp)+' · ':TF.S.meta.village?(fam?fam+' · ':'')+TF.L5('Fshati ','Dorf ','Village of ','Village de ','Villaggio di ')+TF.S.meta.village+' · ':''}${TF.t('n_people',n).replace(/^(\d+) /,n+' ')} · ${genCount} ${TF.L5('breza','Generationen','generations','générations','generazioni')}`;
   const dt=new Date();const months=t('months');const foot=(O.foot||'')+(O.showDate?((O.foot?'  ·  ':'')+dt.getDate()+'. '+months[dt.getMonth()]+' '+dt.getFullYear()):'');
   if(!W){const pad=Math.max(C.w,C.h)*0.08+200;W=Math.round(C.w+pad*2);H=Math.round(C.h+pad*2+Math.max(W*0.12,360))}
   const m=Math.round(Math.min(W,H)*0.06);const hasHead=O.photoPos==='head'&&famPhoto;
@@ -345,7 +349,7 @@ function ctl(){
   return `<div class="ph"><div><h1>${esc(t('po_title'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(t('po_text'))}</p></div></div>
   <div class="scroll" style="margin-bottom:16px">${PRESETS.map(p=>`<button class="chip" data-pre="${p.k}">${esc(L(p))}</button>`).join('')}</div>
   <div class="studio">
-    <button type="button" id="pvmini" class="pvmini" hidden aria-label="${esc(TF.L5('Shiko fotonë të madhe','Bild gross ansehen','View the picture large','Voir l’image en grand','Vedi l’immagine in grande'))}"></button>
+    <button type="button" id="pvmini" class="pvmini" hidden aria-label="${esc(TF.L5('Shiko foton të zmadhuar','Bild gross ansehen','View the picture large','Voir l’image en grand','Vedi l’immagine in grande'))}"></button>
     <div class="pv card"><div id="pvbox"></div><div class="pvinfo"><span id="pvinfo"></span></div>
       <div class="dl"${window.TF_dlMode==='none'?' hidden':''}><span class="pvread" id="pvread" hidden></span><button class="btn line sm" id="pvbig" hidden>${ico('zin')}${esc(TF.L5('Format më i madh','Grösseres Format','Larger format','Format plus grand','Formato più grande'))}</button>${['png','jpg','pdf','svg'].map((k,i)=>`<button class="btn ${i?'line':''} sm" data-ex="${k}">${ico('download')}${k.toUpperCase()}</button>`).join('')}</div></div>
     <div class="ctl">

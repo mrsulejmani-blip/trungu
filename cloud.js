@@ -5,7 +5,8 @@
 'use strict';
 const CFG=window.TF_CLOUD;const LSK='tf.cloud',MEK='tf.meov';const LANGS=['sq','de','en','fr','it'];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};const put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let lang=LANGS.includes(get('tf.lang'))?get('tf.lang'):'sq';
+const navLang=()=>{try{for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const c=String(l||'').slice(0,2).toLowerCase();if(LANGS.includes(c))return c}}catch(e){}return 'sq'};
+let lang=LANGS.includes(get('tf.lang'))?get('tf.lang'):navLang();
 const W={
  title:['Hyrja','Anmeldung','Sign in','Connexion','Accesso'],
  lead:['Shkruaj kodin e familjes dhe emrin tënd.','Gib den Familiencode und deinen Namen ein.','Enter the family code and your name.','Saisissez le code de la famille et votre nom.','Inserisci il codice della famiglia e il tuo nome.'],
