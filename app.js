@@ -988,6 +988,13 @@ function waText(ids){const lines=[t('wa_head',S.meta.title||('Fisi '+(P(D.root)|
 function askGroups(ids){const sp=D.split||D.root;const m=new Map();[...new Set(ids)].forEach(id=>{const c=chain(id);const i=c.indexOf(sp);const h=i>0?c[i-1]:id;if(!m.has(h))m.set(h,[]);m.get(h).push(id)});
   return [...m.entries()].sort((a,b)=>b[1].length-a[1].length)}
 const waLink=ids=>'https://wa.me/?text='+encodeURIComponent(waText(ids));
+/* Online mit Server: die Frage-Knöpfe machen einen Fragen-Link statt reinen Text (cloud.js setzt TF_qOn) */
+const qLinkOn=()=>!!(window.TF_qOn&&window.TF_qOn());
+const askA=(ids,lbl,cls)=>qLinkOn()?`<button type="button" class="${cls}" data-askm="${esc([...new Set(ids)].join(','))}">${ico('chat')}${esc(lbl)}</button>`:`<a class="${cls}" href="${esc(waLink(ids))}" target="_blank" rel="noopener">${ico('chat')}${esc(lbl)}</a>`;
+/* Was fehlt bei dieser Person (für den Fragen-Link) */
+function qNeed(id){const p=P(id);if(!p)return [];const I=D.issues||{};const r=[];const un=(p.um||0)+(p.uf||0);
+  if(un)r.push({k:'kids',um:p.um||0,uf:p.uf||0});else if((I.unk||[]).includes(id))r.push({k:'kids'});
+  if((I.spouse||[]).includes(id))r.push({k:p.cs!=='martuar'&&kidsOf(id).length?'co':'sp',g:p.g});return r}
 function renderSheet(){const id=S.open,p=P(id);if(!p){closeSheet();return}
   $('#sheetBack').hidden=!S.stack.length;
   const anc=chain(id).slice(1).reverse();const ks=kidsOf(id),sb=siblings(id);const bi=D.br.get(id);
@@ -1029,7 +1036,7 @@ function renderSheet(){const id=S.open,p=P(id);if(!p){closeSheet();return}
   ${kidP?'':`<div class="blk"><h4>${esc(t('p_kids'))} ${ks.length?`<span class="muted">· ${ks.length}</span>`:''}${ks.length?relB:''}</h4><div class="pchips">${ks.map(pchip).join('')}
     ${p.um||p.uf?`<span class="badge">${esc(unnamedText(p))}</span>`:''}${p.unk?`<span class="badge">${esc(t('unk'))}</span>`:''}${p.nok?`<span class="badge ink">${esc(t('nok'))}</span>`:''}
     ${!ks.length&&!p.um&&!p.uf&&!p.unk&&!p.nok?`<span class="muted">${esc(t('nokids'))}</span>`:''}</div>
-    ${S.canWrite&&!p.nok?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn soft sm" data-pa="kids">${ico('plus')}${esc(t('a_kids'))}</button>${hasQ?`<a class="btn wa sm" href="${esc(waLink([id]))}" target="_blank" rel="noopener">${ico('chat')}${esc(t('a_ask'))}</a>`:''}</div>`:''}</div>`}
+    ${S.canWrite&&!p.nok?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px"><button class="btn soft sm" data-pa="kids">${ico('plus')}${esc(t('a_kids'))}</button>${hasQ?askA([id],t('a_ask'),'btn wa sm'):''}</div>`:''}</div>`}
   ${sb.length?`<div class="blk"><h4>${esc(t('p_sibs'))} <span class="muted">· ${sb.length}</span>${relB}</h4><div class="pchips">${sb.map(pchip).join('')}</div></div>`:''}
   ${(()=>{const un=unclesOf(id),co=cousinsOf(id);return (un.length?`<div class="blk"><h4>${esc(L5('Xhaxhallarë, dajallarë, halla dhe teze','Onkel und Tanten','Uncles and aunts','Oncles et tantes','Zii e zie'))} <span class="muted">· ${un.length}</span></h4><div class="pchips">${un.map(pchip).join('')}</div></div>`:'')+
     (co.length?`<div class="blk" id="p_cous"><h4>${esc(L5('Kushërinjtë dhe kushërirat','Cousins und Cousinen','Cousins','Cousins et cousines','Cugini e cugine'))} <span class="muted">· ${co.length}</span></h4><div class="pchips">${co.map((c,i)=>i<8||S.cousAll===id?pchip(c):'').join('')}${co.length>8&&S.cousAll!==id?`<button class="pchip more" data-cousall>${esc(L5(`Shfaqi të gjithë (${co.length})`,`Alle zeigen (${co.length})`,`Show all (${co.length})`,`Tout afficher (${co.length})`,`Mostra tutti (${co.length})`))}</button>`:''}</div></div>`:'')})()}
@@ -1364,15 +1371,15 @@ RV.lidhja_after=v=>{
 /* ---------- Plotësimi ---------- */
 RV.plotesimi=()=>{const g=guard();if(g)return g;const I=D.issues;
   const it=(id,txt,btns)=>`<div class="item" data-item="${esc(id)}">${av(id,42)}<div class="tx"><b data-open="${esc(id)}">${esc(P(id).n)}</b><small>${esc(parentName(id)?t('child_of',parentName(id)):t('rootP'))} · ${esc(t('genS',D.gen.get(id)))} · ${esc(txt)}</small></div><div class="ac">${btns}</div></div>`;
-  const wa=id=>`<a class="btn wa sm" href="${esc(waLink([id]))}" target="_blank" rel="noopener">${ico('chat')}${esc(t('d_ask'))}</a>`;
+  const wa=id=>askA([id],t('d_ask'),'btn wa sm');
   const ro=!S.canWrite;
   const all=[...new Set([...I.unnamed,...I.unk,...I.spouse])];const grp=askGroups(all);
   return `<div class="ph"><div><h1>${esc(t('d_title'))}</h1><p class="muted" style="margin-top:8px;max-width:60ch">${esc(t('d_text'))}</p></div></div>
   <div class="card todo-top"><div class="ringwrap">${ring(D.pct,120,12)}<b class="num" data-count="${D.pct}" data-suf="%">${D.pct}%</b></div>
     <div><div class="lg" style="font-size:15px"><span><b class="num" style="font-family:var(--fd);font-size:28px">${I.unnamed.length}</b>&nbsp;${esc(t('d_unnamed'))}</span><span><b class="num" style="font-family:var(--fd);font-size:28px">${I.unk.length}</b>&nbsp;${esc(t('d_unk'))}</span><span><b class="num" style="font-family:var(--fd);font-size:28px">${I.gender.length}</b>&nbsp;${esc(t('d_gender'))}</span><span><b class="num" style="font-family:var(--fd);font-size:28px">${I.spouse.length}</b>&nbsp;${esc(t('d_spouse'))}</span></div>
-    ${all.length?`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><a class="btn wa" href="${esc(waLink(all))}" target="_blank" rel="noopener">${ico('chat')}${esc(t('d_askAll'))}</a><button class="btn line" id="d_copy">${ico('copy')}${esc(t('d_copy'))}</button></div>`:''}</div></div>
+    ${all.length?`<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px">${askA(all,t('d_askAll'),'btn wa')}<button class="btn line" id="d_copy">${ico('copy')}${esc(t('d_copy'))}</button></div>`:''}</div></div>
   ${grp.length>1?`<div class="card askbr"><h3>${esc(L5('Pyet sipas degës','Fragen pro Ast','Ask by branch','Demander par branche','Chiedi per ramo'))}</h3><p class="muted">${esc(L5('Secili i afërm merr vetëm pyetjet për degën e vet.','So bekommt jeder Verwandte nur die Fragen zu seinem eigenen Ast.','Each relative only gets the questions about their own branch.','Chaque parent ne reçoit que les questions sur sa propre branche.','Ogni parente riceve solo le domande sul proprio ramo.'))}</p>
-    <div class="askbr-l">${grp.map(([h,l])=>`<a class="btn wa sm" href="${esc(waLink(l))}" target="_blank" rel="noopener">${ico('chat')}${esc((P(h)||{}).n||'')} · ${l.length}</a>`).join('')}</div></div>`:''}
+    <div class="askbr-l">${grp.map(([h,l])=>askA(l,`${(P(h)||{}).n||''} · ${l.length}`,'btn wa sm')).join('')}</div></div>`:''}
   ${!D.open?`<div class="empty"><h3>${esc(t('d_done'))}</h3></div>`:''}
   ${I.unnamed.length?`<div class="grp"><h3>${esc(t('d_unnamed'))} <span class="badge">${I.unnamed.length}</span></h3><p>${esc(t('d_unnamedT'))}</p>${I.unnamed.map(id=>it(id,unnamedText(P(id)),(ro?'':`<button class="btn soft sm" data-do="names">${ico('plus')}${esc(t('d_names'))}</button>`)+wa(id))).join('')}</div>`:''}
   ${I.unk.length?`<div class="grp"><h3>${esc(t('d_unk'))} <span class="badge">${I.unk.length}</span></h3><p>${esc(t('d_unkT'))}</p>${I.unk.map(id=>it(id,t('unk'),(ro?'':`<button class="btn soft sm" data-do="names">${ico('plus')}${esc(t('d_names'))}</button><button class="btn line sm" data-do="nok">${esc(t('d_nokids'))}</button>`)+wa(id))).join('')}</div>`:''}
@@ -1664,7 +1671,7 @@ window.TF_startAnim=startAnim;
 
 const hv=location.hash.slice(1);S.view=NAV.includes(hv)?hv:'ballina';
 const start=d=>{if(S.started)return;S.started=true;if(d&&d.v&&NAV.includes(d.v)){S.view=d.v;S.relA=d.relA||'';S.relB=d.relB||'';S.restore=d;if(location.hash.slice(1)!==S.view)history.replaceState(null,'','#'+S.view)}try{renderChrome();renderView(true)}catch(e){console.error(e)}bootData()};
-window.TF={derive,nameKey,closeSheet,exportJSON,kidW,parentName,kidOfLbl,pName,fxBar,commonAnc,spMatches,inLaw,spMember,fuzzyHits,isMinor,blocked,fatherTxt,trText,frEl,dLong,layerOpen,undoAll,askDiscard,qTok,qHit,sunExport,SUNT,famList,navSync,L5,tidy,place,sibPhrase,coGroup,epOf,siblings,upcoming,whenTxt,evTxt,S,AS,spouseOf,spouseFirst,spouseShort,get D(){return D},P,kidsOf,chain,descOf,fullName,fullGen,genit,years,alive,childPhrase,t,esc,norm,get lang(){return lang},saveFile,toast,ico,dialog,closeDlg,pickPerson,confetti,RV,renderView,refresh,go,band,lifeTree,put,del,personForm,openProfile,unnamedText,csLabel,fmtN,ring,countUp,growBars,guard,av,saveMeta,LS,RM,renderChrome};
+window.TF={qNeed,derive,nameKey,closeSheet,exportJSON,kidW,parentName,kidOfLbl,pName,fxBar,commonAnc,spMatches,inLaw,spMember,fuzzyHits,isMinor,blocked,fatherTxt,trText,frEl,dLong,layerOpen,undoAll,askDiscard,qTok,qHit,sunExport,SUNT,famList,navSync,L5,tidy,place,sibPhrase,coGroup,epOf,siblings,upcoming,whenTxt,evTxt,S,AS,spouseOf,spouseFirst,spouseShort,get D(){return D},P,kidsOf,chain,descOf,fullName,fullGen,genit,years,alive,childPhrase,t,esc,norm,get lang(){return lang},saveFile,toast,ico,dialog,closeDlg,pickPerson,confetti,RV,renderView,refresh,go,band,lifeTree,put,del,personForm,openProfile,unnamedText,csLabel,fmtN,ring,countUp,growBars,guard,av,saveMeta,LS,RM,renderChrome};
 const boot=()=>{if(H&&H.ready){try{H.ready(start)}catch(e){start(null)}}else start(null);setTimeout(()=>start(null),1500)};
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 addEventListener('claude:export',e=>{try{e.detail.setRows('#view',[...S.P.values()].map(p=>({[t('fName')]:p.n,[t('fNick')]:p.nk||'',[t('p_parent')]:parentName(p.id),[t('p_gen')]:String(D.gen.get(p.id)||''),[t('fGender')]:p.g==='m'?t('gM'):p.g==='f'?t('gF'):t('gU'),[t('fUnnamed')]:unnamedText(p),[t('p_notes')]:p.nt||''})))}catch(x){}});

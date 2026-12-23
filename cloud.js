@@ -381,6 +381,44 @@ function qShare(l,ql){const TF=window.TF;const url=location.origin+location.path
 let qCache=()=>{};
 window.TF_sheetExtra=p=>SESS&&SESS.role==='admin'&&V5&&!DEMO&&window.TF&&!p.hid&&!window.TF.isMinor(p)?`<button class="btn line sm pf-ask" data-askq="${esc(p.id)}">${window.TF.ico('chat')}${esc(L('ask'))}</button>`:'';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-askq]');if(b){e.preventDefault();askQ(b.dataset.askq)}});
+/* Die alten Frage-Knöpfe (Profil «Pyet familjen», Plotësimi, pro Ast) machen online auch einen Fragen-Link */
+Object.assign(W,{
+ askMany:['{0} pyetje për {1} persona','{0} Fragen zu {1} Personen','{0} questions about {1} people','{0} questions sur {1} personnes','{0} domande su {1} persone'],
+ askT2:['I afërmi merr një lidhje dhe përgjigjet me një prekje. Lidhja s’tregon emra fëmijësh dhe as data lindjeje të të gjallëve.','Der Verwandte bekommt einen Link und antwortet mit einem Tipp. Der Link zeigt keine Kindernamen und keine Geburtsdaten von Lebenden.','The relative gets a link and answers with one tap. The link shows no children’s names and no birth dates of living people.','Le proche reçoit un lien et répond d’un geste. Le lien ne montre ni prénoms d’enfants ni dates de naissance de vivants.','Il parente riceve un link e risponde con un tocco. Il link non mostra nomi di bambini né date di nascita di persone in vita.'],
+ askMax:['Në një lidhje hyjnë deri në 12 pyetje. Të tjerat i pyet me një lidhje tjetër.','In einen Link passen bis zu 12 Fragen. Den Rest fragst du mit einem weiteren Link.','A link holds up to 12 questions. Ask the rest with another link.','Un lien contient jusqu’à 12 questions. Posez les autres avec un autre lien.','Un link contiene fino a 12 domande. Il resto lo chiedi con un altro link.'],
+ askEmpty:['Për këta persona s’ka pyetje që mund të dërgohen.','Zu diesen Personen gibt es keine Fragen, die man schicken kann.','There are no questions to send about these people.','Il n’y a pas de questions à envoyer sur ces personnes.','Non ci sono domande da inviare su queste persone.']});
+Object.assign(QW,{
+ kidsUn:['Si quhen fëmijët që në pemë ende s’kanë emër?','Wie heissen die Kinder, die im Baum noch keinen Namen haben?','What are the names of the children who have no name in the tree yet?','Comment s’appellent les enfants qui n’ont pas encore de nom dans l’arbre ?','Come si chiamano i figli che nell’albero non hanno ancora un nome?'],
+ kid1m:['Si quhet djali që në pemë ende s’ka emër?','Wie heisst der Sohn, der im Baum noch keinen Namen hat?','What is the name of the son who has no name in the tree yet?','Comment s’appelle le fils qui n’a pas encore de nom dans l’arbre ?','Come si chiama il figlio che nell’albero non ha ancora un nome?'],
+ kid1f:['Si quhet vajza që në pemë ende s’ka emër?','Wie heisst die Tochter, die im Baum noch keinen Namen hat?','What is the name of the daughter who has no name in the tree yet?','Comment s’appelle la fille qui n’a pas encore de nom dans l’arbre ?','Come si chiama la figlia che nell’albero non ha ancora un nome?'],
+ spF:['Si quhet bashkëshorti i saj?','Wie heisst ihr Ehemann?','What is her husband’s name?','Comment s’appelle son mari ?','Come si chiama suo marito?'],
+ spM:['Si quhet bashkëshortja e tij?','Wie heisst seine Ehefrau?','What is his wife’s name?','Comment s’appelle sa femme ?','Come si chiama sua moglie?'],
+ coF:['Si quhet babai i fëmijëve të saj?','Wie heisst der Vater ihrer Kinder?','What is the name of her children’s father?','Comment s’appelle le père de ses enfants ?','Come si chiama il padre dei suoi figli?'],
+ coM:['Si quhet nëna e fëmijëve të tij?','Wie heisst die Mutter seiner Kinder?','What is the name of his children’s mother?','Comment s’appelle la mère de ses enfants ?','Come si chiama la madre dei suoi figli?']});
+const KCW=[[['djalë','djem'],['vajzë','vajza'],' pa emër'],[['Sohn','Söhne'],['Tochter','Töchter'],' ohne Namen'],[['son','sons'],['daughter','daughters'],' without a name'],[['fils','fils'],['fille','filles'],' sans nom'],[['figlio','figli'],['figlia','figlie'],' senza nome']];
+const kCnt=(lg,m,f)=>{const w=KCW[Math.max(0,LANGS.indexOf(lg))];const pt=(n,x)=>n?n+' '+x[n===1?0:1]:'';return [pt(m,w[0]),pt(f,w[1])].filter(Boolean).join(', ')+w[2]};
+function qItemsFor(ids,ql){const TF=window.TF;const out=[];
+  [...new Set(ids)].forEach(pid=>{const p=TF.P(pid);if(!p||p.hid||TF.isMinor(p)||!TF.qNeed)return;const wq=qWho(p);const sub=wq.sub?QL(ql,wq.sub[0],wq.sub[1]):'';const base={pid,who:wq.who,sub,kind:'text'};
+    TF.qNeed(pid).forEach(n=>{
+      if(n.k==='kids'){const un=(n.um||0)+(n.uf||0);out.push({...base,k:'kids',q:un===1?QL(ql,n.uf?'kid1f':'kid1m'):un?QL(ql,'kidsUn'):QL(ql,'kids'),cur:un>1?kCnt(ql,n.um,n.uf):''})}
+      else if(n.k==='sp')out.push({...base,k:'sp',q:QL(ql,n.g==='f'?'spF':n.g==='m'?'spM':'sp'),cur:''});
+      else if(n.k==='co')out.push({...base,k:'own',q:QL(ql,n.g==='f'?'coF':'coM'),cur:''})})});
+  return out}
+function askMulti(ids){const TF=window.TF;let ql=TF.lang;let items=qItemsFor(ids,ql);if(!items.length){TF.toast(L('askEmpty'));return}
+  const MAX=12;const ppl=[...new Set(items.map(x=>x.pid))];const one=ppl.length===1;const on=new Set(items.slice(0,MAX).map((_,i)=>i));
+  const head=one?`<div class="aq-p">${TF.av(ppl[0],44)}<span><b>${esc(TF.fullName(TF.P(ppl[0])))}</b><small>${esc(L('askT'))}</small></span></div>`:`<p class="muted"><b>${esc(L('askMany',items.length,ppl.length))}</b><br>${esc(L('askT2'))}</p>`;
+  const sm=x=>[one?'':x.who+(x.sub?' · '+x.sub:''),x.cur].filter(Boolean).join(' · ');
+  const list=()=>items.map((x,i)=>`<label class="aq"><input type="checkbox" data-aqm="${i}"${on.has(i)?' checked':''}><span><b>${esc(x.q)}</b>${sm(x)?`<small>${esc(sm(x))}</small>`:''}</span></label>`).join('');
+  TF.dialog({title:L('ask'),body:`${head}${items.length>MAX?`<p class="muted">${esc(L('askMax'))}</p>`:''}<div class="aqlist" id="aq_list">${list()}</div>
+    <label class="f"><span>${esc(L('askTo'))}</span><input id="aq_to" type="text" maxlength="60"></label>
+    <div class="f"><span>${esc(L('askLang'))}</span><div class="seg wrap" id="aq_l">${LANGS.map(l=>`<button type="button" data-aql="${l}" class="${l===ql?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>`,
+    actions:[{label:TF.t('cancel'),kind:'line'},{label:L('askGo'),icon:'chat',fn:w=>{const sel=items.filter((_,i)=>on.has(i));if(!sel.length){TF.toast(L('askNone'));return false}
+      (async()=>{try{const l=await call('tf_q_create',{p_person:one?ppl[0]:'',p_to:w.querySelector('#aq_to').value.trim(),p_lang:ql,p_items:sel});qShare(l,ql);qCache(null)}catch(e){TF.toast(errText(e))}})();return true}}],
+    onMount:w=>{const lst=w.querySelector('#aq_list');
+      lst.addEventListener('change',e=>{const c=e.target.closest('[data-aqm]');if(!c)return;const i=+c.dataset.aqm;if(c.checked){if(on.size>=MAX){c.checked=false;TF.toast(L('askMax'));return}on.add(i)}else on.delete(i)});
+      w.querySelector('#aq_l').onclick=e=>{const b=e.target.closest('[data-aql]');if(!b)return;ql=b.dataset.aql;items=qItemsFor(ids,ql);w.querySelectorAll('[data-aql]').forEach(x=>x.classList.toggle('on',x===b));lst.innerHTML=list()}}})}
+window.TF_qOn=()=>!!(SESS&&SESS.role==='admin'&&V5&&!DEMO);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-askm]');if(b&&window.TF_qOn()){e.preventDefault();askMulti(b.dataset.askm.split(',').filter(Boolean))}});
 
 /* ---------- Start nach der Anmeldung ---------- */
 const ALLOW={guest:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria'],family:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria','kontribute','statistika','datat']};
@@ -466,12 +504,12 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   function qAdminHTML(){const list=cache.q;const head=`<p class="muted">${esc(L('askT'))}</p><button class="btn sm" id="q_new" style="margin:4px 0 14px">${ico('plus')}${esc(L('q_new'))}</button>`;
     if(!list)return head+'<p class="muted">…</p>';const tk=qTaken();
     if(!list.length)return head+`<p class="muted">${esc(L('q_none'))}</p>`;
-    return head+`<div class="qadm">${list.map(q=>{const st=q.status;const old=st==='open'&&Date.now()-Date.parse(q.at)>7*864e5;const it0=q.items[0]||{};
-      return `<div class="card qa${st==='answered'&&!q.seen?' new':''}" data-qid="${q.id}"><div class="qa-h"><div><b>${esc(it0.who||q.to||'')}</b><small>${esc(L('q_to'))}: ${esc(q.to||'—')} · ${esc(fmt(q.at))}${q.name?` · ${esc(L('q_by'))} ${esc(q.name)}`:''}</small></div><span class="badge${st==='answered'?'':' ink'}">${esc(L('st_'+st))}</span></div>
+    return head+`<div class="qadm">${list.map(q=>{const st=q.status;const old=st==='open'&&Date.now()-Date.parse(q.at)>7*864e5;const it0=q.items[0]||{};const np=new Set(q.items.map(x=>x.pid)).size;const multi=np>1;
+      return `<div class="card qa${st==='answered'&&!q.seen?' new':''}" data-qid="${q.id}"><div class="qa-h"><div><b>${esc(multi?L('askMany',q.items.length,np):it0.who||q.to||'')}</b><small>${esc(L('q_to'))}: ${esc(q.to||'—')} · ${esc(fmt(q.at))}${q.name?` · ${esc(L('q_by'))} ${esc(q.name)}`:''}</small></div><span class="badge${st==='answered'?'':' ink'}">${esc(L('st_'+st))}</span></div>
       ${q.items.map((it,i)=>{const a=qAns(q,i);const key=q.id+':'+i;const ans=!a||!a.v?`<i class="muted">${esc(L('q_wait'))}</i>`:a.v==='yes'?`<b class="qa-y">✓ ${esc(L('a_yes'))}</b>`:a.v==='idk'?`<span class="muted">? ${esc(L('a_idk'))}</span>`:`<b class="qa-n">${esc(a.txt)}</b>`;
-        return `<div class="qa-i"><div><small>${esc(it.q)}</small>${it.cur?`<span class="qa-cur">${esc(it.cur)}</span>`:''}<div>${ans}</div></div>${qApplyOk(it,a)?(tk[key]?`<span class="badge ink">✓ ${esc(L('q_taken'))}</span>`:`<button class="btn sm" data-qtake="${key}">${esc(L('q_take'))}</button>`):''}</div>`}).join('')}
+        return `<div class="qa-i"><div><small>${esc((multi&&it.who?it.who+' · ':'')+it.q)}</small>${it.cur?`<span class="qa-cur">${esc(it.cur)}</span>`:''}<div>${ans}</div></div>${qApplyOk(it,a)?(tk[key]?`<span class="badge ink">✓ ${esc(L('q_taken'))}</span>`:`<button class="btn sm" data-qtake="${key}">${esc(L('q_take'))}</button>`):''}</div>`}).join('')}
       ${old?`<p class="muted qa-rem">${esc(L('q_remind'))}</p>`:''}
-      <div class="qa-a">${it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${st!=='done'?`<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button>`:''}${st!=='done'?`<button class="btn line sm" data-qre="${q.id}">${ico('chat')}${esc(L('q_resend'))}</button>`:''}${st==='open'?`<button class="btn line sm" data-qst="${q.id}:revoked">${ico('x')}${esc(L('q_revoke'))}</button>`:''}</div></div>`}).join('')}</div>`}
+      <div class="qa-a">${!multi&&it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${st!=='done'?`<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button>`:''}${st!=='done'?`<button class="btn line sm" data-qre="${q.id}">${ico('chat')}${esc(L('q_resend'))}</button>`:''}${st==='open'?`<button class="btn line sm" data-qst="${q.id}:revoked">${ico('x')}${esc(L('q_revoke'))}</button>`:''}</div></div>`}).join('')}</div>`}
   function printCodes(codes){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
     const d=f.contentDocument;d.open();d.write(`<!doctype html><meta charset="utf-8"><title>Trungu Familjar</title><body style="font:16px Arial,sans-serif;padding:30px"><h2>Trungu Familjar – ${esc(L('resT'))}</h2><p>${esc(SESS.name||'')} · ${esc(new Date().toLocaleDateString())}</p><ol style="font:22px monospace;line-height:1.8">${codes.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><p>${esc(L('resX'))}</p></body>`);d.close();
     setTimeout(()=>{try{f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)},300)}
