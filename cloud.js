@@ -38,7 +38,7 @@ const W={
  logT:['Çdo ndryshim ruhet këtu. Protokolli nuk mund të fshihet. Me «Kthe mbrapa» rikthehet gjendja e mëparshme.','Jede Änderung wird hier festgehalten. Das Protokoll kann niemand löschen. «Rückgängig» stellt den vorherigen Stand wieder her.','Every change is recorded here. Nobody can delete the log. «Undo» restores the previous state.','Chaque modification est enregistrée ici. Personne ne peut effacer le journal. « Annuler » rétablit l\'état précédent.','Ogni modifica è registrata qui. Nessuno può cancellare il registro. «Annulla» ripristina lo stato precedente.'],
  undo:['Kthe mbrapa','Rückgängig','Undo','Annuler','Annulla'],undone:['U kthye mbrapa','Rückgängig gemacht','Undone','Annulé','Annullato'],
  a_put:['ndryshoi','änderte','changed','a modifié','ha modificato'],a_new:['shtoi','fügte hinzu','added','a ajouté','ha aggiunto'],a_del:['fshiu','löschte','deleted','a supprimé','ha eliminato'],a_meta:['ndryshoi cilësimet','änderte die Einstellungen','changed the settings','a modifié les réglages','ha cambiato le impostazioni'],a_undo:['ktheu mbrapa','machte rückgängig','undid','a annulé','ha annullato'],
- a_other:{access:['pranoi qasjen e','liess zu','allowed access for','a autorisé','ha consentito'],backup:['bëri kopje','sicherte die Daten','backed up the data','a sauvegardé','ha eseguito il backup'],setup:['krijoi aplikacionin','richtete die App ein','set up the app','a configuré l\'app','ha configurato l\'app'],invite:['ftoi admin','lud Admin ein','invited admin','a invité l\'admin','ha invitato l\'admin'],admin_join:['u bë admin','wurde Admin','became admin','est devenu admin','è diventato admin'],admin_remove:['hoqi adminin','entfernte Admin','removed admin','a retiré l\'admin','ha rimosso l\'admin'],pass:['ndryshoi fjalëkalimin','änderte das Passwort','changed the password','a changé le mot de passe','ha cambiato la password'],code:['ndryshoi kodin e familjes','änderte den Familiencode','changed the family code','a changé le code','ha cambiato il codice']},
+ a_other:{access:['pranoi qasjen e','liess zu','allowed access for','a autorisé','ha consentito'],import:['lexoi të dhënat','las die Daten ein','imported the data','a importé les données','ha importato i dati'],backup:['bëri kopje','sicherte die Daten','backed up the data','a sauvegardé','ha eseguito il backup'],setup:['krijoi aplikacionin','richtete die App ein','set up the app','a configuré l\'app','ha configurato l\'app'],invite:['ftoi admin','lud Admin ein','invited admin','a invité l\'admin','ha invitato l\'admin'],admin_join:['u bë admin','wurde Admin','became admin','est devenu admin','è diventato admin'],admin_remove:['hoqi adminin','entfernte Admin','removed admin','a retiré l\'admin','ha rimosso l\'admin'],pass:['ndryshoi fjalëkalimin','änderte das Passwort','changed the password','a changé le mot de passe','ha cambiato la password'],code:['ndryshoi kodin e familjes','änderte den Familiencode','changed the family code','a changé le code','ha cambiato il codice']},
  mainA:['Administrator kryesor','Haupt-Admin','Main admin','Admin principal','Admin principale'],inviteBtn:['Fto një admin të ri','Neuen Admin einladen','Invite a new admin','Inviter un nouvel admin','Invita un nuovo admin'],
  inviteT:['Dërgoja këtë kod personit. Ai e hap aplikacionin, zgjedh «Hyrja për administratorë» → «Kam një ftesë» dhe vendos vetë fjalëkalimin. Kodi vlen 7 ditë.','Schick diesen Code der Person. Sie öffnet die App, wählt «Anmeldung für Admins» → «Ich habe eine Einladung» und setzt selbst ihr Passwort. Der Code gilt 7 Tage.','Send this code to the person. They open the app, choose «Sign in for admins» → «I have an invitation» and set their own password. Valid for 7 days.','Envoyez ce code à la personne. Elle ouvre l\'app, choisit « Connexion admin » → « J\'ai une invitation » et définit son mot de passe. Valable 7 jours.','Invia questo codice alla persona. Apre l\'app, sceglie «Accesso admin» → «Ho un invito» e imposta la propria password. Valido 7 giorni.'],
  remove:['Hiq','Entfernen','Remove','Retirer','Rimuovi'],changePass:['Ndrysho fjalëkalimin tim','Mein Passwort ändern','Change my password','Changer mon mot de passe','Cambia la mia password'],oldpass:['Fjalëkalimi i tanishëm','Aktuelles Passwort','Current password','Mot de passe actuel','Password attuale'],
@@ -77,7 +77,16 @@ const W={
  pcT:['Për Windows dhe Mac','Für Windows und Mac','For Windows and Mac','Pour Windows et Mac','Per Windows e Mac'],
  pcX:['Një skedar i vetëm që hapet në çdo shfletues, edhe pa internet. Vetëm për ta parë – nuk mund të ndryshohet. Mos ia dërgo të huajve: përmban datat e lindjes.','Eine einzige Datei, die in jedem Browser öffnet, auch ohne Internet. Nur zum Ansehen – ändern geht nicht. Bitte nicht an Fremde weitergeben: Sie enthält die Geburtsdaten.','A single file that opens in any browser, even without internet. View only – it cannot be changed. Please do not pass it to strangers: it contains dates of birth.','Un seul fichier qui s\'ouvre dans tout navigateur, même sans internet. Lecture seule – aucune modification. Ne le transmettez pas à des inconnus : il contient les dates de naissance.','Un unico file che si apre in ogni browser, anche senza internet. Solo da guardare – non si può modificare. Non darlo a estranei: contiene le date di nascita.'],
  pcBtn:['Shkarko','Herunterladen','Download','Télécharger','Scarica'],
- share:['Ndaj me WhatsApp','Per WhatsApp teilen','Share via WhatsApp','Partager par WhatsApp','Condividi via WhatsApp'],linkT:['Lidhja për të gjithë','Link für alle','Link for everyone','Lien pour tous','Link per tutti']
+ share:['Ndaj me WhatsApp','Per WhatsApp teilen','Share via WhatsApp','Partager par WhatsApp','Condividi via WhatsApp'],linkT:['Lidhja për të gjithë','Link für alle','Link for everyone','Lien pour tous','Link per tutti'],
+ imp:['Lexo të dhënat','Daten einlesen','Import data','Importer les données','Importa i dati'],
+ impT:['Aplikacioni është gati, por ende pa të dhëna. Zgjidh skedarin me të dhënat e familjes (.json) nga kompjuteri yt.','Die App ist bereit, aber noch ohne Daten. Wähle die Datei mit den Familiendaten (.json) auf deinem Computer.','The app is ready but has no data yet. Choose the file with the family data (.json) on your computer.','L\'application est prête, mais sans données. Choisissez le fichier des données familiales (.json) sur votre ordinateur.','L\'app è pronta ma ancora senza dati. Scegli il file con i dati della famiglia (.json) sul tuo computer.'],
+ impMain:['Të dhënat i lexon vetëm administratori kryesor.','Die Daten liest nur der Haupt-Admin ein.','Only the main admin can import the data.','Seul l\'admin principal peut importer les données.','Solo l\'admin principale può importare i dati.'],
+ impPick:['Zgjidh skedarin','Datei wählen','Choose file','Choisir le fichier','Scegli il file'],
+ impPrev:['{0} anëtarë · {1} foto dhe tekste','{0} Mitglieder · {1} Fotos und Texte','{0} members · {1} photos and texts','{0} membres · {1} photos et textes','{0} membri · {1} foto e testi'],
+ impGo:['Lexo tani','Jetzt einlesen','Import now','Importer maintenant','Importa ora'],
+ impWarn:['Të gjitha të dhënat zëvendësohen me ato të skedarit. Më parë bëhet automatikisht një kopje.','Alle Daten werden durch die Datei ersetzt. Vorher wird automatisch eine Sicherung gemacht.','All data will be replaced by the file. A backup is made automatically first.','Toutes les données seront remplacées par celles du fichier. Une sauvegarde est faite automatiquement avant.','Tutti i dati verranno sostituiti da quelli del file. Prima viene fatto automaticamente un backup.'],
+ impOk:['U lexuan {0} anëtarë.','{0} Mitglieder eingelesen.','{0} members imported.','{0} membres importés.','{0} membri importati.'],
+ e_badfile:['Ky skedar nuk ka të dhëna të familjes.','Diese Datei enthält keine Familiendaten.','This file contains no family data.','Ce fichier ne contient pas de données familiales.','Questo file non contiene dati della famiglia.']
 };
 const L=(k,...a)=>{let s=(W[k]||[k])[LANGS.indexOf(lang)]??W[k][0];a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -89,6 +98,16 @@ let SESS=get(LSK);const tok=()=>SESS&&SESS.token;
 function errText(e){const c=(e&&e.code)||'';return W['e_'+c]?L('e_'+c):c==='forbidden'?L('e_admin'):(c||'Error')}
 function expired(){put(LSK,null);SESS=null;location.reload()}
 async function call(fn,args){try{return await rpc(fn,{p_token:tok(),...(args||{})})}catch(e){if(e.code==='session')expired();throw e}}
+/* Datei einlesen (erste Einrichtung oder Sicherung zurückholen) */
+function badFile(){const e=new Error('badfile');e.code='badfile';return e}
+async function readImport(file){let d;try{d=JSON.parse(await file.text())}catch(e){throw badFile()}
+  if(d&&d.data&&Array.isArray(d.data.persons))d=d.data;
+  if(!d||!Array.isArray(d.persons))throw badFile();
+  const persons=d.persons.filter(p=>p&&typeof p==='object').map(p=>p.data&&typeof p.data==='object'&&!Array.isArray(p.data)&&Object.keys(p).every(k=>k==='id'||k==='data')?{...p.data,id:p.id}:p).filter(p=>p.id);
+  if(!persons.length)throw badFile();
+  const out={persons};if(d.meta&&typeof d.meta==='object'&&!Array.isArray(d.meta))out.meta=d.meta;if(Array.isArray(d.assets))out.assets=d.assets;return out}
+function pickFile(){return new Promise(ok=>{const i=document.createElement('input');i.type='file';i.accept='.json,application/json';i.style.display='none';document.body.appendChild(i);
+  i.onchange=()=>{ok(i.files&&i.files[0]||null);i.remove()};i.oncancel=()=>{ok(null);i.remove()};i.click()})}
 
 /* ---------- Anmeldung ---------- */
 const box=document.createElement('div');box.id='tfLogin';
@@ -121,7 +140,7 @@ function render(msg,good){const m=msg?`<p class="${good?'lg-ok':'lg-err'}" role=
   else if(mode==='invite')box.innerHTML=shell(`<h1>${esc(L('invite'))}</h1>${m}<form id="lg_inv">${field('li_name',L('aname'),'text','autocomplete="username" required')}${field('li_code',L('invcode'),'text','autocomplete="off" required')}${field('li_pass',L('newpass'),'password','autocomplete="new-password" minlength="8" required')}<button class="lg-btn" type="submit">${esc(L('go'))}</button></form><button class="lg-link" data-mode="admin">${esc(L('back'))}</button>`);
   else box.innerHTML=shell(`<h1>${esc(L('setup'))}</h1><p class="lg-lead">${esc(L('setupT'))}</p>${m}<form id="lg_setup">${field('ls_name',L('aname'),'text','autocomplete="username" required')}${field('ls_pass',L('newpass'),'password','autocomplete="new-password" minlength="8" required')}${field('ls_code',L('newcode'),'text','autocomplete="off" minlength="6" required')}<button class="lg-btn" type="submit">${esc(L('go'))}</button></form>`);
   const f=[...box.querySelectorAll('input')].find(i=>!i.value);f&&setTimeout(()=>f.focus(),50)}
-box.addEventListener('click',e=>{const l=e.target.closest('[data-ll]');if(l){lang=l.dataset.ll;put('tf.lang',lang);render();return}
+box.addEventListener('click',e=>{const l=e.target.closest('[data-ll]');if(l){lang=l.dataset.ll;put('tf.lang',lang);IMP?importScreen():render();return}
   const pk=e.target.closest('[data-pick]');if(pk){LG.pick=pk.dataset.pick;mode='sib';render();return}
   const md=e.target.closest('[data-mode]');if(md){mode=md.dataset.mode;render()}});
 function signedIn(r,isSetup){SESS=r;put(LSK,r);if(isSetup)history.replaceState(null,'',location.pathname);boot()}
@@ -175,15 +194,27 @@ window.TF_SHIM={use:n=>Promise.resolve(n==='db'?db:n==='downloads'?(SESS.role===
 /* ---------- Start nach der Anmeldung ---------- */
 const ALLOW={guest:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria'],family:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria','kontribute','statistika','datat']};
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.appendChild(s)})}
+let IMP=false,PEND=null,IMPOK=0;
+function importScreen(msg,good){const main=!!(DATA&&DATA.main);const m=msg?`<p class="${good?'lg-ok':'lg-err'}" role="alert">${esc(msg)}</p>`:'';
+  box.innerHTML=shell(`<h1>${esc(L('imp'))}</h1><p class="lg-lead">${esc(main?L('impT'):L('impMain'))}</p>${m}
+    ${main?(PEND?`<button class="lg-btn" id="imp_go">${esc(L('impGo'))}</button><button class="lg-link" id="imp_pick">${esc(L('impPick'))}</button>`:`<button class="lg-btn" id="imp_pick">${esc(L('impPick'))}</button>`):''}
+    <button class="lg-link" id="imp_out">${esc(L('logout'))}</button>`);
+  box.querySelector('#imp_pick')?.addEventListener('click',async()=>{const f=await pickFile();if(!f)return;
+    try{PEND=await readImport(f);importScreen(L('impPrev',PEND.persons.length,(PEND.assets||[]).length)+' · '+f.name,true)}catch(x){PEND=null;importScreen(errText(x))}});
+  box.querySelector('#imp_go')?.addEventListener('click',async e=>{const b=e.currentTarget;b.disabled=true;b.textContent=L('loading');
+    try{const r=await call('tf_import',{p_data:PEND});PEND=null;IMPOK=r&&r.persons||0;boot()}catch(x){importScreen(errText(x))}});
+  box.querySelector('#imp_out')?.addEventListener('click',async()=>{try{await rpc('tf_logout',{p_token:tok()})}catch(e){}put(LSK,null);location.reload()})}
 async function boot(){
   box.innerHTML=`<div class="lg-wait"><div class="lg-wm">Trungu <b>Familjar</b></div><p>${esc(L('loading'))}</p></div>`;
   try{DATA=await call('tf_data');SESS={...SESS,role:DATA.role,name:DATA.name,main:DATA.main};put(LSK,SESS)}catch(e){if(e.code!=='session'){render(errText(e))}return}
+  if(DATA.role==='admin'&&!(DATA.persons||[]).length){IMP=true;importScreen();return}IMP=false;
   window.TF_navAllow=v=>SESS.role==='admin'||(ALLOW[SESS.role]||ALLOW.guest).includes(v);
   window.TF_dlMode=SESS.role==='guest'?'none':SESS.role==='family'?'limited':'all';
   document.documentElement.dataset.role=SESS.role;
   try{const as=await call('tf_assets_get');window.TF_FILES=window.TF_FILES||{};for(const a of as){if(a.mime==='text/javascript'){(window.TF_SRC=window.TF_SRC||{})[a.name]=a.body;await loadScript(URL.createObjectURL(new Blob([a.body],{type:'text/javascript'})))}else window.TF_FILES['art/'+a.name]=`data:${a.mime};base64,${a.body}`}}catch(e){console.warn('assets',e)}
   for(const s of CFG.scripts)await loadScript(s);
   box.remove();extend();
+  if(IMPOK&&window.TF){window.TF.toast(L('impOk',IMPOK));IMPOK=0}
   if(DATA.person_id&&window.TF){const S2=window.TF.S;if(!S2.me||!S2.P.has(S2.me)){S2.me=DATA.person_id;window.TF.LS.set('me',DATA.person_id)}}
   if(SESS.role==='family')reload().catch(()=>{});
   setInterval(()=>{if(document.visibilityState==='visible')reload().catch(()=>{})},120000);
@@ -239,7 +270,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
       <div class="f" style="display:grid;gap:6px;margin-top:8px"><span class="muted" style="font-size:14px;font-weight:600">${esc(L('invLang'))}</span><div class="seg wrap" id="iv_l">${LANGS.map(l=>`<button data-il="${l}" class="${invLangs.includes(l)?'on':''}" aria-pressed="${invLangs.includes(l)}">${l.toUpperCase()}</button>`).join('')}</div></div>
       <pre class="ivtxt" id="iv_txt">${esc(txt)}</pre>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="iv_wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">${ico('chat')}WhatsApp</a><button class="btn line" id="iv_cp">${ico('copy')}${esc(L('copy'))}</button><button class="btn line" id="iv_img">${ico('download')}${esc(L('img'))}</button></div></div>`}
-    if(tab==='bak'){const list=cache.bak;body=`<p class="muted">${esc(L('bakT'))}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn" id="bk_now">${ico('refresh')}${esc(L('bakNow'))}</button>${list&&list.length?`<button class="btn line" id="bk_dl">${ico('download')}${esc(L('bakDl'))}</button>`:''}</div>`+
+    if(tab==='bak'){const list=cache.bak;body=`<p class="muted">${esc(L('bakT'))}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn" id="bk_now">${ico('refresh')}${esc(L('bakNow'))}</button>${list&&list.length?`<button class="btn line" id="bk_dl">${ico('download')}${esc(L('bakDl'))}</button>`:''}${SESS.main?`<button class="btn line" id="bk_in">${ico('upload')}${esc(L('imp'))}</button>`:''}</div>`+
       (!list?'<p class="muted">…</p>':!list.length?`<p class="muted">${esc(L('bakNone'))}</p>`:`<div class="lgl">${list.map(b=>`<div class="lgi"><div><b>${esc(fmt(b.at))}</b><small>${b.n} ${esc(TF.t('k_members'))}</small></div></div>`).join('')}</div>`)}
     if(tab==='log'){const list=cache.log;body=`<p class="muted">${esc(L('logT'))}</p>`+(!list?`<p class="muted">…</p>`:`<div class="lgl">${list.map(x=>`<div class="lgi"><div><b>${esc(x.who)}</b> ${esc(act(x))} <b>${esc(pname(x)||x.note||'')}</b><small>${esc(fmt(x.at))}${x.note&&x.action!=='invite'?' · '+esc(x.note):''}</small>${diff(x)?`<small class="df">${esc(diff(x))}</small>`:''}</div>${['put','del','meta','undo'].includes(x.action)?`<button class="btn line sm" data-undo="${x.id}">${ico('refresh')}${esc(L('undo'))}</button>`:''}</div>`).join('')}</div>`)}
     if(tab==='logins'){const list=cache.logins;body=!list?'<p class="muted">…</p>':`<div class="lgl">${list.map(x=>`<div class="lgi"><div><b>${esc(x.name||'')}</b> <span class="badge ink">${esc(ROLE[x.role]||x.role)}</span><small>${esc(fmt(x.at))}</small></div></div>`).join('')}</div>`}
@@ -259,6 +290,9 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
     v.querySelector('#iv_cp')?.addEventListener('click',async()=>{try{await navigator.clipboard.writeText(invText(invCode,invLangs));toast(L('copied'))}catch(e){toast(errText(e))}});
     v.querySelector('#iv_img')?.addEventListener('click',async()=>{const b=await invImage(invCode);await TF.saveFile('Trungu Familjar - udhezimi.png',b)});
     v.querySelector('#bk_now')?.addEventListener('click',async e=>{e.currentTarget.disabled=true;try{await call('tf_backup_now');toast(L('ok'));cache.bak=null;load()}catch(x){toast(errText(x))}});
+    v.querySelector('#bk_in')?.addEventListener('click',async()=>{const f=await pickFile();if(!f)return;let d;try{d=await readImport(f)}catch(x){toast(errText(x));return}
+      dialog({title:L('imp'),body:`<p><b>${esc(L('impPrev',d.persons.length,(d.assets||[]).length))}</b></p><p class="muted">${esc(f.name)}</p><p>${esc(L('impWarn'))}</p>`,
+        actions:[{label:L('back'),kind:'line'},{label:L('impGo'),icon:'upload',fn:()=>{(async()=>{try{const r=await call('tf_import',{p_data:d});toast(L('impOk',r.persons));setTimeout(()=>location.reload(),900)}catch(x){toast(errText(x))}})()}}]})});
     v.querySelector('#bk_dl')?.addEventListener('click',async()=>{try{const r=await call('tf_backup_get');const d=new Date(r.at||Date.now());await TF.saveFile(`Trungu Familjar - kopje ${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}.json`,new Blob([JSON.stringify(r.data||{},null,1)],{type:'application/json'}))}catch(x){toast(errText(x))}});
     v.querySelectorAll('[data-undo]').forEach(b=>b.onclick=async()=>{b.disabled=true;try{await call('tf_undo',{p_log:+b.dataset.undo});await reload();toast(L('undone'));cache.log=null;load()}catch(e){toast(errText(e));b.disabled=false}});
     v.querySelectorAll('[data-rm]').forEach(b=>b.onclick=async()=>{try{await call('tf_admin_remove',{p_id:b.dataset.rm});cache.admins=null;load()}catch(e){toast(errText(e))}});
