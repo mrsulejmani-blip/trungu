@@ -72,6 +72,7 @@ function cropDlg(src,done){const img=new Image();img.onload=()=>{const Dz=260,w=
       cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomTo(z*(e.deltaY<0?1.1:0.9),e.clientX-r.left,e.clientY-r.top)},{passive:false})}})};img.src=src}
 
 /* ---------- Auswahl der Personen ---------- */
+const coIn=(root,set)=>root&&root!=='*'&&TF.coGroup&&!TF.epOf(root)?TF.coGroup(root).filter(x=>x!==root&&P(x)&&set.has(x)):[];
 function scopeSet(){
   const d=D();let root=d.root;const set=new Set();
   const allFrom=id=>{set.add(id);kidsOf(id).forEach(allFrom)};
@@ -85,7 +86,7 @@ function scopeSet(){
   const fm=O.fam&&O.fam!=='all'?TF.norm(O.fam).slice(0,6):'';
   if(fm||O.alive){const eff=id=>{let p=P(id),n=0;while(p&&n<40){if(p.ln)return p.ln;p=P(p.p);n++}return ''};const ok=id=>(!fm||TF.norm(eff(id)).startsWith(fm))&&(!O.alive||TF.alive(P(id)));
     const keep=new Set();const rec=id=>{let k=ok(id);for(const c of kidsOf(id))if(set.has(c)&&rec(c))k=true;if(k)keep.add(id);return k};
-    (root==='*'?d.roots:[root]).forEach(r=>{if(set.has(r))rec(r)});for(const id of [...set])if(!keep.has(id))set.delete(id);if(root!=='*')set.add(root)}
+    const co0=root!=='*'&&TF.coGroup&&!TF.epOf(root)?TF.coGroup(root).filter(x=>x!==root&&P(x)):[];(root==='*'?d.roots:[root,...co0]).forEach(r=>{if(set.has(r))rec(r)});for(const id of [...set])if(!keep.has(id))set.delete(id);if(root!=='*'){set.add(root);co0.forEach(x=>set.add(x))}}
   return {set,root};
 }
 const labelNoSp=p=>{const k=O.spouses;O.spouses=false;const n=label(p);O.spouses=k;return n};
@@ -211,7 +212,7 @@ function gens(set,T){
 function listL(set,root,T,ratio){
   const d=D();const lines=[];const g0=root==='*'?1:d.gen.get(root);
   const walk=id=>{const p=P(id);lines.push({id,dep:d.gen.get(id)-g0,t:label(p)+(yearsOf(p)?'  '+yearsOf(p):'')});kidsIn(id,set).forEach(walk)};
-  (root==='*'?d.roots.filter(r=>set.has(r)):[root]).forEach(walk);
+  (root==='*'?d.roots.filter(r=>set.has(r)):[root,...coIn(root,set)]).forEach(walk);
   const fs=26,lh=40,colW=760;let cols=Math.max(1,Math.round(Math.sqrt(lines.length*lh*ratio/colW)));cols=Math.min(cols,8);
   const per=Math.ceil(lines.length/cols);
   return {kind:'list',w:cols*colW,h:per*lh,lines,per,colW,lh,fs};
@@ -268,11 +269,12 @@ function contentSVG(C,T,photos){
   }else if(C.kind==='fan'){
     o+=`<g transform="translate(${C.cx} ${C.cy})">`+C.arcs.map(a=>`<path d="${a.d}" fill="${a.fill}" fill-opacity="${a.op}" stroke="${T.bg}" stroke-width="3"/>`).join('');
     o+=C.labels.map(l=>`<text transform="${l.tr}" text-anchor="middle" dominant-baseline="central" font-size="${l.fs.toFixed(1)}" font-weight="700" fill="${l.light&&T.bg!=='#141414'&&T.bg!=='#0F0F10'&&T.bg!=='#26211D'&&T.bg!=='#10291F'?T.ink:T.lbl}">${esc(l.t)}</text>`).join('');
-    if(C.chainTop.length){const ct=C.chainTop.map(id=>label(P(id))).join('  ›  ');o+=`<text y="${C.full?C.R0*0.55:-C.R0*0.62}" text-anchor="middle" font-size="${Math.min(30,C.R0*0.13)}" fill="${T.bg}" opacity="0.85">${esc(ct.length>40?ct.slice(-40):ct)}</text>`}
+    let chainTxt='';if(C.chainTop.length){const top=C.chainTop[0],co=TF.coGroup&&!TF.epOf(top)?TF.coGroup(top).filter(x=>x!==top&&P(x)):[];const ct=[[top,...co].map(id=>label(P(id))).join(' · '),...C.chainTop.slice(1).map(id=>label(P(id)))].join('  ›  ');chainTxt=`<text y="${C.full?C.R0*0.55:-C.R0*0.62}" text-anchor="middle" font-size="${Math.min(30,C.R0*0.13)}" fill="${T.bg}" opacity="0.9">${esc(ct.length>48?ct.slice(-48):ct)}</text>`}
     const rn=C.root==='*'?(TF.S.meta.village||''):label(P(C.root));
     if(C.full&&T.ring){const R=C.R+C.R*0.035,R2=C.R+C.R*0.07;o+=`<circle r="${R}" fill="none" stroke="#B8923A" stroke-width="${C.R*0.004}"/><circle r="${R2}" fill="none" stroke="#B8923A" stroke-width="${C.R*0.012}" stroke-dasharray="0 ${(C.R*0.03).toFixed(1)}" stroke-linecap="round"/>`;for(let k=0;k<24;k++){const an=k*Math.PI/12;const x=(R+R2)/2*Math.cos(an),y=(R+R2)/2*Math.sin(an),z=C.R*0.012;o+=`<path d="M${(x-z).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y-z).toFixed(1)}L${(x+z).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y+z).toFixed(1)}Z" fill="#7A1424" transform="rotate(${k*15} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}}
     o+=C.full?`<circle r="${C.R0-12}" fill="${T.acc}"/><text text-anchor="middle" dominant-baseline="central" font-size="${Math.min(56,C.R0*0.32)}" font-weight="700" fill="${T.bg}" font-family='${T.tfont}'>${esc(rn)}</text>`
       :`<path d="M${-(C.R0-12)} 0A${C.R0-12} ${C.R0-12} 0 0 1 ${C.R0-12} 0Z" fill="${T.acc}"/><text y="${-C.R0*0.32}" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(52,C.R0*0.26)}" font-weight="700" fill="${T.bg}" font-family='${T.tfont}'>${esc(rn)}</text>`;
+    o+=chainTxt;
     o+='</g>';
   }else if(C.kind==='gens'){
     for(const r of C.rows){if(r.type==='h')o+=`<text x="0" y="${r.y+C.fs}" font-size="${C.fs*1.45}" font-weight="700" fill="${T.acc}" font-family='${T.tfont}'>${esc(r.label)}</text><text x="${C.w}" y="${r.y+C.fs}" text-anchor="end" font-size="${C.fs*0.85}" fill="${T.muted}">${r.n}</text><rect x="0" y="${r.y+C.fs*1.75}" width="${C.w}" height="2.5" fill="${T.line}"/>`;
@@ -288,7 +290,7 @@ async function blobPhotos(){const out={};if(!O.photos)return out;const {set}=sco
   return out}
 function build(photos={}){FANCAP=null;
   const T0=TPL[O.tpl]||TPL.pema;const T={cline:T0.line,pill:T0.node,pillInk:T0.nodeInk||T0.ink,pillLine:T0.stroke,halo:T0.bg,rad:T0.ink,...T0};const F=FMT[O.fmt]||FMT.a3l;const {set,root}=scopeSet();
-  const d=D();const roots=root==='*'?d.roots.filter(r=>set.has(r)):[root];
+  const d=D();const roots=root==='*'?d.roots.filter(r=>set.has(r)):[root,...coIn(root,set)];
   const ratio=F.w?F.w/F.h:1.4;
   if(O.lay==='ring'&&O.scope==='line'){O.lay=(TPL[O.tpl]||{}).lay&&TPL[O.tpl].lay!=='ring'?TPL[O.tpl].lay:'crown'}
   let ringIds=null,elders=[];

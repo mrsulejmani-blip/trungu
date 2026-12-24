@@ -330,7 +330,7 @@ async function startDemo(){box.innerHTML=`<div class="lg-wait"><div class="lg-wm
   try{if(!window.TF_DEMO)await loadScript(CFG.demo||'demo.js')}catch(e){render(L('e_net'));return}
   const D=window.TF_DEMO;DEMO=true;DATA={role:'guest',name:'',main:false,meta:D.meta,persons:D.persons,zerat:D.zerat||[],me:D.me,me_how:'own'};
   SESS={role:'guest',demo:true,name:L('demoWho')};window.TF_BOOKTXT=D.book;
-  window.TF_navAllow=v=>['ballina','pema','anetaret','lidhja','posteri','libri','statistika','datat'].includes(v);window.TF_dlMode='none';
+  window.TF_navAllow=v=>['ballina','pema','anetaret','lidhja','posteri','libri','statistika','datat','kuizi','udhetimi'].includes(v);window.TF_dlMode='none';
   document.documentElement.dataset.role='guest';document.documentElement.dataset.demo='1';
   for(const s of CFG.scripts)await loadScript(s);box.remove();extend();
   if(window.TF){const S2=window.TF.S;S2.me=D.me;S2.meHow='own';S2.meGuess='';if(S2.loaded)try{window.TF.renderChrome();window.TF.renderView(false)}catch(e){}}
@@ -478,7 +478,7 @@ window.TF_qSend=(items,o)=>{if(!window.TF_qOn())return;(async()=>{try{const l=aw
 document.addEventListener('click',e=>{const b=e.target.closest('[data-askm]');if(b&&window.TF_qOn()){e.preventDefault();askMulti(b.dataset.askm.split(',').filter(Boolean))}});
 
 /* ---------- Start nach der Anmeldung ---------- */
-const ALLOW={guest:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria'],family:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria','kontribute','plotesimi','statistika','datat']};
+const ALLOW={guest:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria','kuizi','udhetimi'],family:['ballina','pema','anetaret','lidhja','posteri','libri','rreth','llogaria','kontribute','plotesimi','statistika','datat','kuizi','udhetimi']};
 function loadScript(src){return new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.body.appendChild(s)})}
 let IMP=false,PEND=null,IMPOK=0;
 function importScreen(msg,good){const main=!!(DATA&&DATA.main);const m=msg?`<p class="${good?'lg-ok':'lg-err'}" role="alert">${esc(msg)}</p>`:'';

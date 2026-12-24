@@ -35,6 +35,8 @@ function chkMineHTML(){const a=(window.TF_chkMine?window.TF_chkMine():[]).slice(
     return `<li><span class="cm-w">${esc(what)}</span><span class="cm-s ${cl}">${esc(tx)}</span>${s.reply?`<span class="cm-r">${esc(s.reply)}</span>`:''}</li>`};
   return `<section class="chkmine"><h3>${esc(L5('Dërgesat e tua','Deine Vorschläge','Your suggestions'))}</h3><p class="muted">${esc(L5('Vetëm ato që dërgove nga ky telefon.','Nur was du von diesem Gerät gesendet hast.','Only what you sent from this device.'))}</p><ul>${a.map(row).join('')}</ul></section>`}
 const IC={
+  kuizi:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 0 1 5 .9c0 1.7-2.5 2.1-2.5 3.6"/><path d="M12 17.2v.1"/>',
+  udhetimi:'<path d="M5 19c2-6 5-9 9-11"/><path d="m12 6 3 1.5L13.5 10"/><circle cx="5" cy="19" r="2"/><circle cx="18" cy="6" r="2.5"/>',
   admini:'<path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.2 7.5 9.5 4.3-1.3 7.5-4.9 7.5-9.5V6Z"/><path d="m9 12 2.2 2.2L15.5 10"/>',
   llogaria:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>',
   logout:'<path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/>',
@@ -143,8 +145,16 @@ function siblings(id){const p=P(id);if(!p)return [];const pp=epOf(id);if(pp)retu
 function unclesOf(id){const pp=epOf(id);return pp?siblings(pp):[]}
 function cousinsOf(id){return unclesOf(id).flatMap(u=>kidsOf(u))}
 function initials(n){const w=String(n||'?').trim().split(/\s+/);return (w[0][0]+(w[1]?w[1][0]:'')).toUpperCase()}
+/* Platzhalter-Zeichnung (keine Gesichtszüge), fest aus der Kennung berechnet */
+function avDraw(id,p,kid){let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;const pick=a=>a[(h=(h*1103515245+12345)>>>0)%a.length];
+  const skin=pick(['#f1c8a5','#e6b48f','#d9a07a','#c98d66','#f3d2b6']),hair=pick(['#2b1d16','#4a2f22','#6b4630','#1d1a18','#8a6a4d']),cloth=pick(['#7a1424','#2f5d62','#5a4a8a','#9a6b2f','#3d6b3f','#8a3e5c','#355c8a']);
+  const old=!kid&&p&&(p.dy||p.dd||(p.by&&new Date().getFullYear()-(+p.by)>65));const hr=old?pick(['#bdb6ae','#d8d2ca','#9e978f']):hair;const f=p&&p.g==='f';const r=kid?15:17;const cy=kid?40:37;
+  const hairEl=f?`<path d="M${50-r-4} ${cy+4}C${50-r-6} ${cy-r-8} ${50+r+6} ${cy-r-8} ${50+r+4} ${cy+4}L${50+r+6} ${cy+r+14}L${50-r-6} ${cy+r+14}Z" fill="${hr}"/>`:`<path d="M${50-r-1} ${cy-2}C${50-r} ${cy-r-6} ${50+r} ${cy-r-6} ${50+r+1} ${cy-2}C${50+r-4} ${cy-r+3} ${50-r+4} ${cy-r+3} ${50-r-1} ${cy-2}Z" fill="${hr}"/>`;
+  return `<svg class="avsvg" viewBox="0 0 100 100" aria-hidden="true"><rect width="100" height="100" fill="${pick(['#f6efe2','#efe6f3','#e6f0ee','#f3ece0','#eaeef6'])}"/>${f?hairEl:''}<path d="M${kid?24:18} 100C${kid?24:18} ${kid?72:70} ${kid?36:34} ${kid?62:60} 50 ${kid?62:60}S${kid?76:82} ${kid?72:70} ${kid?76:82} 100Z" fill="${cloth}"/><rect x="${50-5}" y="${cy+r-4}" width="10" height="10" fill="${skin}"/><circle cx="50" cy="${cy}" r="${r}" fill="${skin}"/>${f?'':hairEl}</svg>`}
+window.TF_avDraw=avDraw;
 function av(id,size){const p=P(id)||{};const c=p.g==='f'?'f':p.g==='m'?'':'u';const s=size?` style="--s:${size}px"`:'';
-  return `<span class="av ${c}"${s}>${esc(initials(p.n))}${p.ph?`<img src="/_blob/${encodeURIComponent(p.ph)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`}
+  if((size||46)>=40&&!p.ph)return `<span class="av ${c} drw"${s} title="${esc(L5('Vizatim, jo foto','Zeichnung, kein Foto','Drawing, not a photo'))}">${avDraw(id,p,p.hid||isMinor(p))}</span>`;
+  return `<span class="av ${c}"${s}>${esc(initials(p.n))}${p.ph&&!p.hid?`<img src="/_blob/${encodeURIComponent(p.ph)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`}
 function years(p){if(!p)return '';const b=p.bd?p.bd.slice(0,4):p.by,d=p.dd?p.dd.slice(0,4):p.dy;if(b&&d)return b+'–'+d;if(p.dec&&!d)return b?b+'–?':'';if(b)return ({sq:'l. ',de:'geb. ',en:'b. ',fr:p.g==='f'?'née en ':p.g==='m'?'né en ':'né(e) en ',it:'n. '}[lang]||'')+b;if(d)return ({sq:'v. ',de:'gest. ',en:'d. ',fr:'déc. ',it:'m. '}[lang]||'')+d;return ''}
 function subline(id){const p=P(id);const a=[];if(p.nk)a.push('«'+p.nk+'»');const y=years(p);if(y)a.push(y);return a.join(' · ')}
 function parentName(id){const pp=epOf(id);return pp&&P(pp)?P(pp).n:''}
@@ -352,7 +362,7 @@ function pickPerson({title,exclude=new Set(),none,onPick,onCancel,spouses=true,n
 /* ---------- Rahmen: Menü, Suche, Sprache ---------- */
 const OFF=window.TF_OFFLINE||null;const AS=p=>(window.TF_FILES&&window.TF_FILES[p])||p;window.TF_AS=AS;
 if(window.TF_CHECK)document.documentElement.classList.add('tfcheck');
-const NAV0=['ballina','pema','anetaret','lidhja','dergo','posteri','libri','plotesimi','kontribute','importo','statistika','datat','rreth','cilesimet',...(window.TF_CLOUD?['llogaria','admini']:[])].filter(v=>OFF?!['kontribute','importo','cilesimet'].includes(v):v!=='dergo').filter(v=>!window.TF_CHECK||['ballina','pema','anetaret'].includes(v));
+const NAV0=['ballina','pema','anetaret','lidhja','dergo','posteri','libri','kuizi','udhetimi','plotesimi','kontribute','importo','statistika','datat','rreth','cilesimet',...(window.TF_CLOUD?['llogaria','admini']:[])].filter(v=>OFF?!['kontribute','importo','cilesimet'].includes(v):v!=='dergo').filter(v=>!window.TF_CHECK||['ballina','pema','anetaret'].includes(v));
 const MORE0=NAV0.filter(v=>!['ballina','pema','anetaret','lidhja'].includes(v));const NAV=[],MORE=[];
 const navOK=v=>!window.TF_navAllow||window.TF_navAllow(v);
 const navVis=v=>!(window.TF_navHide&&window.TF_navHide(v));
@@ -604,7 +614,7 @@ function heroHTML(total,title){
     <p class="h-meta">${esc(t('h_meta',fmtN(total),D.maxGen))}</p>
     <button type="button" class="whois" id="h_who">${ico('rreth')}<span>${esc(L5('Kush jemi ne?','Wer sind wir?','Who are we?','Qui sommes-nous ?','Chi siamo?'))}</span></button>
     ${myLineHTML()}
-    <div class="cta"><button class="btn" data-go="pema">${ico('pema')}${esc(t('openTree'))}</button><button class="btn line" data-go="libri">${ico('libri')}${esc(t('nav_libri'))}</button><button class="btn line" data-go="posteri">${ico('posteri')}${esc(t('nav_posteri'))}</button><button class="btn line" data-go="lidhja">${ico('lidhja')}${esc(t('findRel'))}</button></div>
+    <div class="cta"><button class="btn" data-go="pema">${ico('pema')}${esc(t('openTree'))}</button><button class="btn line" data-go="libri">${ico('libri')}${esc(t('nav_libri'))}</button><button class="btn line" data-go="posteri">${ico('posteri')}${esc(t('nav_posteri'))}</button><button class="btn line" data-go="lidhja">${ico('lidhja')}${esc(t('findRel'))}</button>${window.TF_CHECK?'':`<button class="btn line" data-go="kuizi">${ico('kuizi')}${esc(t('nav_kuizi'))}</button><button class="btn line" data-go="udhetimi">${ico('udhetimi')}${esc(t('nav_udhetimi'))}</button>`}</div>
   </div>
   <div class="h-tree${anim?' anim':''}" id="htree" role="img" aria-label="${esc(t('h_tree'))}">
     <div class="sway"><img class="t-light" src="${AS('art/poster_oak.jpg')}" alt="" decoding="async"><img class="t-dark" src="${AS('art/tree_gold_hero.jpg')}" alt="" decoding="async">${lab}</div>
@@ -767,11 +777,16 @@ function sunSVG(){const au=sunAuto();const MCAP=!SUN_EXP&&innerWidth<760?11*1024
       // Beschriftung
       const rs=tpl==='stern'?(r0+Math.min(RW,r1-r0)*.5+5):r0+4;const w=span*rs;const room=r1-rs-6;const tc=tpl==='blute'||tpl==='filigran'||tpl==='jahresringe'?txtCol:(dead?'var(--ink)':(tpl==='sonnenrad'||tpl==='facher')?ctCol(col,op):txtCol);
       const rm=(r0+Math.min(r1,r0+RW))/2;
-      if(!leaf&&span*rm>RW*1.9&&tpl!=='stern'){const fs=Math.min(Math.max(17,MCAP),RW*.34);let nm=lbl(k);const mx=Math.floor(span*rm*.92/(fs*.56));if(nm.length>mx)nm=nm.slice(0,Math.max(1,mx-1))+'…';
+      if(!leaf&&span*rm>RW*1.9&&tpl!=='stern'){let fs=Math.min(Math.max(17,MCAP),RW*.34);let nm=lbl(k);const room2=span*rm*.92;let mx=Math.floor(room2/(fs*.56));
+        if(SUN_EXP&&nm.length>mx){/* Druck: lieber kleiner und ganz, sonst nur der Vorname, nie «…» */const f2=room2/(nm.length*.56);if(f2>=fs*.62)fs=f2;else{nm=(P(k)||{}).n||nm;fs=Math.min(fs,room2/(nm.length*.56))}mx=nm.length}
+        if(nm.length>mx)nm=nm.slice(0,Math.max(1,mx-1))+'…';
         const lo=Math.sin(mid)>0.05;const id2='sp'+(pi++);const ra=rm-fs*.35*(lo?-1:1);defs+=`<path id="${id2}" d="${lo?`M${P2(ra,a+span)}A${ra} ${ra} 0 ${span>Math.PI?1:0} 0 ${P2(ra,a)}`:`M${P2(ra,a)}A${ra} ${ra} 0 ${span>Math.PI?1:0} 1 ${P2(ra,a+span)}`}"/>`;
         txt+=`<text class="sunlbl" style="font-size:${fs.toFixed(1)}px;fill:${tc}"><textPath href="#${id2}" startOffset="50%" text-anchor="middle">${esc(nm)}</textPath></text>`}
-      else{const fs=Math.min(Math.max(leaf?14:15,MCAP),Math.max(2.6,w*.8));let nm=lbl(k);const mx=Math.max(2,Math.floor(room/(fs*.56)));if(nm.length>mx)nm=nm.slice(0,mx-1)+'…';const deg=mid*180/Math.PI;const flip=Math.cos(mid)<-1e-6;
-        txt+=`<text class="sunlbl" transform="rotate(${deg.toFixed(2)}) translate(${rs.toFixed(1)} 0)${flip?' rotate(180)':''}" text-anchor="${flip?'end':'start'}" dominant-baseline="central" style="font-size:${fs.toFixed(2)}px;fill:${tc}">${esc(nm)}</text>`}
+      else{let fs=Math.min(Math.max(leaf?14:15,MCAP),Math.max(2.6,w*.8));let nm=lbl(k);let rx=rs;
+        if(SUN_EXP&&tpl!=='stern'){/* Druck: ganze Namen, kein «…»; Schrift passt sich dem Platz an (Blätter bis zum äusseren Rand) */const R=leaf?r1-7:r1-4,f0=fs;const fit=n=>Math.min(14,.8*span*R/(1+.8*span*n*.56),(R-rs)/(n*.56));let f=fit(nm.length);
+          if(f<f0*.62){const sh=(P(k)||{}).n||nm;nm=sh;f=fit(sh.length)}fs=Math.max(1.2,f);rx=leaf?Math.max(rs,R-nm.length*.56*fs):rs}
+        else{const mx=Math.max(2,Math.floor(room/(fs*.56)));if(nm.length>mx)nm=nm.slice(0,mx-1)+'…'}const deg=mid*180/Math.PI;const flip=Math.cos(mid)<-1e-6;
+        txt+=`<text class="sunlbl" transform="rotate(${deg.toFixed(2)}) translate(${rx.toFixed(1)} 0)${flip?' rotate(180)':''}" text-anchor="${flip?'end':'start'}" dominant-baseline="central" style="font-size:${fs.toFixed(2)}px;fill:${tc}">${esc(nm)}</text>`}
       if(!leaf)rec(k,a,a+span,d+1);
       a+=span});
     const un=filtOn()||d>=maxD?0:(p.um||0)+(p.uf||0);
@@ -1098,7 +1113,7 @@ function renderSheet(){const id=S.open,p=P(id);if(!p){closeSheet();return}
     <div class="tags"><span class="badge ink">${esc(t('gen',D.gen.get(id)))}</span>${bi!=null?`<span class="badge">${esc(t('p_branch'))}${lang==='fr'?'\u00a0:':':'} ${esc(brName(bi))}</span>`:''}${isMe?`<span class="badge">${ico('star','ico" style="width:13px;height:13px')}${esc(meW||t('me'))}</span>`:''}</div>
     ${anc.length?`<div class="lineage" aria-label="${esc(t('p_line'))}">${anc.map(a=>`<button data-open="${esc(a)}">${esc(P(a).n)}</button><i>◆</i>`).join('')}<b>${esc(p.n)}</b></div>`:''}
   </div>
-  <div class="pf-acts" style="grid-template-columns:repeat(${act.length},minmax(0,1fr))">${act.join('')}</div>${canFx&&window.TF_qCheck?`<button class="btn big pfchk" data-chk="${esc(id)}">${ico('edit')}${esc(L5('Diçka nuk është në rregull?','Stimmt etwas nicht?','Something not right?'))}</button>`:''}${window.TF_sheetExtra?window.TF_sheetExtra(p):''}
+  <div class="pf-acts" style="grid-template-columns:repeat(${act.length},minmax(0,1fr))">${act.join('')}</div>${window.TF_portrait?window.TF_portrait(p):''}${canFx&&window.TF_qCheck?`<button class="btn big pfchk" data-chk="${esc(id)}">${ico('edit')}${esc(L5('Diçka nuk është në rregull?','Stimmt etwas nicht?','Something not right?'))}</button>`:''}${window.TF_sheetExtra?window.TF_sheetExtra(p):''}
   <div class="blk"><h4>${esc(t('p_data'))}</h4><dl class="kv">
     <dt>${esc(t('p_gen'))}</dt><dd>${D.gen.get(id)}</dd>
     <dt>${esc(t('fGender'))}</dt><dd>${esc(p.g==='m'?t('gM'):p.g==='f'?t('gF'):t('gU'))}</dd>

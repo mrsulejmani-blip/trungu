@@ -11,7 +11,7 @@ window.TF_T = {
   st_sonnenrad:['Rrota e diellit','Sonnenrad'], st_facher:['Freskorja','Fächer'], st_blute:['Lulja','Blüte'], st_stern:['Qielli me yje','Sternenhimmel'], st_jahresringe:['Unazat e vjetëve','Jahresringe'], st_filigran:['Filigrani','Filigran'],
   st_zoom:['Zmadho degën','Ast vergrössern'], st_prof:['Profili','Profil'],
   nav_ballina:['Ballina','Start'], nav_pema:['Pema','Baum'], nav_anetaret:['Anëtarët','Mitglieder'], nav_lidhja:['Lidhja','Verwandtschaft'],
-  nav_plotesimi:['Plotësimi','Ergänzen'], nav_datat:['Datat','Geburts- und Gedenktage'], nav_statistika:['Statistika','Statistik'], nav_cilesimet:['Cilësimet','Einstellungen'],
+  nav_plotesimi:['Plotësimi','Ergänzen'], nav_datat:['Datat','Geburts- und Gedenktage'], nav_statistika:['Statistika','Statistik'], nav_kuizi:['Kuizi i familjes','Familien-Quiz'], nav_udhetimi:['Udhëtimi ynë','Unsere Reise'], nav_cilesimet:['Cilësimet','Einstellungen'],
   nav_posteri:['Fotoja e pemës','Familienbild'], nav_libri:['Libri','Buch'], nav_kontribute:['Kontribute','Beiträge'], nav_rreth:['Rreth nesh','Über uns'],
   more:['Më shumë','Mehr'], add:['Shto','Hinzufügen'], searchPh:['Kërko një emër…','Namen suchen…'],
   me:['Unë','Ich'], meChoose:['Zgjidh veten','Mich auswählen'], meNot:['Kush je ti?','Wer bist du?'],
