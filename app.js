@@ -158,7 +158,7 @@ function avAge(id,p){const now=new Date().getFullYear();const b=+(p.bd?String(p.
   if(b)return Math.max(0,(d||(alive(p)?now:Math.min(now,b+75)))-b);
   if(D._mxg==null){let m=1;for(const v of D.gen.values())if(v>m)m=v;D._mxg=m}const g=D.gen.get(id)||D._mxg;let a=Math.max(8,Math.min(85,22+(D._mxg-g)*26));if(!alive(p))a=Math.max(a,70);if(p.hid||isMinor(p))a=Math.min(a,12);return a}
 function avPick(id,p){if(p.g!=='m'&&p.g!=='f')return -1;const a=avAge(id,p),m=p.g==='m';
-  const B=m?[[78,[1,2]],[68,[2,3,1]],[58,[4,3]],[48,[5,4]],[38,[6,5]],[28,[7,6]],[18,[8,7]],[13,[8,17]],[9,[17]],[0,[19]]]:[[78,[9,10]],[68,[10,9,11]],[58,[11,12]],[48,[12,13]],[38,[13,14]],[28,[14,15]],[18,[15,16]],[13,[16,18]],[9,[18]],[0,[20]]];
+  /* Gewählt: pro Altersstufe ein Bild für Männer und eines für Frauen (0-12, 13-24, 25-35, 36-49, 50-69, ab 70) */const B=m?[[70,[4]],[50,[5]],[36,[6]],[25,[7]],[13,[8]],[0,[17]]]:[[70,[10]],[50,[12]],[36,[13]],[25,[14]],[13,[15]],[0,[18]]];
   const l=B.find(x=>a>=x[0])[1];let h=0;for(const ch of String(id))h=(h*31+ch.charCodeAt(0))>>>0;return l[h%l.length]-1}
 window.TF_AVPICK=avPick;window.TF_avFake=(q,size)=>{const k=avPick(q.id,q);return k<0?'':`<span class="av ${q.g==='f'?'f':''} drw pnt" style="--s:${size}px"><img src="${AVIMG[k]}" alt="" draggable="false">${size>=90?`<i class="pntb">${esc(L5('Pikturë','Gemalt','Painting'))}</i>`:''}</span>`};
 function av(id,size){const p=P(id)||{};const c=p.g==='f'?'f':p.g==='m'?'':'u';const s=size?` style="--s:${size}px"`:'';
