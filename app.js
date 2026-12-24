@@ -6,12 +6,24 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('tf.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tf.'+k,JSON.stringify(v))}catch(e){}}};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const L5=(...a)=>a[LI[lang]]??a[1];const LANGS=['sq','de','en','fr','it'],LSEL=['sq','de','en'],LI={sq:0,de:1,en:2,fr:3,it:4},LNAME={sq:'Shqip',de:'Deutsch',en:'English',fr:'Français',it:'Italiano'},LOC={sq:'sq-AL',de:'de-CH',en:'en-GB',fr:'fr-CH',it:'it-CH'};
+/* Türkisch nur im Prüf-Link: Wörterbuch tr.js nach dem deutschen Text; Zahlen werden zu #, der Vorname des Admins zu {A}; fehlt etwas, kommt Albanisch */
+const TRM=window.TF_TRMISS=window.TF_TRMISS||new Set();
+const TRMON={Januar:'Ocak',Februar:'Şubat',März:'Mart',April:'Nisan',Mai:'Mayıs',Juni:'Haziran',Juli:'Temmuz',August:'Ağustos',September:'Eylül',Oktober:'Ekim',November:'Kasım',Dezember:'Aralık'};
+let TRWC=null;const trEsc=x=>x.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+function trX(de,sq){const D=window.TF_TR||{};if(de==null)return sq;const s=String(de);const A=String((window.TF&&window.TF.S&&window.TF.S.meta&&window.TF.S.meta.author)||'').trim().split(/\s+/)[0];
+  const fin=r=>{if(A)r=r.split('{A}').join(A);return r.replace(/\b(Januar|Februar|März|April|Mai|Juni|Juli|August|September|Oktober|November|Dezember)\b/g,m=>TRMON[m])};
+  if(D[s]!=null)return fin(D[s]);const nums=[];let k=s.replace(/\d+/g,m=>{nums.push(m);return '#'});if(A&&A.length>2)k=k.split(A).join('{A}');
+  if(D[k]!=null){let i=0;return fin(D[k].replace(/#/g,()=>nums[i++]??''))}
+  if(!TRWC)TRWC=Object.keys(D).filter(x=>x.includes('*')).map(x=>[x,D[x]]);
+  for(const [key,tr] of TRWC){const re=new RegExp('^'+trEsc(key).replace(/\\\*/g,'(.+?)').replace(/#/g,'(\\d+)').split(trEsc('{A}')).join(A?trEsc(A):'\\S+')+'$');const m=s.match(re);
+    if(m){let i=1;return fin(tr.replace(/[*#]/g,()=>m[i++]??''))}}
+  TRM.add(k);return sq??de}
+const L5=(...a)=>lang==='tr'?trX(a[1],a[0]):a[LI[lang]]??a[1];const LANGS=['sq','de','en','fr','it','tr'],LSEL=window.TF_CHECK?['sq','tr','de','en']:['sq','de','en'],LI={sq:0,de:1,en:2,fr:3,it:4,tr:5},LNAME={sq:'Shqip',de:'Deutsch',en:'English',fr:'Français',it:'Italiano',tr:'Türkçe'},LOC={sq:'sq-AL',de:'de-CH',en:'en-GB',fr:'fr-CH',it:'it-CH',tr:'tr-TR'};
 /* erster Besuch: Sprache des Handys, wenn sie eine der fünf ist; eine eigene Wahl bleibt immer */
 const navLang=()=>{try{for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const c=String(l||'').slice(0,2).toLowerCase();if(LSEL.includes(c))return c}}catch(e){}return 'sq'};
 let lang=(()=>{const v=LS.get('lang',null);return LSEL.includes(v)?v:navLang()})();
 const PL1={n_people:0,desc:0,delHas:1,fb_avg:1};
-const t=(k,...a)=>{if(k in PL1&&+a[PL1[k]]===1&&T[k+'_1'])k=k+'_1';const e=T[k];let s=e?(e[LI[lang]]??(lang==='sq'?e[0]:e[2]??e[1])):k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s};
+const t=(k,...a)=>{if(k in PL1&&+a[PL1[k]]===1&&T[k+'_1'])k=k+'_1';const e=T[k];let s=e?(lang==='tr'?trX(e[1],e[0]):e[LI[lang]]??(lang==='sq'?e[0]:e[2]??e[1])):k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 /* ---------- Symbole ---------- */
@@ -1786,7 +1798,7 @@ window.TF_startAnim=startAnim;
 
 const hv=location.hash.slice(1);S.view=NAV.includes(hv)?hv:'ballina';
 const start=d=>{if(S.started)return;S.started=true;if(d&&d.v&&NAV.includes(d.v)){S.view=d.v;S.relA=d.relA||'';S.relB=d.relB||'';S.restore=d;if(location.hash.slice(1)!==S.view)history.replaceState(null,'','#'+S.view)}try{renderChrome();renderView(true)}catch(e){console.error(e)}bootData()};
-window.TF={fmtDate,qNeed,kidsPre,multiAdd,fixSend,spMatches,commonAnc,undoAll,derive,nameKey,closeSheet,exportJSON,kidW,parentName,kidOfLbl,pName,fxBar,commonAnc,spMatches,inLaw,spMember,fuzzyHits,isMinor,blocked,fatherTxt,trText,frEl,dLong,layerOpen,undoAll,askDiscard,qTok,qHit,sunExport,SUNT,famList,navSync,L5,tidy,place,sibPhrase,coGroup,epOf,siblings,upcoming,whenTxt,evTxt,S,AS,spouseOf,spouseFirst,spouseShort,get D(){return D},P,kidsOf,chain,descOf,fullName,fullGen,genit,years,alive,childPhrase,t,esc,norm,get lang(){return lang},saveFile,toast,ico,dialog,closeDlg,pickPerson,confetti,RV,renderView,refresh,go,band,lifeTree,put,del,personForm,openProfile,unnamedText,csLabel,fmtN,ring,countUp,growBars,guard,av,saveMeta,waThanks,LS,RM,renderChrome};
+window.TF={trX,fmtDate,qNeed,kidsPre,multiAdd,fixSend,spMatches,commonAnc,undoAll,derive,nameKey,closeSheet,exportJSON,kidW,parentName,kidOfLbl,pName,fxBar,commonAnc,spMatches,inLaw,spMember,fuzzyHits,isMinor,blocked,fatherTxt,trText,frEl,dLong,layerOpen,undoAll,askDiscard,qTok,qHit,sunExport,SUNT,famList,navSync,L5,tidy,place,sibPhrase,coGroup,epOf,siblings,upcoming,whenTxt,evTxt,S,AS,spouseOf,spouseFirst,spouseShort,get D(){return D},P,kidsOf,chain,descOf,fullName,fullGen,genit,years,alive,childPhrase,t,esc,norm,get lang(){return lang},saveFile,toast,ico,dialog,closeDlg,pickPerson,confetti,RV,renderView,refresh,go,band,lifeTree,put,del,personForm,openProfile,unnamedText,csLabel,fmtN,ring,countUp,growBars,guard,av,saveMeta,waThanks,LS,RM,renderChrome};
 const boot=()=>{if(H&&H.ready){try{H.ready(start)}catch(e){start(null)}}else start(null);setTimeout(()=>start(null),1500)};
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 addEventListener('claude:export',e=>{try{e.detail.setRows('#view',[...S.P.values()].map(p=>({[t('fName')]:p.n,[t('fNick')]:p.nk||'',[t('p_parent')]:parentName(p.id),[t('p_gen')]:String(D.gen.get(p.id)||''),[t('fGender')]:p.g==='m'?t('gM'):p.g==='f'?t('gF'):t('gU'),[t('fUnnamed')]:unnamedText(p),[t('p_notes')]:p.nt||''})))}catch(x){}});

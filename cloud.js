@@ -109,7 +109,7 @@ const W={
  push_apk:['Në aplikacionin APK nuk ka njoftime. Hape faqen në Chrome dhe instaloje nga atje.','In der APK gibt es keine Meldungen. Öffne die Seite in Chrome und installiere sie von dort.','The APK cannot show notifications. Open the page in Chrome and install it from there.','L\'APK ne gère pas les notifications. Ouvrez la page dans Chrome et installez-la depuis là.','L\'APK non supporta le notifiche. Apri la pagina in Chrome e installala da lì.'],
  push_denied:['Njoftimet janë bllokuar te cilësimet e shfletuesit.','Meldungen sind in den Browser-Einstellungen gesperrt.','Notifications are blocked in the browser settings.','Les notifications sont bloquées dans les réglages du navigateur.','Le notifiche sono bloccate nelle impostazioni del browser.']
 };
-const L=(k,...a)=>{const lg=!box.isConnected&&window.TF&&LANGS.includes(window.TF.lang)?window.TF.lang:lang;let s=(W[k]||[k])[LANGS.indexOf(lg)]??(W[k]||[k])[0];a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s};
+const L=(k,...a)=>{const lg=!box.isConnected&&window.TF&&LANGS.includes(window.TF.lang)?window.TF.lang:lang;let s=(window.TF&&window.TF.lang==='tr'&&!box.isConnected&&window.TF.trX)?window.TF.trX((W[k]||[k])[1],(W[k]||[k])[0]):(W[k]||[k])[LANGS.indexOf(lg)]??(W[k]||[k])[0];a.forEach((v,i)=>s=s.split('{'+i+'}').join(v));return s};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 /* ---------- Verbindung ---------- */
@@ -494,7 +494,7 @@ function importScreen(msg,good){const main=!!(DATA&&DATA.main);const m=msg?`<p c
 function netPage(){box.innerHTML=`<div class="lg-wait lg-net"><div class="lg-wm">Trungu <b>Familjar</b></div><p><b>${esc(L('netT'))}</b></p><p>${esc(L('netX'))}</p><button type="button" class="lg-btn" id="lg_net">${esc(L('netRetry'))}</button></div>`;
   const go=()=>{removeEventListener('online',go);boot()};addEventListener('online',go);box.querySelector('#lg_net').onclick=go}
 /* Prüf-Link (?p=…): ohne Code, nur Ballina und Anëtarët; Korrekturen und Eindrücke gehen direkt an den Admin */
-let CHK='';const L3=(a,b,c)=>({sq:a,de:b,en:c}[(window.TF&&window.TF.lang)||lang]||a);
+let CHK='';const L3=(a,b,c)=>((window.TF&&window.TF.lang)==='tr'&&window.TF.trX?window.TF.trX(b,a):({sq:a,de:b,en:c}[(window.TF&&window.TF.lang)||lang]||a));
 /* Prüf-Link: was dieses Gerät gesendet hat, und der Stand davon (Wartet, Übernommen, Nicht übernommen) */
 const CMK='tf.chkMine';const chkMine=()=>{try{return JSON.parse(localStorage.getItem(CMK)||'[]')}catch(e){return[]}};
 function chkMineAdd(o){const a=chkMine().filter(x=>x.id!==o.id);a.unshift(o);try{localStorage.setItem(CMK,JSON.stringify(a.slice(0,80)))}catch(e){}}

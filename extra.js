@@ -283,7 +283,7 @@ function mineHTML(){const L=K.list.slice().sort((a,b)=>(b.t||0)-(a.t||0));const 
    Regel: Söhne-Linie über alle Generationen. Bei Töchtern: die Tochter und ihre Kinder, dann Schluss.
    Bei Kindern einer Tochter nur Grunddaten (Geschlecht, Jahr, Leben, Wohnort, Beruf).
    Admin: jede Antwort geht sofort in den Baum (mit «Kthe»). Andere: Antworten werden Korrekturen und gehen mit «Dërgo» zum Admin. */
-const QLG=['sq','de','en','fr','it'];const qL=(lg,a)=>a[Math.max(0,QLG.indexOf(lg))]??a[0];
+const QLG=['sq','de','en','fr','it'];const qL=(lg,a)=>lg==='tr'&&TF.trX?TF.trX(a[1],a[0]):a[Math.max(0,QLG.indexOf(lg))]??a[0];
 const QTX={
  g:['Djalë apo vajzë?','Männlich oder weiblich?','Male or female?','Homme ou femme ?','Maschio o femmina?'],
  alive:['A jeton ende?','Lebt diese Person noch?','Is this person still alive?','Cette personne est-elle encore en vie ?','Questa persona è ancora in vita?'],
