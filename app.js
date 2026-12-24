@@ -1334,12 +1334,15 @@ function personForm({id,parent,setMe,draft,onSaved,title,info}){
 function guessG(n){const s=norm(n).trim();if(!s)return '';if(/(a|e|ja|je|ina|ime)$/.test(s)&&!/(ija|ia)$/.test(s))return 'f';if(/(i|n|m|r|t|d|k|l|s|b|v|z|j|f|h|g|p|sh|zh|xh)$/.test(s))return 'm';return ''}
 /* Namen aus WhatsApp: Nummern weg, bei «dhe/und/and/et/e» trennen, Jahr als Jahrgang, Nachname nicht doppelt */
 function parseNames(txt,par){const pl=norm(kidLn(par)||'')||norm(par&&par.g!=='f'?par.ln||'':'');const fl=norm(par&&par.ln||'');
+  /* ohne Komma («Ersa Eron Erian»): jedes Wort ist ein Name, Nachname und Jahr bleiben beim Namen */
+  {const raw=String(txt||'').replace(/^\s*(?:fëmijët|femijet|kinder|children)\s*:?\s*/i,'');if(!/[,;\n]|\s(?:dhe|und|and|et|e|&)\s/i.test(raw)){const w=raw.trim().split(/\s+/).filter(Boolean);const isY=x=>/^(1[89]\d\d|20\d\d)$/.test(x);const sur=x=>norm(x)===pl||norm(x)===fl;
+    if(w.filter(x=>!isY(x)&&!sur(x)).length>=2){const out=[];for(const x of w){if(isY(x)&&out.length)out[out.length-1]+=' '+x;else if(sur(x)&&out.length)out[out.length-1]+=' '+x;else out.push(x)}txt=out.join(', ')}}}
   return String(txt||'').split(/[,;\n]+|\s+(?:dhe|und|and|et|e|&)\s+/i).map(s=>s.trim()).filter(Boolean).map(s=>{s=s.replace(/^(?:\d+\s*[.)\-:]|[-–—•*·])\s*/,'').trim();let by='';const m=s.match(/\b(1[89]\d\d|20\d\d)\b/);if(m){by=m[1];s=s.replace(m[0],' ')}
     s=s.replace(/[()\[\]]/g,' ').replace(/\s+/g,' ').trim();let w=s.split(' ').filter(Boolean);while(w.length>1&&(norm(w[w.length-1])===pl||norm(w[w.length-1])===fl))w.pop();return {n:w.join(' '),by}}).filter(r=>r.n).slice(0,30)}
 /* Antwort auf «Wie heissen die Kinder?» für das Namen-Feld vorbereiten: «2 djem: Afron Ardon» → «Afron, Ardon» */
-function kidsPre(pid,txt){const p=P(pid)||{};const un=(p.um||0)+(p.uf||0);
+function kidsPre(pid,txt,force){const p=P(pid)||{};const un=(p.um||0)+(p.uf||0);
   let s=String(txt||'').replace(/\b\d+\s*(?:djem|djalë|djale|djal|vajza|vajzë|vajze|vajz|fëmijë|femije|kinder|kind|söhne|sohn|töchter|tochter|sons?|daughters?|children|child|fils|filles?|enfants?|figli|figlie|figlio|figlia)(?=[^A-Za-zÀ-ž]|$)\s*:?/gi,' ').replace(/[:.]+/g,',').replace(/\s+/g,' ').trim();
-  if(!/[,;\n]|\s(?:dhe|und|and|et|e|&)\s/i.test(s)){const sn=new Set([kidLn(p),p.ln].filter(Boolean).map(norm));const w=s.split(' ').filter(x=>x&&!sn.has(norm(x)));if(w.length>1&&w.length<=un)s=w.join(', ')}
+  if(!/[,;\n]|\s(?:dhe|und|and|et|e|&)\s/i.test(s)){const sn=new Set([kidLn(p),p.ln].filter(Boolean).map(norm));const w=s.split(' ').filter(x=>x&&!sn.has(norm(x)));if(w.length>1&&(w.length<=un||force||w.length>=3))s=w.join(', ')}
   return s.replace(/^[,\s]+|[,\s]+$/g,'')}
 /* Platz für ein neues Kind: mit Jahrgang vor das erste ältere-jüngere Geschwister, sonst ans Ende */
 function ordFor(par,kid,self){const sib=(par?kidsOf(par):D.roots).filter(x=>x!==self).map(P).filter(Boolean);const yr=o=>+(o.by||String(o.bd||'').slice(0,4))||0;
