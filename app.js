@@ -19,7 +19,7 @@ const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
 function chkMineHTML(){const a=(window.TF_chkMine?window.TF_chkMine():[]).slice(0,30);if(!a.length)return'';const st=window.TF_CHKST||{};
   const row=x=>{const s=st[x.id]||{};const p=x.p&&P(x.p);const who=p?fullName(p):'';
     const what=x.k==='fb'?L5('Përshtypje','Eindruck','Feedback'):x.fx?L5('Korrigjim për ','Korrektur für ','Correction for ')+who:L5('Person i ri: ','Neue Person: ','New person: ')+x.n+(who?' · '+who:'');
-    const [cl,tx]=s.st==='ok'?['ok',x.k==='fb'?L5('U lexua ✓','Gelesen ✓','Read ✓'):L5('U mor ✓','Übernommen ✓','Accepted ✓')]:s.st==='no'?['no',L5('Nuk u mor','Nicht übernommen','Not accepted')]:['wait',L5('Pret','Wartet','Waiting')];
+    const [cl,tx]=s.st==='ok'?['ok',x.k==='fb'?L5('U lexua ✓','Gelesen ✓','Read ✓'):L5('U mor ✓','Übernommen ✓','Accepted ✓')]:s.st==='no'?['no',L5('Nuk u mor','Nicht übernommen','Not accepted')]:window.TF_CHKOK?['wait',L5('Pret','Wartet','Waiting')]:['ok',L5('U dërgua ✓','Gesendet ✓','Sent ✓')];
     return `<li><span class="cm-w">${esc(what)}</span><span class="cm-s ${cl}">${esc(tx)}</span>${s.reply?`<span class="cm-r">${esc(s.reply)}</span>`:''}</li>`};
   return `<section class="chkmine"><h3>${esc(L5('Dërgesat e tua','Deine Vorschläge','Your suggestions'))}</h3><p class="muted">${esc(L5('Vetëm ato që dërgove nga ky telefon.','Nur was du von diesem Gerät gesendet hast.','Only what you sent from this device.'))}</p><ul>${a.map(row).join('')}</ul></section>`}
 const IC={
