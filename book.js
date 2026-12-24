@@ -88,7 +88,7 @@ function entry(id){const p=P(id);const par=P(p.p);const fat=par&&par.g==='m'?par
   if(tot){if(!named.length&&!un)lines.push(cnt(hidN));else lines.push((tot===1&&named.length===1?kid1:BL().kids)+[named.join(', '),hidN?cnt(hidN):'',un].filter(Boolean).join(TF.lang==='fr'?' ; ':'; '))}
   if(p.res)lines.push(BL().res+TF.place(p.res));if(p.job)lines.push(BL().job+(TF.trText?TF.trText(p.job):p.job));
   if(p.dy||p.dd)lines.push(gl(DF,p,BL().died)+(p.dd?dateL(+p.dd.slice(8),+p.dd.slice(5,7),p.dd.slice(0,4)):p.dy));
-  else if(p.dec)lines.push(TF.L5(p.g==='f'?'E ndjerë, viti nuk dihet':p.g==='m'?'I ndjerë, viti nuk dihet':'I/e ndjerë, viti nuk dihet','Verstorben, Jahr unbekannt','Deceased, year unknown',p.g==='f'?'Décédée, année inconnue':'Décédé, année inconnue',p.g==='f'?'Defunta, anno sconosciuto':'Defunto, anno sconosciuto'));
+  else if(p.dec||(TF.alive&&!TF.alive(p))){const dt=TF.L5(p.g==='f'?'E ndjerë, viti nuk dihet':p.g==='m'?'I ndjerë, viti nuk dihet':'I/e ndjerë, viti nuk dihet','Verstorben, Jahr unbekannt','Deceased, year unknown',p.g==='f'?'Décédée, année inconnue':'Décédé, année inconnue',p.g==='f'?'Defunta, anno sconosciuto':'Defunto, anno sconosciuto');if(!p.dec&&bl&&lines[0]===bl)lines[0]=bl+' · '+dt;else lines.push(dt)}
   /* Notiz, die nur sagt, was schon darüber steht (Heta: «Bruder von Nezir»), weglassen */
   if(ntx&&cp){const W=x=>TF.norm(x).split(/[^a-z0-9]+/).filter(w=>w.length>=3);const nw=W(TF.trText?TF.trText(ntx):ntx),cw=W(cp);if(nw.length&&nw.length<=6&&nw.every(w=>cw.some(c=>w.startsWith(c)||c.startsWith(w))))ntx=''}
   if(ntx){const nt=TF.trText?TF.trText(ntx):ntx;lines.push(nt.length>220?nt.slice(0,217)+'...':nt)}
@@ -139,7 +139,7 @@ function viewer(book,pdfName){const LB=BL();const role=TF.S.role||'';const canDl
     let scale=low()?Math.min(sw,560)/210*zoom:Math.max(1,Math.min(sw/(210*per),sh/297)*zoom);const dpr=Math.min(2.5,window.devicePixelRatio||1);
     const box=document.createElement('div');box.className='bv-sp2'+(dir?' flip-'+(dir>0?'n':'p'):'');
     for(const k of ids){const cv=document.createElement('canvas');cv.className='bv-pg';cv.dataset.k=k;cv.style.width=(210*scale)+'px';cv.style.height=(297*scale)+'px';box.appendChild(cv);await drawPage(book.rec[k],cv,scale*dpr)}
-    bk.replaceChildren(box);el.querySelector('.bv-n').textContent=`${LB.page} ${ids.map(x=>x+1).join('–')} / ${n}`;el.querySelector('.bv-r').value=i;stage.classList.toggle('zoomed',zoom>1||low());stage.classList.toggle('low',low());
+    bk.replaceChildren(box);el.querySelector('.bv-n').innerHTML=`<span class="bv-pw">${esc(LB.page)} </span>${ids.map(x=>x+1).join('–')} / ${n}`;el.querySelector('.bv-r').value=i;stage.classList.toggle('zoomed',zoom>1||low());stage.classList.toggle('low',low());
     if(low()&&zoom===1&&!keepC){stage.scrollTop=0;stage.scrollLeft=0}
     if(zoom>1){if(keepC){stage.scrollLeft=Math.max(0,cx*stage.scrollWidth-stage.clientWidth/2);stage.scrollTop=Math.max(0,cy*stage.scrollHeight-(cy?stage.clientHeight/2:0))}else{stage.scrollLeft=0;stage.scrollTop=0}}};
   const go=d=>{const st=wide()&&zoom===1?(i===0?1:2):1;let j=d>0?(i===0&&st===1&&wide()&&zoom===1?1:i+st):i-st;if(wide()&&zoom===1&&j>0&&j%2===0&&d<0)j=j;j=Math.max(0,Math.min(n-1,j));if(j!==i){i=j;render(d)}};
@@ -159,7 +159,13 @@ function viewer(book,pdfName){const LB=BL();const role=TF.S.role||'';const canDl
     let best=null,bd=1e9;for(const l of book.links){if(l.pg!==k||mx<l.x-2||mx>l.x+l.w+2||my<l.y-1.6||my>l.y+l.h+1.6)continue;const d=Math.abs(my-(l.y+l.h/2));if(d<bd){bd=d;best=l}}
     if(!best)return false;i=Math.max(0,Math.min(n-1,best.to-1));render(1).then(()=>{if(best.hl)flash(best.hl)});return true};
   let tx0=null;stage.addEventListener('pointerdown',e=>{tx0=[e.clientX,e.clientY]},true);stage.addEventListener('pointerup',e=>{if(!tx0)return;const mv=Math.hypot(e.clientX-tx0[0],e.clientY-tx0[1]);tx0=null;if(mv<10&&hitLink(e)){sx=null;e.stopImmediatePropagation()}},true);
-  let sx=null;stage.addEventListener('pointerdown',e=>{if(zoom>1)return;sx=e.clientX});stage.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx;sx=null;if(Math.abs(dx)>50)go(dx<0?1:-1);else if(!wide()){const r=stage.getBoundingClientRect();go(e.clientX>r.left+r.width/2?1:-1)}});
+  /* Runde 8: zwei Finger vergrössern die Seite (1 bis 3), danach wird nicht geblättert; kurzes Wischen blättert richtig */
+  let pinch=null,pinched=0;const dist=t=>Math.hypot(t[0].clientX-t[1].clientX,t[0].clientY-t[1].clientY);
+  stage.addEventListener('touchstart',e=>{if(e.touches.length===2){pinch={d:dist(e.touches),z:zoom};pinched=Date.now();sx=null;e.preventDefault()}},{passive:false});
+  stage.addEventListener('touchmove',e=>{if(pinch&&e.touches.length===2){e.preventDefault();const z=Math.max(1,Math.min(3,pinch.z*dist(e.touches)/pinch.d));bk.style.transformOrigin='center top';bk.style.transform=`scale(${(z/zoom).toFixed(3)})`;pinch.nz=z}},{passive:false});
+  const pinchEnd=e=>{if(!pinch)return;if(e.touches&&e.touches.length>=2)return;const z=pinch.nz;pinch=null;pinched=Date.now();bk.style.transform='';if(z&&Math.abs(z-zoom)>.05){zoom=Math.round(z*4)/4;render(0,true)}};
+  stage.addEventListener('touchend',pinchEnd);stage.addEventListener('touchcancel',pinchEnd);
+  let sx=null,sy=null;stage.addEventListener('pointerdown',e=>{if(zoom>1||!e.isPrimary)return;sx=e.clientX;sy=e.clientY});stage.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Date.now()-pinched<600)return;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy))go(dx<0?1:-1);else if(!wide()&&Math.hypot(dx,dy)<10){const r=stage.getBoundingClientRect();go(e.clientX>r.left+r.width/2?1:-1)}});
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>el.isConnected&&render(),200)});
   render()}
 async function makeBook(progress){

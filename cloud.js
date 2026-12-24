@@ -3,10 +3,10 @@
    Die App-Dateien enthalten keine Familiendaten: alles kommt erst nach der Anmeldung. */
 (function(){
 'use strict';
-const CFG=window.TF_CLOUD;const LSK='tf.cloud',MEK='tf.meov';const LANGS=['sq','de','en','fr','it'];
+const CFG=window.TF_CLOUD;const LSK='tf.cloud',MEK='tf.meov';const LANGS=['sq','de','en','fr','it'],LSEL=['sq','de','en'];
 const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};const put=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const navLang=()=>{try{for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const c=String(l||'').slice(0,2).toLowerCase();if(LANGS.includes(c))return c}}catch(e){}return 'sq'};
-let lang=LANGS.includes(get('tf.lang'))?get('tf.lang'):navLang();
+const navLang=()=>{try{for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const c=String(l||'').slice(0,2).toLowerCase();if(LSEL.includes(c))return c}}catch(e){}return 'sq'};
+let lang=LSEL.includes(get('tf.lang'))?get('tf.lang'):navLang();
 const W={
  title:['Hyrja','Anmeldung','Sign in','Connexion','Accesso'],
  lead:['Shkruaj kodin e familjes dhe emrin tënd.','Gib den Familiencode und deinen Namen ein.','Enter the family code and your name.','Saisissez le code de la famille et votre nom.','Inserisci il codice della famiglia e il tuo nome.'],
@@ -35,6 +35,11 @@ const W={
  logout:['Dil','Abmelden','Sign out','Se déconnecter','Esci'],you:['Ti je brenda si','Du bist angemeldet als','You are signed in as','Vous êtes connecté comme','Hai effettuato l\'accesso come'],
  guestNote:['Si mysafir sheh pemën pa të dhëna personale dhe pa emrat e fëmijëve. Nuk mund të shkarkosh asgjë.','Als Gast siehst du den Baum ohne persönliche Angaben und ohne Namen der Kinder. Herunterladen ist nicht möglich.','As a guest you see the tree without personal details and without the children\'s names. Downloads are not possible.','En tant qu\'invité, vous voyez l\'arbre sans données personnelles ni noms des enfants. Aucun téléchargement.','Come ospite vedi l\'albero senza dati personali e senza i nomi dei bambini. Nessun download.'],
  famNote:['Si anëtar i familjes sheh të gjitha të dhënat dhe mund të shkarkosh fotografinë e pemës dhe librin.','Als Familienmitglied siehst du alle Angaben und kannst das Familienbild und das Buch herunterladen.','As a family member you see all details and can download the family picture and the book.','En tant que membre de la famille, vous voyez tout et pouvez télécharger l\'image et le livre.','Come membro della famiglia vedi tutti i dati e puoi scaricare il quadro e il libro.'],
+ g_pertu:['Për ty','Für dich','For you'],g_pertuX:['Çfarë pret për ty: përgjigje, propozime, kërkesa','Was auf dich wartet: Antworten, Vorschläge, Anfragen','What is waiting for you: answers, suggestions, requests'],g_fb:['Përshtypjet','Eindrücke','Impressions'],g_fbX:['Të gjitha përshtypjet nga familja dhe mysafirët','Alle Rückmeldungen von Familie und Gästen','All feedback from family and guests'],g_qasja:['Qasja','Zugang','Access'],g_qasjaX:['Fto, kush ishte këtu, adminët, kodet','Einladen, wer war da, Admins, Codes','Invite, who was here, admins, codes'],g_sys:['Sistemi','System','System'],g_sysX:['Cilësimet, kopjet, protokolli','Einstellungen, Sicherungen, Protokoll','Settings, backups, log'],
+ fm_t:['Përshtypjet e mia','Meine Eindrücke','My impressions'],fm_all:['Të gjithë e shohin','Alle sehen es','Everyone sees it'],fm_adm:['Vetëm admini','Nur der Admin','Only the admin'],fm_hold:['Pret për adminin','Wartet auf den Admin','Waiting for the admin'],fm_toAll:['Trego për të gjithë','Für alle zeigen','Show to everyone'],fm_toAdm:['Vetëm për adminin','Nur für den Admin','Only for the admin'],
+ t_pertu:['Përmbledhje','Übersicht','Overview'],pt_open:['Të hapura','Offen','Open'],pt_arch:['Arkivi','Archiv','Archive'],pt_none:['Asgjë nuk pret për ty. Je gati!','Nichts wartet auf dich. Du bist fertig!','Nothing is waiting for you. You are done!'],pt_archNone:['Arkivi është bosh.','Das Archiv ist leer.','The archive is empty.'],
+ pt_toArch:['Arkivo','Archiv','Archive'],pt_back:['Ktheje','Zurückholen','Restore'],pt_del:['Fshije nga lista','Aus der Liste löschen','Remove from list'],pt_delQ:['Ta heq nga lista përgjithmonë? Në pemë nuk ndryshon asgjë.','Für immer aus der Liste nehmen? Am Baum ändert sich nichts.','Remove from the list for good? Nothing changes in the tree.'],pt_allArch:['Të gjitha të kryerat në arkiv','Alle erledigten ins Archiv','All done items to the archive'],
+ pt_see:['Shiko','Ansehen','View'],pt_ask:['Pyet të afërmit','Verwandte fragen','Ask relatives'],pt_imp:['Lexo mesazhin e WhatsApp','WhatsApp-Nachricht einlesen','Read in a WhatsApp message'],pt_k_q:['Përgjigje','Antwort','Answer'],pt_k_k:['Propozim','Vorschlag','Suggestion'],pt_k_a:['Kërkesë për qasje','Zugangsanfrage','Access request'],pt_k_f:['Përshtypje','Eindruck','Impression'],pt_done:['U krye','Erledigt','Done'],pt_arched:['Në arkiv','Im Archiv','In the archive'],pt_restored:['U kthye','Zurückgeholt','Restored'],
  t_log:['Protokolli','Protokoll','Log','Journal','Registro'],t_logins:['Hyrjet','Anmeldungen','Sign-ins','Connexions','Accessi'],t_admins:['Adminët','Admins','Admins','Admins','Admin'],t_props:['Propozimet & mendimet','Vorschläge & Rückmeldungen','Proposals & feedback','Propositions & avis','Proposte & pareri'],
  logT:['Çdo ndryshim ruhet këtu. Me «Fshih» e heq një hyrje nga lista – nuk fshihet, e gjen te «Të fshehurat». Me «Kthe mbrapa» rikthehet gjendja e mëparshme.','Jede Änderung wird hier festgehalten. «Ausblenden» nimmt einen Eintrag aus der Liste – gelöscht wird nichts, du findest ihn unter «Ausgeblendete». «Rückgängig» stellt den vorherigen Stand wieder her.','Every change is recorded here. «Hide» removes an entry from the list – nothing is deleted, you find it under «Hidden». «Undo» restores the previous state.','Chaque modification est enregistrée ici. « Masquer » retire une entrée de la liste – rien n\'est supprimé, elle reste dans « Masquées ». « Annuler » rétablit l\'état précédent.','Ogni modifica è registrata qui. «Nascondi» toglie una voce dalla lista – non viene eliminata, la trovi in «Nascoste». «Annulla» ripristina lo stato precedente.'],
  undo:['Kthe mbrapa','Rückgängig','Undo','Annuler','Annulla'],undone:['U kthye mbrapa','Rückgängig gemacht','Undone','Annulé','Annullato'],
@@ -192,7 +197,7 @@ function pickFile(){return new Promise(ok=>{const i=document.createElement('inpu
 
 /* ---------- Anmeldung ---------- */
 const box=document.createElement('div');box.id='tfLogin';
-function shell(inner){return `<div class="lg-card"><div class="lg-top"><div class="lg-wm">Trungu <b>Familjar</b></div><div class="lg-langs">${LANGS.map(l=>`<button data-ll="${l}" class="${l===lang?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>${inner}</div>`}
+function shell(inner){return `<div class="lg-card"><div class="lg-top"><div class="lg-wm">Trungu <b>Familjar</b></div><div class="lg-langs">${LSEL.map(l=>`<button data-ll="${l}" class="${l===lang?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>${inner}</div>`}
 function field(id,label,type,extra){return `<label class="lg-f"><span>${esc(label)}</span><input id="${id}" type="${type||'text'}" ${extra||''}></label>`}
 let mode=new URLSearchParams(location.search).get('setup')?'setup':'main';
 const LG={code:'',first:'',last:'',father:'',cand:[],pick:'',offer:false};
@@ -336,7 +341,7 @@ async function linkLogin(k){box.innerHTML=`<div class="lg-wait"><div class="lg-w
 /* Fragen-Seite für Verwandte: ohne Anmeldung, nur die nötigen Namen */
 const Q={link:'',d:null,i:-1,ans:[],name:'',no:false,sent:false};
 async function qStart(link){Q.link=link;mode='q';box.innerHTML=`<div class="lg-wait"><div class="lg-wm">Trungu <b>Familjar</b></div><p>${esc(L('loading'))}</p></div>`;
-  try{Q.d=await rpc('tf_q_get',{p_link:link});if(LANGS.includes(Q.d.lang)&&!get('tf.lang'))lang=Q.d.lang;
+  try{Q.d=await rpc('tf_q_get',{p_link:link});if(LSEL.includes(Q.d.lang)&&!get('tf.lang'))lang=Q.d.lang;
     Q.ans=(Q.d.items||[]).map((it,i)=>{const a=(Q.d.answers||[]).find(x=>x.i===i);return a?{...a}:{i,v:'',txt:''}});Q.name=Q.d.name||'';Q.i=-1;render()}
   catch(e){Q.d=null;box.innerHTML=shell(`<h1>${esc(QL(lang,'qTitle'))}</h1><p class="lg-err" role="alert">${esc(e.code==='qlink'?L('e_qlink'):errText(e))}</p><a class="lg-btn" href="${esc(location.pathname)}">${esc(QL(lang,'qOpen'))}</a>`)}}
 function qHTML(){const d=Q.d;if(!d)return shell('');const it=d.items||[],n=it.length,lg=lang;
@@ -391,7 +396,7 @@ function askQ(pid){const TF=window.TF;const p=TF.P(pid);if(!p||p.hid||TF.isMinor
     <details class="aq-more"><summary>${TF.ico('plus')}${esc(L('askMoreQ',more.length))}</summary><div class="aqlist" id="aq_more">${more.map(row).join('')}</div></details>
     <label class="f"><span>${esc(L('askOwn2'))}</span><textarea id="aq_own" rows="3" maxlength="2000"></textarea></label>
     <label class="f"><span>${esc(L('askTo'))}</span><input id="aq_to" type="text" maxlength="60"></label>
-    <div class="f"><span>${esc(L('askLang'))}</span><div class="seg wrap" id="aq_l">${LANGS.map(l=>`<button type="button" data-aql="${l}" class="${l===ql?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>`,
+    <div class="f"><span>${esc(L('askLang'))}</span><div class="seg wrap" id="aq_l">${LSEL.map(l=>`<button type="button" data-aql="${l}" class="${l===ql?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>`,
     actions:[{label:TF.t('cancel'),kind:'line'},{label:L('askGo'),icon:'chat',fn:w=>{const sel=[...w.querySelectorAll('[data-aq]:checked')].map(c=>c.dataset.aq);
       const own=w.querySelector('#aq_own').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,300));
       if(!sel.length&&!own.length){TF.toast(L('askNone'));return false}if(sel.length+own.length>QMAX){TF.toast(L('askMax'));return false}
@@ -461,7 +466,7 @@ function askMulti(ids){const TF=window.TF;let ql=TF.lang;let items=qItemsFor(ids
   const list=()=>items.map((x,i)=>`<label class="aq"><input type="checkbox" data-aqm="${i}"${on.has(i)?' checked':''}><span><b>${esc(x.q)}</b>${sm(x)?`<small>${esc(sm(x))}</small>`:''}</span></label>`).join('');
   TF.dialog({title:L('ask'),body:`${head}${items.length>MAX?`<p class="muted">${esc(L('askMax'))}</p>`:''}<div class="aqlist" id="aq_list">${list()}</div>
     <label class="f"><span>${esc(L('askTo'))}</span><input id="aq_to" type="text" maxlength="60"></label>
-    <div class="f"><span>${esc(L('askLang'))}</span><div class="seg wrap" id="aq_l">${LANGS.map(l=>`<button type="button" data-aql="${l}" class="${l===ql?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>`,
+    <div class="f"><span>${esc(L('askLang'))}</span><div class="seg wrap" id="aq_l">${LSEL.map(l=>`<button type="button" data-aql="${l}" class="${l===ql?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>`,
     actions:[{label:TF.t('cancel'),kind:'line'},{label:L('askGo'),icon:'chat',fn:w=>{const sel=items.filter((_,i)=>on.has(i));if(!sel.length){TF.toast(L('askNone'));return false}
       (async()=>{try{const l=await call('tf_q_create',{p_person:one?ppl[0]:'',p_to:w.querySelector('#aq_to').value.trim(),p_lang:ql,p_items:sel});qShare(l,ql);qCache(null)}catch(e){TF.toast(errText(e))}})();return true}}],
     onMount:w=>{const lst=w.querySelector('#aq_list');
@@ -502,7 +507,7 @@ async function boot(){
     if(ov&&ov.t===T){me=ov.id||'';how='own'}S2.meGuess='';if(how==='guess'){S2.meGuess=me;me=''}
     S2.me=me;S2.meHow=how;window.TF.LS.set('me',me);if(S2.loaded)try{window.TF.renderChrome();window.TF.renderView(false)}catch(e){}}
   window.TF_onMe=id=>{put(MEK,{t:tok(),id:id||''});if(SESS.role==='admin')call('tf_me_set',{p_person:id||''}).catch(()=>{})};
-  if(SESS.role==='family')reload().catch(()=>{});
+  if(SESS.role==='family')reload().catch(()=>{});else if(SESS.role==='admin'){(async()=>{try{extra.kontribute=await call('tf_contrib_list');extra.pershtypje=await call('tf_fb_list');extra.loaded=1;emit('kontribute');emit('pershtypje')}catch(e){}})()}
   setInterval(()=>{if(document.visibilityState==='visible')reload().catch(()=>{})},120000);
 }
 
@@ -514,35 +519,42 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   RV.llogaria=()=>`<div class="ph"><div><h1>${esc(TF.t('nav_llogaria'))}</h1></div></div>
     <div class="card acc"><div class="acc-h">${ico('llogaria')}<div><small class="muted">${esc(L('you'))}</small><b>${esc(SESS.name||'')}</b><span class="badge">${esc(ROLE[SESS.role]||'')}</span></div></div>
     <p class="muted">${esc(SESS.role==='guest'?L('guestNote'):SESS.role==='family'?L('famNote'):'')}</p>
-    <div class="seg wrap" style="margin:6px 0 14px">${LANGS.map(l=>`<button data-lang="${l}" class="${TF.lang===l?'on':''}">${{sq:'Shqip',de:'Deutsch',en:'English',fr:'Français',it:'Italiano'}[l]}</button>`).join('')}</div>
+    <div class="seg wrap" style="margin:6px 0 14px">${LSEL.map(l=>`<button data-lang="${l}" class="${TF.lang===l?'on':''}">${{sq:'Shqip',de:'Deutsch',en:'English',fr:'Français',it:'Italiano'}[l]}</button>`).join('')}</div>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn line" id="acc_out">${ico('logout')}${esc(L('logout'))}</button></div></div>
     ${matchMedia('(display-mode: standalone)').matches?'':`<div class="card acc" style="margin-top:16px"><h3>${esc(L('appT'))}</h3><p class="muted">${esc(/iphone|ipad|ipod/i.test(navigator.userAgent)?L('appIos'):L('appAnd'))}</p>${INST?`<button class="btn" id="acc_inst">${ico('download')}${esc(L('install'))}</button>`:''}</div>`}
-    ${SESS.role!=='guest'&&window.TF_buildOffline?`<div class="card acc" style="margin-top:16px"><h3>${esc(L('pcT'))}</h3><p class="muted">${esc(L('pcX'))}</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="acc_pc">${ico('download')}${esc(L('pcBtn'))}</button><span class="muted" id="acc_pcst" style="font-size:14px"></span></div></div>`:''}`;
+    ${SESS.role==='admin'&&window.TF_buildOffline?`<div class="card acc" style="margin-top:16px"><h3>${esc(L('pcT'))}</h3><p class="muted">${esc(L('pcX'))}</p><div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap"><button class="btn" id="acc_pc">${ico('download')}${esc(L('pcBtn'))}</button><span class="muted" id="acc_pcst" style="font-size:14px"></span></div></div>`:''}`;
   RV.llogaria_after=v=>{v.querySelector('#acc_out').onclick=async()=>{try{await rpc('tf_logout',{p_token:tok()})}catch(e){}put(LSK,null);location.reload()};
     v.querySelector('#acc_inst')?.addEventListener('click',async()=>{if(!INST)return;INST.prompt();try{await INST.userChoice}catch(e){}INST=null;renderView(false)});
     v.querySelector('#acc_pc')?.addEventListener('click',async e=>{const b=e.currentTarget,st=v.querySelector('#acc_pcst');b.disabled=true;
       try{const r=await window.TF_buildOffline(m=>{st.textContent=m},{full:true});st.textContent=TF.t('off_done',r.count,(r.size/1048576).toFixed(1));await TF.saveFile(r.name,new Blob([r.html],{type:'text/html'}));TF.confetti()}catch(x){console.warn(x);st.textContent=TF.t('off_fail')}b.disabled=false})};
-  let tab='log',cache={},logF='main',logHid=false;
+  let tab=V5?'pertu':'log',cache={},logF='main',logHid=false;
   const TECH=['import','backup','setup','invite','admin_join','admin_remove','pass','code','access'];
   const logCat=x=>(x.who==='Claude'||TECH.includes(x.action))?'tech':x.action==='del'?'del':'main';
   const logRows=()=>{const all=cache.log||[];const vis=all.filter(x=>!!x.hid===logHid);return {all,vis,list:vis.filter(x=>logF==='all'||logCat(x)===logF)}};
   const VIEWT=['kontribute','importo','cilesimet'];
   const nCount={contrib:0,acc:0,fb:0};
   const ADM=()=>[['log',L('t_log')],['kontribute',TF.t('nav_kontribute')],['acc',L('t_acc')],...(V5?[['q',L('t_q')]]:[]),['importo',TF.t('nav_importo')],['inv',L('t_inv')],['logins',L('t_logins')],['admins',L('t_admins')],['bak',L('t_bak')],['cilesimet',TF.t('nav_cilesimet')]];
+  const ADMG=()=>[['pertu',L('g_pertu'),L('g_pertuX'),['pertu',...(V5?['q']:[]),'kontribute','importo'],'kontribute'],['fbg',L('g_fb'),L('g_fbX'),['fbg'],'star'],['qasja',L('g_qasja'),L('g_qasjaX'),['acc','inv','logins','admins'],'key'],['sistemi',L('g_sys'),L('g_sysX'),['cilesimet','bak','log'],'cilesimet']];
+  const curK=k=>k==='kontribute'&&TF.S.ktab==='fb'?'fbg':k;
+  const grpOf=k=>{k=curK(k);return ADMG().find(g=>g[3].includes(k))||ADMG()[0]};
+  const subL=k=>k==='pertu'?L('t_pertu'):k==='fbg'?L('g_fb'):(ADM().find(x=>x[0]===k)||[0,k])[1];
+  const gCnt=g=>g==='pertu'?(nCount.contrib||0)+(nCount.q||0)+(nCount.acc||0)+(nCount.help||0):g==='fbg'?(nCount.fb||0):g==='qasja'?(nCount.acc||0)+(nCount.help||0):0;
+  const subBar=act=>{const g=grpOf(act);const ks=g[3];if(ks.length<2)return '';return `<div class="seg scroll admsub" role="tablist">${ks.map(k=>`<button data-adm="${k}" role="tab" aria-selected="${curK(act)===k}" class="${curK(act)===k?'on':''}">${esc(subL(k))}${k!=='pertu'&&admCnt(k)?`<span class="cnt n">${admCnt(k)}</span>`:''}</button>`).join('')}</div>`};
   const AD5={q:['Pyet të afërmit me një lidhje','Verwandte mit einem Link fragen','Ask relatives with a link','Interroger les proches par un lien','Chiedi ai parenti con un link'],log:['Ndryshimet e fundit në pemë','Letzte Änderungen im Baum','Latest changes in the tree','Dernières modifications','Ultime modifiche'],kontribute:['Propozime nga familja','Vorschläge der Familie','Suggestions from the family','Propositions de la famille','Proposte della famiglia'],acc:['Kërkesa për hyrje','Zugangsanfragen','Access requests','Demandes d’accès','Richieste di accesso'],importo:['Ngjit mesazhe nga WhatsApp','Nachrichten aus WhatsApp einlesen','Read messages from WhatsApp','Lire des messages WhatsApp','Leggi messaggi da WhatsApp'],inv:['Fto anëtarë të rinj','Neue Mitglieder einladen','Invite new members','Inviter de nouveaux membres','Invita nuovi membri'],logins:['Kush hyri dhe kur','Wer sich wann angemeldet hat','Who signed in and when','Qui s’est connecté et quand','Chi è entrato e quando'],admins:['Kush mund të ndihmojë','Wer mithelfen darf','Who may help','Qui peut aider','Chi può aiutare'],bak:['Kopje rezervë','Sicherungen','Backups','Sauvegardes','Backup'],cilesimet:['Emri, fshati, rregullat','Name, Dorf, Regeln','Name, village, rules','Nom, village, règles','Nome, villaggio, regole']};
   let admList=true,admLay=null;const admMob=()=>matchMedia('(max-width:760px)').matches;
-  const admCnt=k=>k==='kontribute'?nCount.contrib:k==='acc'?nCount.acc+(nCount.help||0):k==='q'?(nCount.q||0):0;
-  const admListHTML=()=>`<div class="ph"><div><h1>${esc(TF.t('nav_admini'))}</h1></div></div><div class="admlist">${ADM().map((x,i)=>[x,i]).sort((a,b)=>(admCnt(b[0][0])>0)-(admCnt(a[0][0])>0)||a[1]-b[1]).map(([[k,l]])=>`<button data-adm="${k}" data-admopen="1"><span><b>${esc(l)}</b><small>${esc((AD5[k]||[])[LANGS.indexOf(TF.lang)]||(AD5[k]||[''])[0])}</small></span>${admCnt(k)?`<span class="cnt">${admCnt(k)}</span>`:''}</button>`).join('')}</div>`;
+  const admCnt=k=>k==='kontribute'?nCount.contrib+(nCount.fb||0):k==='acc'?nCount.acc+(nCount.help||0):k==='q'?(nCount.q||0):0;
+  const admListHTML=()=>`<div class="ph"><div><h1>${esc(TF.t('nav_admini'))}</h1></div></div><div class="admlist g4">${ADMG().map(([k,l,x,ks,ic])=>`<button data-adm="${ks[0]==='fbg'?'fbg':ks[0]}" data-admopen="1"><span class="gi">${ico(ic)}</span><span><b>${esc(l)}</b><small>${esc(x)}</small></span>${gCnt(k)?`<span class="cnt">${gCnt(k)}</span>`:''}</button>`).join('')}</div>`;
   document.addEventListener('click',e=>{if(e.target.closest('[data-admlist]')){e.preventDefault();if(admLay){const f=admLay;admLay=null;f()}admList=true;renderView(false)}},true);
-  const admBar0=act=>`<div class="ph"><div><h1>${esc(TF.t('nav_admini'))}</h1></div></div><div class="seg admtabs" role="tablist">${ADM().map(([k,l])=>`<button data-adm="${k}" role="tab" aria-selected="${act===k}" class="${act===k?'on':''}">${esc(l)}${k==='kontribute'&&nCount.contrib?`<span class="cnt n">${nCount.contrib}</span>`:''}${k!=='kontribute'&&admCnt(k)?`<span class="cnt n">${admCnt(k)}</span>`:''}</button>`).join('')}</div>`;
-  const admBar=act=>!admMob()?admBar0(act):admList?admListHTML():`<button class="admback" data-admlist="1">‹ ${esc(TF.t('nav_admini'))}</button><div class="ph" style="margin-top:0"><div><h1>${esc((ADM().find(x=>x[0]===act)||[0,''])[1])}</h1></div></div>`;
+  const admBar0=act=>{const g=grpOf(act)[0];return `<div class="ph"><div><h1>${esc(TF.t('nav_admini'))}</h1></div></div><div class="seg admtabs" role="tablist">${ADMG().map(([k,l,x,ks])=>`<button data-adm="${ks[0]}" role="tab" aria-selected="${g===k}" class="${g===k?'on':''}">${esc(l)}${gCnt(k)?`<span class="cnt n">${gCnt(k)}</span>`:''}</button>`).join('')}</div>${subBar(act)}`};
+  const admBar=act=>!admMob()?admBar0(act):admList?admListHTML():`<button class="admback" data-admlist="1">‹ ${esc(TF.t('nav_admini'))}</button><div class="ph" style="margin-top:0"><div><h1>${esc(grpOf(act)[1])}</h1></div></div>${subBar(act)}`;
   const tabScroll=v=>{const b=v&&v.querySelector('.admtabs .on');if(b&&b.parentElement.scrollWidth>b.parentElement.clientWidth)b.parentElement.scrollLeft=b.offsetLeft-b.parentElement.clientWidth/2+b.offsetWidth/2};
   window.TF_navHide=v=>SESS.role==='admin'&&VIEWT.includes(v);
-  VIEWT.forEach(k=>{const o=RV[k];if(!o||o.__adm)return;const w=()=>SESS.role==='admin'?admBar(k)+(admMob()&&admList?'':`<div class="adm-sub">${o()}</div>`):o();w.__adm=1;RV[k]=w;
+  VIEWT.forEach(k=>{const o=RV[k];if(!o||o.__adm)return;const w=()=>SESS.role==='admin'?admBar(k)+(admMob()&&admList?'':`<div class="adm-sub${curK(k)==='fbg'?' fbonly':''}">${o()}</div>`):o();w.__adm=1;RV[k]=w;
     const oa=RV[k+'_after'];RV[k+'_after']=(v,...a)=>{oa&&oa(v,...a);if(SESS.role==='admin')tabScroll(v)}});
   document.addEventListener('click',e=>{const b=e.target.closest('[data-adm]');if(!b)return;e.preventDefault();const k=b.dataset.adm;
     if(admMob()){admList=false;if(!admLay&&TF.layerOpen)admLay=TF.layerOpen('admlist',()=>{admLay=null;admList=true;renderView(false);return true})}
-    if(VIEWT.includes(k)){TF.go(k);return}tab=k;if(TF.S.view!=='admini'){TF.go('admini');return}if(tab==='inv')renderView(false);else load()});
+    if(k==='fbg'){TF.S.ktab='fb';if(TF.S.view==='kontribute')renderView(false);else TF.go('kontribute');return}if(k==='kontribute'&&TF.S.ktab==='fb')TF.S.ktab='pending';
+    if(VIEWT.includes(k)){if(TF.S.view===k)renderView(false);else TF.go(k);return}tab=k;if(TF.S.view!=='admini'){TF.go('admini');return}if(tab==='inv')renderView(false);else load()});
   const fmt=d=>{try{return new Date(d).toLocaleString({sq:'sq-AL',de:'de-CH',en:'en-GB',fr:'fr-CH',it:'it-CH'}[TF.lang]||'de-CH',{dateStyle:'short',timeStyle:'short'})}catch(e){return d}};
   const pname=(x)=>{const d=x.after||x.before||{};return [d.n,d.ln].filter(Boolean).join(' ')};
   const diff=x=>{if(!x.before||!x.after)return '';const out=[];const ks=new Set([...Object.keys(x.before),...Object.keys(x.after)]);ks.forEach(k=>{if(['t','c','id'].includes(k))return;const a=x.before[k],b=x.after[k];if(JSON.stringify(a)!==JSON.stringify(b))out.push(`${k}: ${a??'–'} → ${b??'–'}`)});return out.slice(0,6).join(' · ')};
@@ -564,7 +576,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
     if(!list.length)return head+`<p class="muted">${esc(L('q_none'))}</p>`;
     const n={ans:0,open:0,done:0,all:list.length};list.forEach(q=>n[qSt(q)]++);
     if(!cache.qf)cache.qf=n.ans?'ans':n.open?'open':'all';const f=cache.qf;const ox=cache.qx||(cache.qx=new Set());const tk=qTaken();
-    const sh=list.filter(q=>f==='all'||qSt(q)===f);
+    const sh=list.filter(q=>archS()['q'+q.id]!=='d'&&(f==='all'||qSt(q)===f));
     const chips=`<div class="qf" role="group">${['ans','open','done','all'].map(k=>`<button type="button" class="qf-c${k===f?' on':''}" data-qf="${k}" aria-pressed="${k===f}">${esc(L('qf_'+k))} · ${n[k]}</button>`).join('')}</div>`;
     const rows=sh.map(q=>{const st=q.status;const np=new Set(q.items.map(x=>x.pid)).size;const multi=np>1;const it0=q.items[0]||{};const opened=ox.has(q.id);
       const nAns=q.items.filter((_,i)=>{const a=qAns(q,i);return a&&a.v}).length;const isNew=st==='answered'&&!q.seen;
@@ -579,13 +591,50 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
         const wRows=wait.length?`<details class="qa-w"><summary>${esc(L(got.length?'q_openN':'q_openAll',wait.length))}</summary>${wait.map(([it])=>`<div class="qa-wi">${lbl(it)}${it.cur?` <span class="qa-was">${esc(it.cur)}</span>`:''}</div>`).join('')}</details>`:'';
         const old=st==='open'&&Date.now()-Date.parse(q.at)>7*864e5;const more=st!=='done'&&st!=='revoked';
         body=`<div class="qr-b">${q.name?`<p class="qr-by">${esc(L('q_by'))} <b>${esc(q.name)}</b></p>`:''}${gRows}${wRows}${old?`<p class="muted qa-rem">${esc(L('q_remind'))}</p>`:''}
-          <div class="qa-a">${(()=>{const n=q.items.filter((it,i)=>{const a=qAns(q,i);return it.big&&a&&(a.o||a.c)&&!tk[q.id+':'+i]&&qApplyOk(it,a)}).length;return n>1?`<button class="btn sm" data-qall="${q.id}">${esc(L('q_all',n))}</button>`:''})()}${!multi&&it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${more?`<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button><button class="btn line sm qr-more" data-qmore="${q.id}" aria-label="${esc(L('q_more'))}" title="${esc(L('q_more'))}">${ico('more')}</button>`:''}</div></div>`}
+          <div class="qa-a">${(()=>{const n=q.items.filter((it,i)=>{const a=qAns(q,i);return it.big&&a&&(a.o||a.c)&&!tk[q.id+':'+i]&&qApplyOk(it,a)}).length;return n>1?`<button class="btn sm" data-qall="${q.id}">${esc(L('q_all',n))}</button>`:''})()}${!multi&&it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${!more?`<button class="btn line sm" data-ptd="q${q.id}">${ico('trash')}${esc(L('pt_del'))}</button>`:''}${more?`<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button><button class="btn line sm qr-more" data-qmore="${q.id}" aria-label="${esc(L('q_more'))}" title="${esc(L('q_more'))}">${ico('more')}</button>`:''}</div></div>`}
       return `<div class="qr${isNew?' new':''}${opened?' open':''}" data-qid="${q.id}"><button type="button" class="qr-h" data-qx="${q.id}" aria-expanded="${opened}">${av}<span class="qr-t"><b>${esc(multi?L('askMany',q.items.length,np):it0.who||q.to||'')}</b><small>${esc(L('q_to'))}: ${esc(q.to||'—')} · ${esc(fmt(q.at))}</small></span><span class="qr-p">${esc(L('q_prog',nAns,q.items.length))}</span>${badge}${ico('chev','ico qr-c')}</button>${body}</div>`}).join('');
     return head+chips+(sh.length?`<div class="qadm2">${rows}</div>`:`<p class="muted">${esc(L('q_empty'))}</p>`)}
   function printCodes(codes){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
     const d=f.contentDocument;d.open();d.write(`<!doctype html><meta charset="utf-8"><title>Trungu Familjar</title><body style="font:16px Arial,sans-serif;padding:30px"><h2>Trungu Familjar – ${esc(L('resT'))}</h2><p>${esc(SESS.name||'')} · ${esc(new Date().toLocaleDateString())}</p><ol style="font:22px monospace;line-height:1.8">${codes.map(c=>`<li>${esc(c)}</li>`).join('')}</ol><p>${esc(L('resX'))}</p></body>`);d.close();
     setTimeout(()=>{try{f.contentWindow.print()}catch(e){}setTimeout(()=>f.remove(),60000)},300)}
-  function admV5(v){if(!V5)return;
+
+  /* Runde 8: Seite «Për ty» mit Archiv (Zustand im meta.archS, auf allen Geräten gleich) */
+  const archS=()=>(TF.S.meta&&TF.S.meta.archS)||{};
+  const archSet=async(ch,msg,undo)=>{const cur={...archS()};Object.entries(ch).forEach(([k,v])=>{if(v==null)delete cur[k];else cur[k]=v});const ks=Object.keys(cur);if(ks.length>800)ks.slice(0,ks.length-800).forEach(k=>delete cur[k]);
+    const ok=await TF.saveMeta({archS:cur});if(ok===false)return;renderView(false);if(msg)toast(msg,undo||null,undo?{ms:8000}:undefined)};
+  const ptItems=()=>{const K=window.TF_K?window.TF_K():{list:[],fb:[],fbx:{}};const out=[];const lim=Date.now()-120*864e5;
+    (cache.q||[]).forEach(q=>{const st=q.status;if(st==='open'||st==='expired')return;const np=new Set(q.items.map(x=>x.pid)).size;const it0=q.items[0]||{};
+      out.push({key:'q'+q.id,k:'q',id:q.id,t:Date.parse(q.answered_at||q.at)||0,done:st!=='answered',ic:'plotesimi',b:(q.name||q.to||'—'),sub:L('pt_k_q')+' · '+(np>1?L('askMany',q.items.length,np):(it0.who||''))})});
+    (K.list||[]).forEach(k=>{if(k.st!=='pending'&&(+k.t||0)<lim)return;out.push({key:'k'+k.id,k:'k',id:k.id,t:+k.t||0,done:k.st!=='pending',ic:'kontribute',b:[k.n,k.ln].filter(Boolean).join(' ')||k.who||'—',sub:L('pt_k_k')+(k.who?' · '+k.who:'')})});
+    (cache.acc||[]).forEach(a=>{if(a.status!=='pending'&&(Date.parse(a.at||a.created_at)||0)<lim)return;out.push({key:'a'+a.id,k:'a',id:a.id,t:Date.parse(a.at||a.created_at)||0,done:a.status!=='pending',ic:'key',b:[a.first,a.last].filter(Boolean).join(' '),sub:L('pt_k_a')+(a.father?' · '+a.father:'')})});
+    (K.fb||[]).forEach(f=>{out.push({key:'f'+f.id,k:'f',id:f.id,t:+f.t||0,done:!!f.seen,ic:'star',b:(f.who||'—')+(f.stars?' · '+'★'.repeat(Math.min(5,+f.stars||0)):''),sub:L('pt_k_f')+(f.text?' · '+String(f.text).slice(0,60):'')})});
+    const A=archS();out.forEach(x=>{const v=A[x.key];x.st=v==='d'?'del':v==='o'?'open':v==='a'?'arch':x.done?'arch':'open'});return out.filter(x=>x.st!=='del').sort((a,b)=>b.t-a.t)};
+  function ptHTML(){const all=ptItems();const f=cache.ptf||'open';const op=all.filter(x=>x.st==='open'),ar=all.filter(x=>x.st==='arch');const sh=f==='open'?op:ar;const nDone=op.filter(x=>x.done).length;
+    const card=x=>`<div class="pt-c${x.done?' done':''}" data-ptk="${esc(x.key)}"><span class="pt-k">${ico(x.ic)}</span><span class="pt-t"><b>${esc(x.b)}</b><small>${esc(x.sub)}${x.t?' · '+esc(fmt(x.t)):''}${x.done&&f==='open'?' · ✓ '+esc(L('pt_done')):''}</small></span><span class="pt-a"><button class="btn line sm" data-pts="${esc(x.key)}">${esc(L('pt_see'))}</button>${f==='open'?`<button class="btn line sm" data-pta="${esc(x.key)}">${esc(L('pt_toArch'))}</button>`:`<button class="btn line sm" data-ptb="${esc(x.key)}">${esc(L('pt_back'))}</button><button class="btn line sm" data-ptd="${esc(x.key)}" aria-label="${esc(L('pt_del'))}" title="${esc(L('pt_del'))}">${ico('trash')}</button>`}</span></div>`;
+    return `<p class="muted">${esc(L('g_pertuX'))}</p><div class="pt-top">${V5?`<button class="btn sm" id="pt_ask">${ico('plus')}${esc(L('pt_ask'))}</button>`:''}<button class="btn line sm" data-adm="importo">${ico('importo')}${esc(L('pt_imp'))}</button>${nDone&&f==='open'?`<button class="btn line sm" id="pt_all">${esc(L('pt_allArch'))}</button>`:''}</div>
+      <div class="qf" role="group">${[['open',op.length],['arch',ar.length]].map(([k,n])=>`<button type="button" class="qf-c${k===f?' on':''}" data-ptf="${k}" aria-pressed="${k===f}">${esc(L(k==='open'?'pt_open':'pt_arch'))} · ${n}</button>`).join('')}</div>
+      ${!cache.q&&!cache.acc?'<p class="muted">…</p>':sh.length?`<div class="pt-l">${sh.slice(0,150).map(card).join('')}</div>`:`<div class="empty"><h3>${esc(L(f==='open'?'pt_none':'pt_archNone'))}</h3></div>`}`}
+  function ptBind(v){
+    v.querySelectorAll('[data-ptd]').forEach(b=>b.onclick=async()=>{const k=b.dataset.ptd;const prev=archS()[k];TF.dialog({title:L('pt_del'),body:`<p>${esc(L('pt_delQ'))}</p>`,actions:[{label:TF.t('cancel')||'×',kind:'line'},{label:L('pt_del'),kind:'danger',fn:()=>{archSet({[k]:'d'},L('pt_del'),()=>archSet({[k]:prev??null}))}}]})});
+    if(!v.querySelector('[data-ptf]'))return;
+    v.querySelector('#pt_ask')?.addEventListener('click',()=>TF.pickPerson({title:L('q_new'),onPick:pid=>{if(pid)setTimeout(()=>askQ(pid),60)}}));
+    v.querySelectorAll('[data-ptf]').forEach(b=>b.onclick=()=>{cache.ptf=b.dataset.ptf;renderView(false)});
+    const it=k=>ptItems().find(x=>x.key===k);
+    v.querySelectorAll('[data-pts]').forEach(b=>b.onclick=()=>{const x=it(b.dataset.pts);if(!x)return;
+      if(x.k==='q'){(cache.qx||(cache.qx=new Set())).add(x.id);cache.qf='all';tab='q';load()}else if(x.k==='a'){tab='acc';load()}else{TF.S.ktab=x.k==='f'?'fb':x.done?'ok':'pending';TF.go('kontribute')}});
+    const markRead=x=>{if(x&&x.k==='f'&&window.TF_KfbRead)window.TF_KfbRead(x.id)};
+    v.querySelectorAll('[data-pta]').forEach(b=>b.onclick=()=>{const k=b.dataset.pta;const x=it(k);const prev=archS()[k];markRead(x);archSet({[k]:x&&x.done?null:'a'},L('pt_arched'),()=>archSet({[k]:prev??null}))});
+    v.querySelectorAll('[data-ptb]').forEach(b=>b.onclick=()=>{const k=b.dataset.ptb;const prev=archS()[k];archSet({[k]:'o'},L('pt_restored'),()=>archSet({[k]:prev??null}))});
+    v.querySelector('#pt_all')?.addEventListener('click',()=>{const ch={};const before={};ptItems().filter(x=>x.st==='open'&&x.done).forEach(x=>{before[x.key]=archS()[x.key]??null;ch[x.key]=null});archSet(ch,L('pt_arched'),()=>archSet(before))});}
+
+  /* Runde 8: eigene Eindrücke, Wahl später ändern */
+  const fmBox=async v=>{if(!SESS||SESS.role==='admin'||!CFG.v5)return;const h=v.querySelector('.ph');if(!h||v.querySelector('#fm_box'))return;let list=[];try{list=await call('tf_fb_mine')}catch(e){return}if(!list||!list.length)return;
+    const d=document.createElement('section');d.id='fm_box';d.className='card';d.style.margin='0 0 16px';
+    const paint=()=>{d.innerHTML=`<h3>${esc(L('fm_t'))}</h3>${list.map(f=>`<div class="pt-c"><span class="pt-k">${ico('star')}</span><span class="pt-t"><b>${esc(String(f.text||'').slice(0,80))}</b><small>${esc(f.hold?L('fm_hold'):f.ok?L('fm_all'):L('fm_adm'))}</small></span><span class="pt-a"><button class="btn line sm" data-fmv="${esc(f.id)}" data-v="${f.ok?0:1}">${esc(L(f.ok?'fm_toAdm':'fm_toAll'))}</button></span></div>`).join('')}`;
+      d.querySelectorAll('[data-fmv]').forEach(b=>b.onclick=async()=>{const ok=b.dataset.v==='1';try{await call('tf_fb_vis',{p_id:b.dataset.fmv,p_ok:ok});list=await call('tf_fb_mine');paint();toast(L('ok'))}catch(e){toast(errText(e))}})};
+    paint();h.after(d)};
+  {const oa=RV.kontribute_after;RV.kontribute_after=(v,...a)=>{oa&&oa(v,...a);fmBox(v)}}
+  function admV5(v){ptBind(v);if(!V5)return;
     v.querySelector('#q_new')?.addEventListener('click',()=>TF.pickPerson({title:L('q_new'),onPick:pid=>{if(pid)setTimeout(()=>askQ(pid),60)}}));
     v.querySelectorAll('[data-qopen]').forEach(b=>b.onclick=()=>TF.openProfile(b.dataset.qopen));
     v.querySelectorAll('[data-qst]').forEach(b=>b.onclick=async()=>{const [id,st]=b.dataset.qst.split(':');try{await call('tf_q_set',{p_id:+id,p_status:st});cache.q=null;load()}catch(e){toast(errText(e))}});
@@ -621,7 +670,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
       dialog({title:L('resT'),body:`<p><b>${esc(L('resShow'))}</b></p><pre class="rescodes">${esc(txt)}</pre><p class="muted">${esc(L('resX'))}</p>`,actions:[{label:L('copy'),kind:'line',fn:()=>{navigator.clipboard.writeText(txt).then(()=>toast(L('copied'))).catch(()=>{});return false}},{label:L('print'),fn:()=>{printCodes(codes);return false}},{label:TF.t('close'),kind:'line'}]});
       const rn2=document.querySelector('#ad_resn');if(rn2)rn2.textContent=L('resLeft',codes.length)}catch(e){toast(errText(e))}})();return true}}]}))}
 
-  async function load(){try{if(tab==='q')cache.q=await call('tf_q_list');if(tab==='acc')cache.acc=await call('tf_access_list');if(tab==='bak')cache.bak=await call('tf_backup_info');if(tab==='log')cache.log=await call('tf_log_list',{p_limit:400});if(tab==='logins')cache.logins=await call('tf_logins_list');if(tab==='admins')cache.admins=await call('tf_admins_list')}catch(e){toast(errText(e))}renderView(false)}
+  async function load(){try{if(tab==='q'||tab==='pertu')cache.q=await call('tf_q_list');if(tab==='acc'||tab==='pertu')cache.acc=await call('tf_access_list');if(tab==='bak')cache.bak=await call('tf_backup_info');if(tab==='log')cache.log=await call('tf_log_list',{p_limit:400});if(tab==='logins')cache.logins=await call('tf_logins_list');if(tab==='admins')cache.admins=await call('tf_admins_list')}catch(e){toast(errText(e))}renderView(false)}
   const invText=(code,langs)=>{const url=location.origin+location.pathname;const tt=(TF.S.meta&&TF.S.meta.title)||'';const c=code||'……';
     const M={sq:`Trungu Familjar${tt?' – '+tt:''}\nPema e familjes sonë tani është në internet.\n1. Hap lidhjen: ${url}\n2. Shkruaj kodin e familjes: ${c}\n3. Shkruaj emrin, mbiemrin dhe emrin e babait. Kështu hyn si anëtar i familjes dhe sheh gjithçka.\nNë telefon: «Shto në ekranin kryesor» – dhe e ke si aplikacion.`,
       de:`Trungu Familjar${tt?' – '+tt:''}\nUnser Familienbaum ist jetzt online.\n1. Öffne den Link: ${url}\n2. Gib den Familiencode ein: ${c}\n3. Gib Vorname, Nachname und den Vornamen deines Vaters ein. So kommst du als Familienmitglied hinein und siehst alles.\nAuf dem Handy: «Zum Home-Bildschirm» – dann hast du es wie eine App.`,
@@ -647,9 +696,10 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
       body=`<p class="muted">${esc(L('accT'))}</p>${V5?`<button class="btn line sm" data-acclink="" style="margin:4px 0 12px">${ico('chat')}${esc(L('sendLink'))}</button>`:''}`+(!list?'<p class="muted">…</p>':!list.length?`<p class="muted">${esc(L('noReq'))}</p>`:`<div class="lgl">${[...pend,...done].map(a=>`<div class="lgi"><div><b>${esc([a.first,a.last].filter(Boolean).join(' '))}</b>${a.kind==='help'?` <span class="badge">${esc(L('helpBadge'))}</span>`:''} <span class="badge${a.status==='pending'?'':' ink'}">${esc(L('s_'+a.status))}</span><small>${esc(L('father'))}: ${esc(a.father)} · ${esc(fmt(a.at))}</small>${a.note?`<small class="df">${esc(a.note)}</small>`:''}${a.person_id&&TF.P(a.person_id)?`<small>→ ${esc(TF.fullName(TF.P(a.person_id)))}</small>`:''}</div>${a.status==='pending'?`<div style="display:flex;gap:8px;flex-wrap:wrap">${a.kind==='help'&&V5?`<button class="btn sm" data-acclink="${a.id}">${ico('chat')}${esc(L('sendLink'))}</button>`:`<button class="btn sm" data-acc="${a.id}">${ico('plus')}${esc(L('approve'))}</button>`}<button class="btn line sm" data-accno="${a.id}">${esc(L('reject'))}</button></div>`:''}</div>`).join('')}</div>`)}
     if(tab==='inv'){const txt=invText(invCode,invLangs);body=`<p class="muted">${esc(L('invLead'))}</p>
       <div class="card" style="margin-top:12px"><label class="f"><span>${esc(L('invCode'))}</span><input type="text" id="iv_code" autocomplete="off" value="${esc(invCode)}"></label>
-      <div class="f" style="display:grid;gap:6px;margin-top:8px"><span class="muted" style="font-size:14px;font-weight:600">${esc(L('invLang'))}</span><div class="seg wrap" id="iv_l">${LANGS.map(l=>`<button data-il="${l}" class="${invLangs.includes(l)?'on':''}" aria-pressed="${invLangs.includes(l)}">${l.toUpperCase()}</button>`).join('')}</div></div>
+      <div class="f" style="display:grid;gap:6px;margin-top:8px"><span class="muted" style="font-size:14px;font-weight:600">${esc(L('invLang'))}</span><div class="seg wrap" id="iv_l">${LSEL.map(l=>`<button data-il="${l}" class="${invLangs.includes(l)?'on':''}" aria-pressed="${invLangs.includes(l)}">${l.toUpperCase()}</button>`).join('')}</div></div>
       <pre class="ivtxt" id="iv_txt">${esc(txt)}</pre>
       <div style="display:flex;gap:10px;flex-wrap:wrap"><a class="btn" id="iv_wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(txt)}">${ico('chat')}WhatsApp</a><button class="btn line" id="iv_cp">${ico('copy')}${esc(L('copy'))}</button><button class="btn line" id="iv_img">${ico('download')}${esc(L('img'))}</button></div></div>`}
+    if(tab==='pertu')body=ptHTML();
     if(tab==='q')body=qAdminHTML();
     if(tab==='bak'){const list=cache.bak;body=`<p class="muted">${esc(L('bakT'))}</p><div style="display:flex;gap:10px;flex-wrap:wrap;margin:12px 0"><button class="btn" id="bk_now">${ico('refresh')}${esc(L('bakNow'))}</button>${list&&list.length?`<button class="btn line" id="bk_dl">${ico('download')}${esc(L('bakDl'))}</button>`:''}${SESS.main?`<button class="btn line" id="bk_in">${ico('upload')}${esc(L('imp'))}</button>`:''}</div>`+
       (!list?'<p class="muted">…</p>':!list.length?`<p class="muted">${esc(L('bakNone'))}</p>`:`<div class="lgl">${list.map(b=>`<div class="lgi"><div><b>${esc(fmt(b.at))}</b><small>${b.n} ${esc(TF.t('k_members'))}</small></div>${CFG.v5?`<div class="lga"><button class="btn line sm" data-bkid="${b.id}">${ico('download')}${esc(L('bakRow'))}</button></div>`:''}</div>`).join('')}</div>`)}
@@ -673,7 +723,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
     v.querySelectorAll('[data-lh]').forEach(b=>b.onclick=()=>{const id=+b.dataset.lh;const x=(cache.log||[]).find(y=>y.id===id);hideIds([id],!(x&&x.hid))});
     v.querySelector('#lg_hall')?.addEventListener('click',()=>hideIds(logRows().list.map(x=>x.id),true));
     v.querySelectorAll('[data-at]').forEach(b=>b.onclick=()=>{tab=b.dataset.at;if(tab==='inv')renderView(false);else load()});
-    if(!cache[tab]&&tab!=='inv')load();
+    if(tab==='pertu'?(!cache.q||!cache.acc)&&Date.now()-(cache.ptL||0)>20000&&(cache.ptL=Date.now()):!cache[tab]&&tab!=='inv')load();
     v.querySelectorAll('[data-acc]').forEach(b=>b.onclick=()=>TF.pickPerson({title:L('approve'),onPick:async pid=>{if(!pid)return;try{await call('tf_access_decide',{p_id:+b.dataset.acc,p_ok:true,p_person:pid});toast(L('ok'));cache.acc=null;load()}catch(e){toast(errText(e))}}}));
     v.querySelectorAll('[data-accno]').forEach(b=>b.onclick=async()=>{try{await call('tf_access_decide',{p_id:+b.dataset.accno,p_ok:false});cache.acc=null;load()}catch(e){toast(errText(e))}});
     const upd=()=>{const tx=invText(invCode,invLangs);const pre=v.querySelector('#iv_txt');if(pre)pre.textContent=tx;const wa=v.querySelector('#iv_wa');if(wa)wa.href='https://wa.me/?text='+encodeURIComponent(tx)};

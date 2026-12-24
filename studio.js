@@ -132,16 +132,24 @@ function tidy(dir,set,roots,T){
     else{if(dir==='h'){const xm=(a+c)/2;edges.push(`M${a} ${b}C${xm} ${b} ${xm} ${e} ${c} ${e}`)}else{const ym=(b+e)/2;edges.push(`M${a} ${b}C${a} ${ym} ${c} ${ym} ${c} ${e}`)}}}}
   return {kind:'tidy',w:W,h:H,nodes,edges,fs};
 }
+let FANCAP=null;
 function fan(set,root,T,full){
   const d=D();const lv=new Map();const lc=id=>{const p=P(id);let n=kidsIn(id,set).reduce((a,k)=>a+lc(k),0)+(O.unnamed?(p.um||0)+(p.uf||0):0);n=Math.max(1,n);lv.set(id,n);return n};
   let chainTop=[];if(root!=='*'){while(kidsIn(root,set).length===1&&!(P(root).um||P(root).uf)){chainTop.push(root);root=kidsIn(root,set)[0]}}
   const roots=root==='*'?d.roots.filter(r=>set.has(r)):[root];roots.forEach(lc);
   let depth=0;for(const id of set){depth=Math.max(depth,d.gen.get(id)-(root==='*'?1:d.gen.get(root)))}
-  const R0=full?200:240,RW=full?Math.max(120,Math.min(230,1500/Math.max(1,depth))):Math.max(140,Math.min(260,1700/Math.max(1,depth)));
+  const R0=full?200:240;const rwOf=dp=>full?Math.max(120,Math.min(230,1500/Math.max(1,dp))):Math.max(140,Math.min(260,1700/Math.max(1,dp)));
   const a0=full?-Math.PI/2:Math.PI,a1=full?Math.PI*1.5:Math.PI*2;
+  /* Runde 8: nur so viele Generationen, wie Namen Platz haben (kein leeres Feld ohne Hinweis) */
+  const lcCap=(cap,m)=>{const f=(id,r)=>{if(r>=cap-1&&r>=0){m.set(id,1);return 1}const p=P(id);let n=kidsIn(id,set).reduce((a,k)=>a+f(k,r+1),0)+(O.unnamed?(p.um||0)+(p.uf||0):0);n=Math.max(1,n);m.set(id,n);return n};roots.forEach(r=>f(r,-1))};
+  const fits=(cap,m,rw)=>{let ok=true;const dry=(id,s0,e0,dd)=>{if(!ok||dd>=cap)return;const ks=kidsIn(id,set);const tot=m.get(id);let a=s0;ks.forEach(k=>{const span=(e0-s0)*m.get(k)/tot;const r0=R0+dd*rw,r1=r0+rw-6;if(span*(r0+r1)/2<=22)ok=false;dry(k,a,a+span,dd+1);a+=span})};
+    if(roots.length===1)dry(roots[0],a0,a1,0);else{const tot=roots.reduce((x,r)=>x+m.get(r),0);let a=a0;roots.forEach(r=>{const sp=(a1-a0)*m.get(r)/tot;dry(r,a,a+sp,0);a+=sp})}return ok};
+  let cap=depth;for(let c=depth;c>=1;c--){const m=new Map();lcCap(c,m);if(fits(c,m,rwOf(c))){cap=c;break}if(c===1)cap=1}
+  FANCAP=null;if(cap<depth){const m=new Map();lcCap(cap,m);lv.clear();m.forEach((v,k)=>lv.set(k,v));let shown=0;const cnt=(id,dd)=>{shown++;if(dd<cap)kidsIn(id,set).forEach(k=>cnt(k,dd+1))};roots.forEach(r=>cnt(r,0));FANCAP={cap,depth,hidden:Math.max(0,set.size-shown)}}
+  depth=cap;const RW=rwOf(depth);
   const arcs=[],labels=[];
   const arcP=(r0,r1,s,e)=>{if(e-s>=Math.PI*2-1e-4)e=s+Math.PI*2-1e-4;const pt=(r,a)=>(r*Math.cos(a)).toFixed(1)+' '+(r*Math.sin(a)).toFixed(1);const Lg=e-s>Math.PI?1:0;return `M${pt(r1,s)}A${r1} ${r1} 0 ${Lg} 1 ${pt(r1,e)}L${pt(r0,e)}A${r0} ${r0} 0 ${Lg} 0 ${pt(r0,s)}Z`};
-  const rec=(id,s,e,dd)=>{const ks=kidsIn(id,set);const tot=lv.get(id);let a=s;
+  const rec=(id,s,e,dd)=>{if(dd>=depth)return;const ks=kidsIn(id,set);const tot=lv.get(id);let a=s;
     ks.forEach(k=>{const span=(e-s)*lv.get(k)/tot;const r0=R0+dd*RW,r1=r0+RW-6;const bi=d.br.get(k);const col=T.byDepth?T.br[dd%T.br.length]:T.br[(bi==null?0:bi)%T.br.length];
       const op=T.byDepth?1:Math.max(.5,1-dd*.1);arcs.push({d:arcP(r0,r1,a+0.003,a+span-0.003),fill:col,op});
       const mid=a+span/2,rm=(r0+r1)/2,len=span*rm;const p=P(k);
@@ -191,7 +199,12 @@ function gens(set,T){
     const items=[];for(const [k,arr] of groups){arr.sort((a,b)=>(P(a).o||0)-(P(b).o||0));const head=P(k)?P(k).n+':':'';items.push({head,names:arr.map(id=>label(P(id))+(yearsOf(P(id))?' ('+yearsOf(P(id))+')':''))})}
     rows.push({type:'h',y,g,label:TF.L5('Brezi ','Generation ','Generation ','Génération ','Generazione ')+roman(gi+1),n:ids.length});y+=lh*1.6;
     let x=0;const lineW=W-40;let line=[];const flush=()=>{if(line.length)rows.push({type:'l',y,parts:line});line=[];x=0;y+=lh};
-    items.forEach(it=>{const txt=(it.head?it.head+' ':'')+it.names.join(' · ');const w=txt.length*fs*0.52+40;if(x+w>lineW&&line.length)flush();line.push({x,head:it.head,names:it.names.join(' · ')});x+=w});
+    const cw=fs*0.56;items.forEach(it=>{const txt=(it.head?it.head+' ':'')+it.names.join(' · ');const w=txt.length*cw+40;if(x+w>lineW&&line.length)flush();
+      if(w<=lineW-x){line.push({x,head:it.head,names:it.names.join(' · ')});x+=w;return}
+      /* zu lang für eine Zeile: innerhalb der Familie umbrechen */
+      let head=it.head,cur=[];const room=()=>lineW-x-40-(head?(head.length+1)*cw:0);
+      it.names.forEach(nm=>{const tryW=([...cur,nm].join(' · ')).length*cw;if(cur.length&&tryW>room()){line.push({x,head,names:cur.join(' · ')+' ·'});flush();head='';cur=[]}cur.push(nm)});
+      if(cur.length){const t2=(head?head+' ':'')+cur.join(' · ');line.push({x,head,names:cur.join(' · ')});x+=t2.length*cw+40}});
     flush();y+=lh*0.6});
   return {kind:'gens',w:W,h:y,rows,fs};
 }
@@ -273,7 +286,7 @@ function contentSVG(C,T,photos){
 async function blobPhotos(){const out={};if(!O.photos)return out;const {set}=scopeSet();
   for(const id of set){const p=P(id);if(!p.ph||out[p.ph])continue;try{const r=await fetch('/_blob/'+encodeURIComponent(p.ph));const b=await r.blob();out[p.ph]=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})}catch(e){}}
   return out}
-function build(photos={}){
+function build(photos={}){FANCAP=null;
   const T0=TPL[O.tpl]||TPL.pema;const T={cline:T0.line,pill:T0.node,pillInk:T0.nodeInk||T0.ink,pillLine:T0.stroke,halo:T0.bg,rad:T0.ink,...T0};const F=FMT[O.fmt]||FMT.a3l;const {set,root}=scopeSet();
   const d=D();const roots=root==='*'?d.roots.filter(r=>set.has(r)):[root];
   const ratio=F.w?F.w/F.h:1.4;
@@ -329,10 +342,12 @@ function build(photos={}){
 }
 
 /* ---------- Export ---------- */
-async function raster(type){const ph=await blobPhotos();await prepEmbed();EMB=true;let b;try{b=build(ph)}finally{EMB=false}const max=16e6;const sc=Math.min(1,Math.sqrt(max/(b.W*b.H)));
-  const img=new Image();const url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
-  const c=document.createElement('canvas');c.width=Math.round(b.W*sc);c.height=Math.round(b.H*sc);const x=c.getContext('2d');x.fillStyle=(TPL[O.tpl]||TPL.pema).bg;x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);
+async function raster(type){const ph=await blobPhotos();await prepEmbed();EMB=true;let b;try{b=build(ph)}finally{EMB=false}const img=new Image();const url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+  const draw=max=>{const sc=Math.min(1,Math.sqrt(max/(b.W*b.H)));const c=document.createElement('canvas');c.width=Math.round(b.W*sc);c.height=Math.round(b.H*sc);const x=c.getContext('2d');if(!x)return null;x.fillStyle=(TPL[O.tpl]||TPL.pema).bg;x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
+    /* leeres Bild? (Gerät zu schwach): Mitte prüfen */try{const d=x.getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;if(d[3]===0)return null}catch(e){}return c};
+  let c=rasterMax()>16e6?draw(rasterMax()):null;if(!c)c=draw(16e6);URL.revokeObjectURL(url);if(!c)throw new Error('canvas');
   return {canvas:c,b}}
+const rasterMax=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?16e6:4e7;
 let jsPDFp=null;
 function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf);if(jsPDFp)return jsPDFp;
   jsPDFp=new Promise((ok,no)=>{const s=document.createElement('script');s.src=(window.TF_AS||(x=>x))('vendor/jspdf.umd.min.js');s.onload=()=>window.jspdf?ok(window.jspdf):no(new Error('jspdf'));s.onerror=()=>{jsPDFp=null;no(new Error('jspdf'))};document.head.appendChild(s)});return jsPDFp}
@@ -343,7 +358,7 @@ async function exportAs(kind,btn){if(TF.shareChoice&&TF.S.canWrite&&!window.TF_O
   const old=btn.innerHTML;btn.disabled=true;btn.textContent=t('po_wait');
   try{
     if(kind==='svg'){const ph=await blobPhotos();await prepEmbed();EMB=true;let sv;try{sv=build(ph).svg}finally{EMB=false}await TF.saveFile(fnameX('svg'),sv)}
-    else if(kind==='png'||kind==='jpg'){const {canvas}=await raster();const blob=await new Promise(r=>canvas.toBlob(r,kind==='png'?'image/png':'image/jpeg',0.92));await TF.saveFile(fnameX(kind),blob)}
+    else if(kind==='png'||kind==='jpg'){const {canvas}=await raster();const blob=await new Promise(r=>canvas.toBlob(r,kind==='png'?'image/png':'image/jpeg',0.92));if(!blob)throw new Error('blob');await TF.saveFile(fnameX(kind),blob)}
     else if(kind==='pdf'){const [{canvas,b},lib]=await Promise.all([raster(),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];
       const doc=new lib.jsPDF({orientation:mm[0]>mm[1]?'l':'p',unit:'mm',format:[mm[0],mm[1]]});doc.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,mm[0],mm[1]);
       await TF.saveFile(fnameX('pdf'),doc.output('blob'))}
@@ -420,7 +435,7 @@ function preview(){clearTimeout(pvT);stVis();pvT=setTimeout(()=>{const box=$('#p
   const rd=$('#pvread'),bg=$('#pvbig');if(rd){const lv=digital?'':b.pt>=7?'ok':b.pt>=5?'mid':'bad';rd.hidden=!lv;rd.className='pvread '+lv;
     rd.textContent=lv==='ok'?TF.L5('Emrat lexohen mirë','Gut lesbar','Easy to read','Bien lisible','Ben leggibile'):lv==='mid'?TF.L5('Emrat lexohen me vështirësi','Knapp lesbar','Barely readable','Tout juste lisible','Appena leggibile'):TF.L5('Emrat janë shumë të vegjël','Zu klein','Too small','Trop petit','Troppo piccolo');
     const nx=BIG[O.fmt];if(bg){bg.hidden=!(lv&&lv!=='ok'&&nx);bg.onclick=()=>{O.fmt=nx;save();document.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x.dataset.fmt===nx));preview()}}}
-  $('#pvinfo').innerHTML=`${esc(b.n)} ${esc(TF.L5('anëtarë','Personen','people','personnes','persone'))} · ${b.W}×${b.H} px`+(digital?` · ${esc(t('po_screen'))}`:` · ${esc(t('po_font'))}: <b class="${small?'warn':''}">${b.pt.toFixed(1)} pt</b>${small?' · '+esc(t('po_small')):''}`)},60)}
+  $('#pvinfo').innerHTML=`${esc(b.n)} ${esc(TF.L5('anëtarë','Personen','people','personnes','persone'))} · ${(()=>{const sc=Math.min(1,Math.sqrt(rasterMax()/(b.W*b.H)));return Math.round(b.W*sc)+'×'+Math.round(b.H*sc)})()} px`+(digital?` · ${esc(t('po_screen'))}`:` · ${esc(t('po_font'))}: <b class="${small?'warn':''}">${b.pt.toFixed(1)} pt</b>${small?' · '+esc(t('po_small')):''}`)+(FANCAP&&FANCAP.hidden?`<br><span class="warn">${esc(TF.L5(`Vetëm ${FANCAP.cap} brezat e para, që çdo emër të ketë vend (${FANCAP.hidden} nuk duken).`,`Nur die ersten ${FANCAP.cap} Generationen, damit jeder Name Platz hat (${FANCAP.hidden} nicht sichtbar).`,`Only the first ${FANCAP.cap} generations, so every name fits (${FANCAP.hidden} not shown).`))}</span> <button type="button" class="btn line sm" id="pv_list">${esc(TF.L5('Të gjithë emrat si listë','Alle Namen als Liste','All names as a list'))}</button>`:'');const pl=$('#pv_list');if(pl)pl.onclick=()=>{O.lay='list';try{save()}catch(e){}TF.renderView(false)}},60)}
 const $=s=>document.querySelector(s);
 TF.RV.posteri=()=>{const g=TF.guard();if(g)return g;return ctl()};
 TF.RV.posteri_after=v=>{

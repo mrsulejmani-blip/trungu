@@ -386,7 +386,7 @@
 .bv-t{font-family:var(--fd);font-size:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .bv-n{font-size:13px;opacity:.75;white-space:nowrap}.bv-sp{flex:1}
 .bv-stage{overflow:hidden;display:grid;place-items:center;padding:12px;touch-action:pan-y;perspective:2200px}
-.bv-stage.zoomed{overflow:auto;place-items:start start;justify-items:start;touch-action:auto}.bv-stage.zoomed .bv-book{margin:0 auto}
+.bv-stage.zoomed{overflow:auto;place-items:start start;justify-items:start;touch-action:pan-x pan-y}.bv-stage.zoomed .bv-book{margin:0 auto}
 .bv-sp2{display:flex;gap:0;box-shadow:0 30px 80px rgba(0,0,0,.55)}
 .bv-pg{display:block;background:#fff}
 .bv-sp2 .bv-pg+.bv-pg{box-shadow:inset 12px 0 18px -12px rgba(0,0,0,.35)}
@@ -444,4 +444,13 @@ div.card-b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   .tfil .fl{min-width:0}.tfil .fl .frow{flex-wrap:nowrap}.tfil .chip.from{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .treewrap .crumbs{flex-wrap:nowrap;overflow-x:auto;overflow-y:hidden;max-width:calc(100% - 100px);scrollbar-width:none;-webkit-overflow-scrolling:touch;padding-bottom:2px}
   .treewrap .crumbs::-webkit-scrollbar{display:none}.treewrap .crumbs>*{flex:none}
+}
+@media (min-width:900px){.kpis:not(.k6):not(.nw-t){grid-template-columns:repeat(4,minmax(0,1fr)) minmax(max-content,1.15fr)}}
+.hero2{overflow-x:clip}
+/* Runde 8: Handy quer – Knöpfe links, Kreis bekommt die ganze Höhe */
+@media (max-width:999px) and (max-height:500px) and (orientation:landscape){
+  .treewrap .tbar{right:auto;width:180px;flex-direction:column;align-items:stretch;top:8px;gap:6px}
+  .treewrap .tbar .seg{flex-wrap:wrap}
+  .treewrap .crumbs{left:clamp(12px,2vw,24px);right:auto;bottom:8px;max-width:calc(50% - 125px);flex-wrap:nowrap;overflow-x:auto}
+  .treewrap .zoom{grid-template-columns:1fr 1fr;bottom:8px}
 }

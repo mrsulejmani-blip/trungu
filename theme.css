@@ -38,7 +38,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .rail .me-pill .muted,.rail .me-pill small{color:var(--on-rail2)}
 .rail .badge{background:rgba(217,185,105,.18);color:#E9D3A0}
 .wm{font-weight:600;letter-spacing:0}
-.top{background:color-mix(in srgb,var(--page) 90%,transparent)}
+.top{background:var(--page)}@supports (background:color-mix(in srgb,red 50%,blue)){.top{background:color-mix(in srgb,var(--page) 90%,transparent)}}
 .top .wm{font-size:23px}
 .top .wm b{color:var(--red)}
 .srch input{background:var(--bg);border-color:var(--line)}
@@ -46,7 +46,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .view{max-width:1280px}
 .banner{background:var(--gold-soft);color:var(--gold2)}
 @media (max-width:999px){
-  .tabs{background:color-mix(in srgb,var(--bg) 94%,transparent);border-top:1px solid var(--line)}
+  .tabs{background:var(--bg);border-top:1px solid var(--line)}@supports (background:color-mix(in srgb,red 50%,blue)){.tabs{background:color-mix(in srgb,var(--bg) 94%,transparent)}}
   .tab.on{color:var(--red)}
 }
 
@@ -244,7 +244,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .szinl .szw>b{display:none}
 .seg.wrap{flex-wrap:wrap}
 #lang1{display:flex;gap:2px;flex-wrap:wrap}
-#lang1 button{min-width:34px;padding:0 6px}
+#lang1 button{min-width:34px;padding:0 6px;flex:1 1 0}
 @media(max-width:899px){.acts{gap:4px}.acts .ib{width:40px;height:40px}.lgbtn{padding:0 8px!important}.acts #addbtn span{display:none}}
 @media(max-width:899px){.bcover,.studio .pv{position:relative!important;top:auto!important}}
 .bcover{overflow:visible!important;height:auto}
@@ -548,11 +548,11 @@ button.nm:hover{box-shadow:inset 0 0 0 2px var(--gold)}
 .fundo span{flex:1;font-weight:600}
 /* Verwaltung auf dem Handy: Liste statt Reiter */
 .admlist{display:grid;gap:8px;margin:4px 0 8px}
-.admlist button{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:16px;background:var(--box);border:1px solid var(--line);text-align:left;cursor:pointer}
+.admlist button{display:flex;align-items:center;gap:12px;min-height:60px;padding:10px 14px;border-radius:16px;background:var(--bg);color:var(--ink);border:1px solid var(--line);text-align:left;cursor:pointer}
 .admlist button b{display:block;font-size:16px}
 .admlist button small{display:block;color:var(--muted);font-size:13.5px;margin-top:2px}
 .admlist button .cnt{margin-left:auto;min-width:28px;height:28px;padding:0 8px;border-radius:999px;background:var(--red);color:#fff;font:700 14px/28px var(--fb);text-align:center}
-.admlist button>span{flex:1;min-width:0}
+.admlist button>span{flex:1;min-width:0}.admlist button>span.cnt{flex:0 0 auto}
 .admback{display:inline-flex;align-items:center;gap:6px;min-height:44px;margin:0 0 6px;padding:0 4px;border:0;background:none;color:var(--red);font-weight:600;cursor:pointer}
 
 /* Buch: Sprung aus Inhalt und Register */
@@ -703,3 +703,31 @@ html[data-zbig] .pf-acts{grid-template-columns:repeat(2,minmax(0,1fr))!important
 /* Startanimation: Breite durch den Schrift-Zoom teilen, niedrige Fenster kleinere Begrüssung */
 .sa-line{width:calc(92vw / var(--zf,1))}.sa-kids{max-width:min(calc(92vw / var(--zf,1)),720px)}
 @media (max-height:480px){.sa-hi{font-size:clamp(18px,3.4vw,26px);top:3%}}
+
+/* Runde 8: Verwaltung in vier Feldern, Seite «Për ty» */
+.admlist.g4 button{min-height:76px}.admlist.g4 button .gi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:color-mix(in srgb,var(--red) 10%,transparent);color:var(--red);flex:0 0 auto}
+.admsub{margin:0 0 14px}.admsub button{white-space:nowrap}
+.pt-top{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 14px}.pt-top .btn{flex:0 1 auto}
+.pt-l{display:grid;gap:8px}.pt-c{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:var(--bg)}
+.pt-c .pt-t{flex:1;min-width:0}.pt-c .pt-t b{display:block;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pt-c .pt-t small{display:block;color:var(--muted);font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pt-c .pt-k{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:0 0 auto;background:color-mix(in srgb,var(--gold) 16%,transparent);color:var(--ink)}
+.pt-c .pt-a{display:flex;gap:6px;flex:0 0 auto}.pt-c.done{opacity:.7}
+@media(max-width:520px){.pt-c{flex-wrap:wrap}.pt-c .pt-a{width:100%;justify-content:flex-end}}
+.adm-sub>.ph h1{display:none}.adm-sub>.ph p.muted{margin-top:0!important}.adm-sub.fbonly>.ph,.adm-sub.fbonly .ktabs{display:none}
+.fbvis{border:1px solid var(--line);border-radius:14px;padding:8px 12px 10px;margin:12px 0 0}.fbvis legend{font-weight:600;padding:0 6px}.fbvis .ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;min-height:44px}.fbvis .ck small{display:block;color:var(--muted);font-size:13px}.fbvis input{margin-top:4px;width:20px;height:20px;flex:0 0 auto}
+.qc-me input{min-height:48px;font-size:16px}
+.qc-t.col{flex-direction:column;align-items:stretch}.qc-t.col textarea{min-height:96px}.qc-t.col .f{margin:0}
+.pfchk{width:100%;justify-content:center;margin:12px 0 4px;min-height:52px;font-size:16px}
+@media(max-width:700px){.bv-top{gap:5px;padding-left:10px;padding-right:10px}.bv-top .ib,.bv-top .btn{flex:1 1 0;min-width:0;max-width:44px;padding-left:0!important;padding-right:0!important;justify-content:center}.bv-top .bv-t,.bv-top .btn span,.bv-top .bv-pw{display:none}.bv-top .bv-n{flex:1 1 auto;text-align:center;white-space:nowrap}}
+input[type="tel"]{border-radius:12px;-webkit-appearance:none;appearance:none}
+/* Runde 8: Baum auf der Startseite bei kleinen Handys grösser, Namen schmaler */
+@media (max-width:600px){.hn{padding:.2em .5em .24em;font-size:12px}}
+@media (max-width:760px) and (max-height:760px){.h-tree{width:min(calc(100% + 24px),calc(34vh * 1.285))}}
+@media (max-width:760px) and (max-height:720px){.h-tree{width:min(calc(100% + 24px),calc(34vh * 1.285))}body:has(#banner:not([hidden])) .h-tree{width:min(calc(100% + 24px),calc(30vh * 1.285))}}
+.cz-h{cursor:pointer;display:flex;align-items:center;gap:10px;min-height:48px;-webkit-tap-highlight-color:transparent}.cz-h .cz-a{margin-left:auto;display:grid;place-items:center;width:36px;height:36px;border-radius:12px;flex:0 0 auto;transition:transform .2s}.cz-h .cz-a .ico{transform:rotate(90deg)}
+.cz:not(.cz-off) .cz-h .cz-a{transform:rotate(180deg)}.cz.cz-off>*:not(.cz-h){display:none!important}.cz.cz-off{padding-bottom:6px}.cz-h:focus-visible{outline:2px solid var(--red);outline-offset:4px;border-radius:10px}.czn{color:var(--muted);font-weight:500}
+.cz-all{margin:6px 0 12px}
+.ivb{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}.ivb .btn{justify-content:center;min-height:52px}.ivqr{display:grid;justify-items:center;gap:8px;margin-top:12px}.ivqr svg{border-radius:12px;max-width:70vw;height:auto}.dgml,.dgcp{width:100%;justify-content:center;margin-top:8px}
+@media(max-width:420px){.ivb{grid-template-columns:1fr}}
+.sec.ivcard{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:22px;padding:18px 20px}.sec.ivcard h2{margin:0 0 4px}
+.onlyon{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 14%,transparent);font-size:14.5px}.onlyon .ico{flex:0 0 auto}

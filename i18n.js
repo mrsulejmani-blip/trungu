@@ -29,7 +29,7 @@ window.TF_T = {
   todoTitle:['Për t\'u plotësuar','Noch zu ergänzen'], todoText:['{0} pyetje të hapura. Me një klik i zgjidh ose i pyet familjen.','{0} offene Fragen. Mit einem Klick erledigen oder die Familie fragen.'],
   todoAll:['Shih të gjitha','Alle ansehen'],
   datesTitle:['Datat e afërta','Nächste Daten'], datesNone:['Ende pa data të plota. Shto ditëlindjet dhe shfaqen këtu.','Noch keine genauen Daten. Trage Geburtstage ein, dann erscheinen sie hier.'],
-  srcNote:['Të dhënat: kopja e fundit e Trungut Familjar (6 shtator 2026), plotësuar këtu.','Daten: letzte Sicherung des Trungu Familjar (6. September 2026), hier weitergeführt.'],
+  srcNote:['Të dhënat: nga kopja e 6 shtatorit 2026, që atëherë plotësohen vazhdimisht.','Daten: aus der Sicherung vom 6. September 2026, seither laufend ergänzt.'],
   // Pema
   t_branches:['Degët','Äste'], t_circle:['Rrethi','Kreis'], t_all:['Të gjitha','Alle'], t_depth:['{0} breza','{0} Gen.'],
   t_fit:['Përshtat','Einpassen'], t_expand:['Hap të gjitha','Alle öffnen'], t_collapse:['Mbyll degët','Äste zuklappen'],
@@ -111,7 +111,7 @@ window.TF_T = {
   c_backup:['Kopja rezervë','Sicherung'], c_backupT:['Ruaj gjithë pemën në një skedar ose ngarkoje përsëri.','Den ganzen Baum als Datei sichern oder wieder einlesen.'],
   c_dl:['Shkarko kopjen','Sicherung herunterladen'], c_copy:['Kopjo si tekst','Als Text kopieren'], c_load:['Ngarko kopjen','Sicherung einlesen'],
   c_img:['Pema si foto','Baum als Bild'], c_imgT:['Pamja aktuale e pemës, për ta printuar ose dërguar.','Die aktuelle Baumansicht, zum Drucken oder Versenden.'], c_png:['Shkarko PNG','PNG herunterladen'], c_svg:['Shkarko SVG','SVG herunterladen'],
-  c_about:['Rreth të dhënave','Zu den Daten'], c_aboutT:['Pema ruhet në këtë faqe. E sheh vetëm kush ka lidhjen. Kush e ka vetëm për shikim, nuk mund të ndryshojë asgjë.','Der Baum ist auf dieser Seite gespeichert. Sehen kann ihn nur, wer den Link hat. Wer nur Leserechte hat, kann nichts ändern.'],
+  c_about:['Rreth të dhënave','Zu den Daten'], c_aboutT:['Pema ruhet në mënyrë private. E sheh vetëm ai që ka marrë leje nga administratori. Kush e ka vetëm për shikim, nuk mund të ndryshojë asgjë.','Der Baum ist privat gespeichert. Sehen kann ihn nur, wer vom Admin Zugang hat. Wer nur Leserechte hat, kann nichts ändern.'],
   c_found:['U gjetën {0} persona në skedar.','{0} Personen in der Datei gefunden.'], c_merge:['Përditëso dhe shto','Aktualisieren und ergänzen'], c_replace:['Zëvendëso gjithçka','Alles ersetzen'],
   c_bad:['Skedari nuk është kopje e kësaj peme.','Die Datei ist keine Sicherung dieses Baums.'],
   // Meldungen

@@ -6,10 +6,10 @@ const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const LS={get(k,d){try{const v=localStorage.getItem('tf.'+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('tf.'+k,JSON.stringify(v))}catch(e){}}};
 const norm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');
-const L5=(...a)=>a[LI[lang]]??a[1];const LANGS=['sq','de','en','fr','it'],LI={sq:0,de:1,en:2,fr:3,it:4},LNAME={sq:'Shqip',de:'Deutsch',en:'English',fr:'Français',it:'Italiano'},LOC={sq:'sq-AL',de:'de-CH',en:'en-GB',fr:'fr-CH',it:'it-CH'};
+const L5=(...a)=>a[LI[lang]]??a[1];const LANGS=['sq','de','en','fr','it'],LSEL=['sq','de','en'],LI={sq:0,de:1,en:2,fr:3,it:4},LNAME={sq:'Shqip',de:'Deutsch',en:'English',fr:'Français',it:'Italiano'},LOC={sq:'sq-AL',de:'de-CH',en:'en-GB',fr:'fr-CH',it:'it-CH'};
 /* erster Besuch: Sprache des Handys, wenn sie eine der fünf ist; eine eigene Wahl bleibt immer */
-const navLang=()=>{try{for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const c=String(l||'').slice(0,2).toLowerCase();if(LANGS.includes(c))return c}}catch(e){}return 'sq'};
-let lang=(()=>{const v=LS.get('lang',null);return LANGS.includes(v)?v:navLang()})();
+const navLang=()=>{try{for(const l of (navigator.languages&&navigator.languages.length?navigator.languages:[navigator.language||''])){const c=String(l||'').slice(0,2).toLowerCase();if(LSEL.includes(c))return c}}catch(e){}return 'sq'};
+let lang=(()=>{const v=LS.get('lang',null);return LSEL.includes(v)?v:navLang()})();
 const PL1={n_people:0,desc:0,delHas:1,fb_avg:1};
 const t=(k,...a)=>{if(k in PL1&&+a[PL1[k]]===1&&T[k+'_1'])k=k+'_1';const e=T[k];let s=e?(e[LI[lang]]??(lang==='sq'?e[0]:e[2]??e[1])):k;a.forEach((v,i)=>{s=s.split('{'+i+'}').join(v)});return s};
 const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -192,7 +192,7 @@ function whoWeAre(){const vil=S.meta.village||'';const fis=String(S.meta.title||
     fis?L5(`${fams} janë degë të të njëjtit trung, të Fisit ${fis}.`,`${fams} sind Äste vom selben Stamm, dem Fis ${fis}.`,`${fams} are branches of the same trunk, the ${fis} fis.`,`${fams} sont des branches du même tronc, le fis ${fis}.`,`${fams} sono rami dello stesso tronco, il fis ${fis}.`):L5(`${fams} janë degë të të njëjtit trung.`,`${fams} sind Äste vom selben Stamm.`,`${fams} are branches of the same trunk.`,`${fams} sont des branches du même tronc.`,`${fams} sono rami dello stesso tronco.`)].filter(Boolean);
   dialog({title:L5('Kush jemi ne?','Wer sind wir?','Who are we?','Qui sommes-nous ?','Chi siamo?'),body:a.map(x=>`<p style="margin:0 0 10px;font-size:16px;line-height:1.5">${esc(x)}</p>`).join(''),
     actions:[{label:t('close'),kind:'line'},...(NAV.includes('libri')?[{label:L5('Lexo në libër','Im Buch lesen','Read in the book','Lire dans le livre','Leggi nel libro'),fn:()=>{setTimeout(()=>go('libri'),40);return true}}]:[])]})}
-document.addEventListener('click',e=>{if(e.target.closest('#h_who')){whoWeAre();return}const sk=e.target.closest('[data-sendkid]');if(sk&&window.TF&&TF.sendKid){TF.sendKid(sk.dataset.sendkid);return}if(e.target.closest('[data-miss]')){closeDlg();const q=$('#q');if(q){q.value='';$('#drop').hidden=true;$('#srch')?.classList.remove('open')}missGo()}});
+document.addEventListener('click',e=>{if(e.target.closest('.ivcard [data-invite]')&&TF.inviteDlg){TF.inviteDlg();return}if(e.target.closest('#h_who')){whoWeAre();return}const sk=e.target.closest('[data-sendkid]');if(sk&&window.TF&&TF.sendKid){TF.sendKid(sk.dataset.sendkid);return}if(e.target.closest('[data-miss]')){closeDlg();const q=$('#q');if(q){q.value='';$('#drop').hidden=true;$('#srch')?.classList.remove('open')}missGo()}});
 /* Treffer nur über den Namen des Ehepartners (nicht für Gäste: sie sehen keine Ehepartner) */
 const spHit=(p,toks)=>!!(toks.length&&p.sp&&window.TF_dlMode!=='none'&&toks.every(x=>norm(p.sp).includes(x)));
 const spHint=p=>(p.g==='f'?L5('Bashkëshorti','Ehemann','Husband','Mari','Marito'):L5('Bashkëshortja','Ehefrau','Wife','Épouse','Moglie'))+' ('+inLaw(p)+'): '+p.sp;
@@ -212,6 +212,12 @@ const GENF=['#9b2c2c','#2f5d50','#b8862f','#3e6a96','#7a4e8c','#a5552c','#5d7a2e
 const brFill=id=>{if(S.colorBy==='gen'){const g=D.gen.get(id)||1;return GENF[(g-1)%GENF.length]}const i=D.br.get(id);return i==null?'url(#kst)':BRF[i%BRF.length]};
 const SUNC=['var(--red)','#c46a1b','#c89b2a','#8e3b5e','#5f8a3a','#2f7d86'];
 let SUNBR=null;
+
+/* Schrift im Kreis: auf hellen Feldern dunkel, auf dunklen weiss (Unterschied gerechnet) */
+const hexRgb=h=>{h=String(h||'').trim();const m=h.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);if(!m)return null;let x=m[1];if(x.length===3)x=x.split('').map(c=>c+c).join('');return [0,2,4].map(i=>parseInt(x.slice(i,i+2),16))};
+const relLum=c=>{const f=v=>{v/=255;return v<=.03928?v/12.92:Math.pow((v+.055)/1.055,2.4)};return .2126*f(c[0])+.7152*f(c[1])+.0722*f(c[2])};
+let bgRgbC=null,bgRgbK='';const bgRgb=()=>{const k=document.documentElement.className+'|'+(document.documentElement.dataset.theme||'');if(bgRgbC&&bgRgbK===k)return bgRgbC;bgRgbK=k;let v='';try{v=getComputedStyle(document.body).getPropertyValue('--bg').trim()}catch(e){}bgRgbC=hexRgb(v)||[255,252,245];return bgRgbC};
+const ctCol=(col,op)=>{const c=hexRgb(col);if(!c)return '#fff';const b=bgRgb();const mix=c.map((v,i)=>v*op+b[i]*(1-op));const L=relLum(mix);const cw=1.05/(L+.05),cd=(L+.05)/(relLum([42,26,18])+.05);return cd>cw?'#2A1A12':'#fff'};
 const sunCol=id=>{if(S.colorBy==='gen'){const g=D.gen.get(id)||1;return GENF[(g-1)%GENF.length]}if(SUNBR&&SUNBR.has(id))return SUNC[SUNBR.get(id)%SUNC.length];const i=D.br.get(id);return i==null?'var(--muted)':SUNC[i%SUNC.length]};
 let VK=null;
 const effLn=id=>{let p=P(id),n=0;while(p&&n<40){if(p.ln)return p.ln;p=P(p.p);n++}return ''};
@@ -228,7 +234,10 @@ const newId=()=>'p'+Date.now().toString(36)+Math.random().toString(36).slice(2,6
 const fmtN=n=>Number(n).toLocaleString(LOC[lang]||'sq-AL');
 
 /* ---------- Speichern ---------- */
-const FIELDS=['id','n','nk','ln','g','p','mo','mt','ft','o','by','dy','bd','dd','dec','pl','res','job','cs','sp','spId','sib','tel','nt','ph','um','uf','unk','nok','src','c','t'];
+function waThanks(u,tt){setTimeout(()=>dialog({title:tt||t('dg_thanks'),body:`<p>${esc(L5('WhatsApp u hap. Mesazhi arrin vetëm kur e dërgon atje.','WhatsApp ist offen. Die Nachricht kommt erst an, wenn du sie dort sendest.','WhatsApp is open. The message only arrives once you send it there.'))}</p><p class="muted" style="font-size:14px;margin:12px 0 0">${esc(L5('Nuk u hap WhatsApp ose nuk u dërgua?','WhatsApp nicht aufgegangen oder nicht gesendet?','WhatsApp did not open or the message was not sent?','WhatsApp ne s’est pas ouvert ou le message n’est pas parti ?','WhatsApp non si è aperto o il messaggio non è partito?'))}</p><a class="btn line dgagain" href="${esc(u)}" target="_blank" rel="noopener">${ico('dergo')}${esc(L5('Dërgo përsëri','Nochmals senden','Send again','Renvoyer','Invia di nuovo'))}</a><button type="button" class="btn line dgagain" id="wt_cp">${ico('copy')}${esc(L5('Kopjo tekstin','Text kopieren','Copy text'))}</button>${TF.inviteDlg?`<button type="button" class="btn soft dgagain" id="wt_iv">${ico('chat')}${esc(L5('Fto një të afërm','Lade einen Verwandten ein','Invite a relative'))}</button>`:''}`,actions:[{label:t('close')}],
+  onMount:w=>{w.querySelector('#wt_cp')?.addEventListener('click',async()=>{let tx='';try{const U=new URL(u);tx=U.searchParams.get('text')||U.searchParams.get('body')||''}catch(e){}if(!tx&&/^mailto:/.test(u)){const m=u.match(/[?&]body=([^&]*)/);tx=m?decodeURIComponent(m[1]):''}try{await navigator.clipboard.writeText(tx);toast(L5('Teksti u kopjua. Ende nuk është dërguar.','Text kopiert. Noch nicht geschickt.','Text copied. Not sent yet.'))}catch(e){toast(t('dlFail'),null,{err:1})}});
+    w.querySelector('#wt_iv')?.addEventListener('click',()=>{closeDlg();setTimeout(()=>TF.inviteDlg(),60)})}}),500)}
+const FIELDS=['id','n','nk','ln','g','p','mo','mt','ft','o','by','dy','bd','dd','dec','pl','res','job','cs','sp','spId','sib','tel','nt','ph','um','uf','unk','nok','alv','spx','spBd','src','c','t'];
 function clean(d){const o={};FIELDS.forEach(f=>{if(d[f]!==undefined)o[f]=d[f]});if(o.dec!==true||o.dy||o.dd)delete o.dec;o.n=String(o.n||'').trim().slice(0,80);o.um=Math.max(0,+o.um||0);o.uf=Math.max(0,+o.uf||0);o.unk=!!o.unk;o.nok=!!o.nok;o.t=Date.now();return o}
 /* Speichern und Löschen melden nur Erfolg, wenn es wirklich geklappt hat. Bei einem Fehler bleibt der alte Stand. */
 async function put(d,quiet){
@@ -246,7 +255,8 @@ async function del(id,quiet){
 /* Rückgängig: nur «Wiederhergestellt» zeigen, wenn alles zurück ist */
 async function undoAll(steps){let ok=true;for(const f of steps){try{if((await f())===false)ok=false}catch(e){ok=false}}refresh();if(ok)toast(t('restored'));else toast(t('saveErr'),null,{err:1});return ok}
 /* Einstellungen: nur geänderte Felder schreiben, auf dem frischen Stand aus der Datenbank; ohne geladene Einstellungen nichts schreiben */
-async function saveMeta(m){const ch={};for(const k in m)if(JSON.stringify(m[k])!==JSON.stringify((S.meta||{})[k]))ch[k]=m[k];if(!Object.keys(ch).length)return true;
+let metaQ=Promise.resolve();function saveMeta(m){const r=metaQ.then(()=>saveMeta0(m),()=>saveMeta0(m));metaQ=r.catch(()=>{});return r}
+async function saveMeta0(m){const ch={};for(const k in m)if(JSON.stringify(m[k])!==JSON.stringify((S.meta||{})[k]))ch[k]=m[k];if(!Object.keys(ch).length)return true;
   if(S.db&&S.canWrite){if(!S.metaOK){toast(L5('Cilësimet nuk janë ngarkuar ende. Provo përsëri pak më vonë.','Die Einstellungen sind noch nicht geladen. Versuch es gleich nochmals.','The settings have not loaded yet. Try again shortly.','Les réglages ne sont pas encore chargés. Réessayez dans un instant.','Le impostazioni non sono ancora caricate. Riprova tra poco.'),null,{err:1});refresh();return false}
     const was={...S.meta};S.meta={...S.meta,...ch};
     try{const r=S.db.doc('meta/info');let cur={};const sn=await r.get();if(sn&&sn.exists)cur=sn.data()||{};await r.set({...cur,...ch})}catch(e){S.meta=was;toast(t('saveErr'),null,{err:1});refresh();return false}}
@@ -351,7 +361,7 @@ function renderChrome(){setTimeout(draftHint,0);const kN=S.canWrite&&window.TF_K
   const tabs=['ballina','pema','anetaret','lidhja'];
   $('#tabs').innerHTML=tabs.map(v=>`<button class="tab${S.view===v?' on':''}" data-go="${v}">${ico(v)}<span>${esc(v==='lidhja'&&lang==='de'?'Verwandt':t('nav_'+v))}</span></button>`).join('')+
     `<button class="tab${MORE.includes(S.view)?' on':''}" id="moreTab">${ico('more')}<span>${esc(t('more'))}</span>${kN&&navVis('kontribute')?`<b class="tdot" aria-label="${kN}">${kN>9?'9+':kN}</b>`:''}</button>`;
-  $('#lang1').innerHTML=LANGS.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}" title="${LNAME[l]}">${l.toUpperCase()}</button>`).join('');
+  $('#lang1').innerHTML=LSEL.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}" title="${LNAME[l]}">${l.toUpperCase()}</button>`).join('');
   const l2=$('#lang2');if(l2){l2.innerHTML=`${ico('globe')}<b>${lang.toUpperCase()}</b>`;l2.setAttribute('aria-label',t('c_lang'));l2.title=LNAME[lang]}
   const sz=$('#szbtn');if(sz){sz.innerHTML=ico('textsize');sz.setAttribute('aria-label',t('sz_title'));sz.title=t('sz_title')}
   thBtn();
@@ -396,7 +406,7 @@ addEventListener('hashchange',()=>{if(popSkip>0)return;const v=location.hash.sli
 document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
   const th=e.target.closest('#thbtn,[data-thm]');if(th&&window.TF_theme){const T=window.TF_theme;T.set(th.id==='thbtn'?(T.apply()==='dark'?'light':'dark'):th.dataset.thm);renderChrome();if(S.view==='cilesimet')renderView(false);return}
-  if(e.target.closest('#lang2')){popMenu($('#lang2'),`<div class="lgm">${LANGS.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}"><b>${l.toUpperCase()}</b>${LNAME[l]}</button>`).join('')}</div>`);return}
+  if(e.target.closest('#lang2')){popMenu($('#lang2'),`<div class="lgm">${LSEL.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}"><b>${l.toUpperCase()}</b>${LNAME[l]}</button>`).join('')}</div>`);return}
   if(e.target.closest('#szbtn')){popMenu($('#szbtn'),sizeHTML(),sizeAct);return}
   const l=e.target.closest('[data-lang]');if(l){lang=l.dataset.lang;LS.set('lang',lang);kidRelabel();derive();document.querySelectorAll('.pop').forEach(x=>x.remove());renderChrome();renderView(false);if(S.open)renderSheet();return}
   const o=e.target.closest('[data-open]');if(o){openProfile(o.dataset.open);return}
@@ -407,12 +417,13 @@ function moreMenu(){
   /* Handy mit Glocke oben: Schriftgrösse, Hell/Dunkel und Sprache stehen hier statt oben */
   const tb=$('#thbtn'),inMore=!!(tb&&getComputedStyle(tb).display==='none');const pref=window.TF_theme?window.TF_theme.pref():'auto';
   const set=inMore?`<div class="mm-set"><div class="mm-row"><b>${esc(t('th_title'))}</b><div class="seg thseg">${['auto','light','dark'].map(k=>`<button data-thm="${k}" class="${pref===k?'on':''}">${ico(k==='auto'?'auto':k==='light'?'sun':'moon')}${esc(t('th_'+k))}</button>`).join('')}</div></div>
-    <div class="mm-row"><b>${esc(t('c_lang'))}</b><div class="seg wrap">${LANGS.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>${sizeHTML()}</div>`:'';
+    <div class="mm-row"><b>${esc(t('c_lang'))}</b><div class="seg wrap">${LSEL.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}">${l.toUpperCase()}</button>`).join('')}</div></div>${sizeHTML()}</div>`:'';
   dialog({title:t('more'),body:`<div class="pick moremenu">${MORE.filter(navVis).map(v=>`<button data-go="${v}" style="min-height:56px"${S.view===v?' class="on" aria-current="page"':''}>${ico(v)}<span><b>${esc(t('nav_'+v))}</b>${v==='plotesimi'&&qOpenN()?`<small>${qOpenN()} ${esc(t('d_open'))}</small>`:''}${v==='kontribute'&&S.canWrite&&window.TF_Kopen&&window.TF_Kopen()?`<small class="kopen">${window.TF_Kopen()} ${esc(L5('presin','warten','waiting','en attente','in attesa'))}</small>`:''}</span></button>`).join('')}</div>${set}`,
-  onMount:w=>{w.addEventListener('click',e=>{if(e.target.closest('[data-go]'))closeDlg();if(e.target.closest('[data-sz],[data-szr]'))sizeAct(e,w);
+  onMount:w=>{const pk=w.querySelector('.moremenu');if(pk&&TF.inviteDlg){const ib=document.createElement('button');ib.type='button';ib.setAttribute('data-invite','1');ib.style.minHeight='56px';ib.innerHTML=`${ico('chat')}<span><b>${esc(L5('Fto një të afërm','Lade einen Verwandten ein','Invite a relative'))}</b></span>`;pk.appendChild(ib)}
+    w.addEventListener('click',e=>{if(e.target.closest('[data-invite]')){closeDlg();setTimeout(()=>TF.inviteDlg(),60);return}if(e.target.closest('[data-go]'))closeDlg();if(e.target.closest('[data-sz],[data-szr]'))sizeAct(e,w);
     const th=e.target.closest('[data-thm]');if(th)setTimeout(()=>w.querySelectorAll('[data-thm]').forEach(b=>b.classList.toggle('on',b===th)),0);if(e.target.closest('[data-lang]'))setTimeout(()=>{closeDlg();moreMenu()},0)});
     w.addEventListener('input',e=>{if(e.target.closest('[data-szr]'))sizeAct(e,w)})}})}
-function meSet(id,sp){S.me=id||'';S.meSp=!!(sp&&P(id)&&P(id).sp);LS.set('meSp',S.meSp);S.meGuess='';LS.set('me',S.me);if(S.me&&!S.relA)S.relA=S.me;if(window.TF_onMe)window.TF_onMe(S.me)}
+function meSet(id,sp){S.me=id||'';S.meSp=!!(sp&&P(id)&&P(id).sp);LS.set('meSp',S.meSp);S.meGuess='';LS.set('me',S.me);if(S.me&&(!S.relA||S.relA===S.me)){S.relA=S.me;S.relASp=S.meSp}if(window.TF_onMe)window.TF_onMe(S.me)}
 const toMyLine=()=>setTimeout(()=>{const m=$('#myline');if(m)m.scrollIntoView({behavior:RM?'auto':'smooth',block:'start'})},120);
 function chooseMe(){pickPerson({title:t('meNot'),spouses:'me',onPick:(id,o)=>{if(!id)return;meSet(id,o&&o.spouse);confetti();refresh();if(S.view==='ballina')toMyLine()}})}
 $('#addbtn').addEventListener('click',()=>personForm({parent:S.open||''}));
@@ -437,6 +448,30 @@ $('#addbtn').addEventListener('click',()=>personForm({parent:S.open||''}));
 
 /* ---------- Ansichten ---------- */
 const RV={};
+
+/* Runde 8: Teile der Seite auf- und zuklappen (Startseite, Statistik, Rreth nesh, Cilësimet) */
+const CZV=['ballina','statistika','rrethnesh','cilesimet'];
+function collapsify(v){if(!CZV.includes(S.view))return;const view=S.view;
+  let cand=[];
+  if(view==='statistika')cand=[...v.querySelectorAll('.sgrid > .card')].filter(c=>c.firstElementChild&&/^H[23]$/.test(c.firstElementChild.tagName));
+  else if(view==='cilesimet')cand=[...v.querySelectorAll('.set > .card:not(.row):not(.offc)')].filter(c=>c.firstElementChild&&/^H[23]$/.test(c.firstElementChild.tagName));
+  else cand=[...v.querySelectorAll('section.sec')].filter(c=>c.querySelector(':scope > .sec-h')&&!c.classList.contains('fbcard')&&!c.querySelector('.bdcard,form,input,textarea'));
+  if(!cand.length)return;const st=LS.get('cz',{})||{};const mob=innerWidth<760;
+  const key=(i,h)=>view+':'+norm((h.textContent||'').trim()).slice(0,24)||view+':'+i;
+  const setOpen=(c,h,open,save)=>{c.classList.toggle('cz-off',!open);h.setAttribute('aria-expanded',String(open));if(save){const m=LS.get('cz',{})||{};m[h.dataset.czk]=open?1:0;LS.set('cz',m)}};
+  cand.forEach((c,i)=>{const h=c.querySelector(':scope > .sec-h')||c.firstElementChild;if(!h||h.dataset.czk)return;const k=key(i,h);h.dataset.czk=k;c.classList.add('cz');
+    const body=[...c.children].filter(x=>x!==h);const lst=body.find(x=>x.children&&x.children.length>1);const n=lst?lst.children.length:0;
+    const tgt=h.querySelector('h2,h3')||h;if(n>1&&!tgt.querySelector('.czn')&&view!=='cilesimet'){const sp=document.createElement('span');sp.className='czn';sp.textContent=' · '+n;tgt.appendChild(sp)}
+    h.setAttribute('role','button');h.tabIndex=0;h.classList.add('cz-h');if(!h.querySelector('.cz-a')){const a=document.createElement('span');a.className='cz-a';a.innerHTML=ico('chev');h.appendChild(a)}
+    const open=k in st?!!st[k]:(mob?i===0:true);setOpen(c,h,open,false);
+    const tog=e=>{if(e.target.closest('a,button:not(.cz-h),input,select,textarea'))return;setOpen(c,h,c.classList.contains('cz-off'),true)};
+    h.addEventListener('click',tog);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e)}})});
+  if(cand.length>1&&!v.querySelector('.cz-all')){const b=document.createElement('button');b.type='button';b.className='btn line sm cz-all';
+    const upd=()=>{const anyOff=cand.some(c=>c.classList.contains('cz-off'));b.textContent=anyOff?L5('Hap të gjitha','Alles öffnen','Open all'):L5('Mbyll të gjitha','Alles schliessen','Close all')};upd();
+    b.onclick=()=>{const anyOff=cand.some(c=>c.classList.contains('cz-off'));cand.forEach(c=>{const h=c.querySelector('[data-czk]');if(h)setOpen(c,h,anyOff,true)});upd()};
+    cand.forEach(c=>c.addEventListener('click',()=>setTimeout(upd,0)));cand[0].before(b)}
+  /* über die Suche oder einen Link zu einem Teil: von selbst öffnen */
+  const hash=location.hash.split('/')[1];if(hash){const t0=v.querySelector('#'+CSS.escape(hash));const c=t0&&t0.closest('.cz');if(c){const h=c.querySelector('[data-czk]');if(h)setOpen(c,h,true,false)}}}
 function renderView(anim){
   const v=$('#view');const fn=RV[S.view]||RV.ballina;
   if(S.view!=='pema')S.tree=null;
@@ -449,7 +484,7 @@ function renderView(anim){
   if(anim){v.style.animation='none';v.offsetHeight;v.style.animation=''}
   const ok=S.view==='cilesimet'||(S.loaded&&S.P.size);
   if(ok){try{(RV[S.view+'_after']||(()=>{}))(v,anim)}catch(e){console.error(e)}}
-  countUp(v);growBars(v);
+  countUp(v);growBars(v);try{collapsify(v)}catch(e){console.error(e)}
   S.firstAnim=false;
 }
 const loadingHTML=()=>`<div style="display:grid;gap:14px;max-width:560px;margin:60px auto"><p class="muted" id="ldtx">${esc(t('loading'))}</p><div class="skel" style="width:70%"></div><div class="skel"></div><div class="skel" style="width:85%"></div></div>`;
@@ -494,7 +529,10 @@ function nameList(k){const ps=[...S.P.values()].filter(p=>!p.hid&&nameGKey(p)===
 function upcoming(){const now=new Date();now.setHours(0,0,0,0);const ev=[];
   for(const p of S.P.values()){[['bd','b'],['dd','d']].forEach(([f,k])=>{const v=p[f];if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return;const [Y,M,Dd]=v.split('-').map(Number);
     let nx=new Date(now.getFullYear(),M-1,Dd);if(nx<now)nx=new Date(now.getFullYear()+1,M-1,Dd);const days=Math.round((nx-now)/864e5);
-    if(k==='b'&&p.dd)return;ev.push({id:p.id,k,date:nx,days,years:nx.getFullYear()-Y,M,D:Dd})})}
+    if(k==='b'&&p.dd)return;ev.push({id:p.id,k,date:nx,days,years:nx.getFullYear()-Y,M,D:Dd})});
+    /* Geburtstag des Ehepartners, wenn er nicht selbst im Baum ist */
+    const sb=p.spBd;if(/^\d{4}-\d{2}-\d{2}$/.test(sb||'')&&p.sp&&!(p.spId&&P(p.spId))&&!p.dd&&!p.dy){const [Y,M,Dd]=sb.split('-').map(Number);let nx=new Date(now.getFullYear(),M-1,Dd);if(nx<now)nx=new Date(now.getFullYear()+1,M-1,Dd);
+      ev.push({id:p.id,k:'b',sp:1,nm:String(p.sp).replace(/\s*\(.*?\)\s*/g,' ').trim(),date:nx,days:Math.round((nx-now)/864e5),years:nx.getFullYear()-Y,M,D:Dd,src:sb})}}
   return ev.sort((a,b)=>a.days-b.days)}
 function whenTxt(d){return d===0?t('e_today'):d===1?t('e_tom'):t('e_in',d)}
 function evTxt(e){return e.k==='b'?t('e_turns',e.years):t('e_mem',e.years)}
@@ -589,7 +627,8 @@ RV.ballina=()=>{const g=guard();if(g)return g;
   const famQ=!!OFF&&NAV.includes('dergo')&&!!window.TF&&!!TF.sendKid;
   const tasks=famQ?[...D.issues.unnamed.map(id=>[id,unnamedText(P(id))]),...D.issues.unk.map(id=>[id,t('unk')])].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).slice(0,8)
     :[...D.issues.unnamed.slice(0,2).map(id=>[id,unnamedText(P(id))]),...D.issues.unk.slice(0,2).map(id=>[id,t('unk')])].slice(0,4);
-  return `
+  const onlyOn=!window.TF_CLOUD&&!OFF&&S.canWrite?`<p class="onlyon">${ico('refresh')}<span>${esc(L5('Ndryshimet bëji vetëm në versionin online. Ky aplikacion merr gjendjen prej andej.','Änderungen bitte nur online machen. Diese App übernimmt den Stand von dort.','Please make changes only in the online version. This app takes the data from there.'))}</span></p>`:'';
+  return `${onlyOn}
 ${heroHTML(total,title)}
 <div class="kpis">
   <div class="kpi"><div class="v num" data-count="${total}">${fmtN(total)}</div><div class="l">${esc(t('k_members'))}</div></div>
@@ -609,7 +648,7 @@ ${names.length?`<section class="sec"><div class="sec-h"><div><h2>${esc(t('namesT
   <div class="card"><div class="sec-h" style="margin-bottom:6px"><div><h3>${esc(t('todoTitle'))}</h3><p>${esc(famQ?L5('Këtu mungojnë emra. A i di? Na i dërgo.','Hier fehlen noch Namen. Kennst du sie? Schick sie uns.','Some names are missing here. Do you know them? Send them to us.','Il manque encore des noms ici. Vous les connaissez ? Envoyez-les-nous.','Qui mancano ancora dei nomi. Li conosci? Inviaceli.'):t('todoText',D.open))}</p></div>${NAV.includes('plotesimi')?`<button class="btn soft sm" data-go="plotesimi">${esc(t('todoAll'))}</button>`:''}</div>
     ${tasks.map(([id,txt])=>`<div class="task">${av(id,38)}<div class="tx"><b>${esc(fullName(P(id)))}</b><small>${esc(txt)}</small></div><button class="ib" ${famQ?`data-sendkid="${esc(id)}"`:`data-open="${esc(id)}"`} aria-label="${esc(P(id).n)}">${ico('arrow')}</button></div>`).join('')||`<p class="muted">${esc(t('d_done'))}</p>`}</div>
   <div class="card"><div class="sec-h" style="margin-bottom:6px"><div><h3>${esc(t('datesTitle'))}</h3></div><button class="btn soft sm" data-go="datat">${ico('datat')}${esc(t('nav_datat'))}</button></div>
-    ${ev.length?ev.map(e=>`<div class="task">${av(e.id,38)}<div class="tx"><b>${esc(fullName(P(e.id)))}</b><small>${esc(whenTxt(e.days))} · ${esc(evTxt(e))}</small></div></div>`).join(''):`<p class="muted">${esc(t('datesNone'))}</p>`}</div>
+    ${ev.length?ev.map(e=>`<div class="task">${e.sp?`<span class="av u" style="width:38px;height:38px">${esc((e.nm[0]||'?').toUpperCase())}</span>`:av(e.id,38)}<div class="tx"><b>${esc(e.sp?e.nm:fullName(P(e.id)))}</b><small>${esc(whenTxt(e.days))} · ${esc(evTxt(e))}</small></div></div>`).join(''):`<p class="muted">${esc(t('datesNone'))}</p>`}</div>
 </section>
 ${recentHTML()}
 <div class="foot-band">${band()}<p class="src">${esc(t('srcNote'))}</p></div>`};
@@ -676,7 +715,7 @@ function sunAuto(){return S.sunAll?null:sunCan()}
 function sunSVG(){const au=sunAuto();
   const root=S.sun&&S.P.has(S.sun)?S.sun:(S.start&&S.P.has(S.start)?S.start:(au?au.root:(D.split||D.root)));
   SUNBR=null;if(root!==D.split&&root!==D.root&&D.br.has(root)){SUNBR=new Map();vkids(root).forEach((k,i)=>{const m=x=>{SUNBR.set(x,i);kidsOf(x).forEach(m)};m(k)})}
-  const tpl=SUNT.includes(S.sunTpl)?S.sunTpl:'sonnenrad';const fan=tpl==='facher';const maxD=S.depth?S.depth-1:(au?au.depth-1:99);
+  const tpl=SUNT.includes(S.sunTpl)?S.sunTpl:'sonnenrad';const fan=tpl==='facher';const maxD=S.depth?S.depth-1:(au?au.depth-1:(innerWidth<700&&!S.sunAll?3:99));
   const lv=new Map(),dep=new Map();let md=0;
   const lc=(id,d)=>{md=Math.max(md,d);dep.set(id,d);const ks=d<maxD?vkids(id):[];const p=P(id);let n=ks.reduce((a,k)=>a+lc(k,d+1),0)+(d<maxD&&!filtOn()?(p.um||0)+(p.uf||0):0);n=Math.max(1,n);lv.set(id,n);return n};lc(root,0);
   const A0=fan?-Math.PI:-Math.PI/2,A1=fan?0:Math.PI*1.5,RO=490,R0=md?(fan?78:88):160,RW=md?(RO-R0)/md:0;
@@ -702,7 +741,7 @@ function sunSVG(){const au=sunAuto();
         const st=tpl==='sonnenrad'||tpl==='facher'?`fill:${col};fill-opacity:${dead?.25:op};stroke:var(--bg);stroke-width:.8`:tpl==='blute'?`fill:${col};fill-opacity:${dead?.08:.2};stroke:${col};stroke-width:1.3`:tpl==='jahresringe'?`fill:transparent;stroke:#7a5230;stroke-width:.7;stroke-opacity:.7`:`fill:transparent;stroke:#b08d3c;stroke-width:1`;
         arcs+=`<path class="arc${k===S.sel?' sel':''}" data-arc="${esc(k)}" d="${d0}" style="${st}"/>`;if(k===S.me)meArc=d0}
       // Beschriftung
-      const rs=tpl==='stern'?(r0+Math.min(RW,r1-r0)*.5+5):r0+4;const w=span*rs;const room=r1-rs-6;const tc=tpl==='blute'||tpl==='filigran'||tpl==='jahresringe'?txtCol:(dead?'var(--ink)':txtCol);
+      const rs=tpl==='stern'?(r0+Math.min(RW,r1-r0)*.5+5):r0+4;const w=span*rs;const room=r1-rs-6;const tc=tpl==='blute'||tpl==='filigran'||tpl==='jahresringe'?txtCol:(dead?'var(--ink)':(tpl==='sonnenrad'||tpl==='facher')?ctCol(col,op):txtCol);
       const rm=(r0+Math.min(r1,r0+RW))/2;
       if(!leaf&&span*rm>RW*1.9&&tpl!=='stern'){const fs=Math.min(17,RW*.34);let nm=lbl(k);const mx=Math.floor(span*rm*.92/(fs*.56));if(nm.length>mx)nm=nm.slice(0,Math.max(1,mx-1))+'…';
         const lo=Math.sin(mid)>0.05;const id2='sp'+(pi++);const ra=rm-fs*.35*(lo?-1:1);defs+=`<path id="${id2}" d="${lo?`M${P2(ra,a+span)}A${ra} ${ra} 0 ${span>Math.PI?1:0} 0 ${P2(ra,a)}`:`M${P2(ra,a)}A${ra} ${ra} 0 ${span>Math.PI?1:0} 1 ${P2(ra,a+span)}`}"/>`;
@@ -751,6 +790,9 @@ function drawSun(svg,anim){
   const vb=(()=>{const r=svg.getBoundingClientRect();const tw0=svg.closest('.treewrap');let top=0,bot=44;tw0&&tw0.querySelectorAll('.tbar,.tfil').forEach(el=>{if(el.offsetParent===null)return;const q=el.getBoundingClientRect();
       if(el.classList.contains('tfil')&&innerWidth<900){bot=Math.max(bot,r.bottom-q.top+8);return}if(q.width>r.width*.5||el.classList.contains('tbar'))top=Math.max(top,q.bottom-r.top)});
     const crb=$('#crumbs');if(crb&&crb.offsetParent!==null&&crb.childElementCount){const q=crb.getBoundingClientRect();if(q.top>r.top+r.height/2)bot=Math.max(bot,r.bottom-q.top+6)}
+    const LSC=innerWidth<1000&&innerHeight<=500&&innerWidth>innerHeight;
+    if(LSC){let left=0,right=0;tw0&&tw0.querySelectorAll('.tbar').forEach(el=>{if(el.offsetParent===null)return;const q=el.getBoundingClientRect();left=Math.max(left,q.right-r.left+8)});const zm=tw0&&tw0.querySelector('.zoom');if(zm&&zm.offsetParent!==null){const q=zm.getBoundingClientRect();right=Math.max(right,r.right-q.left+8)}
+      const avW=Math.max(120,r.width-left-right),avH=r.height-8;const sc=Math.max(.05,Math.min(avW/base[2],avH/base[3]));const w=r.width/sc,h=r.height/sc;const cx=left+avW/2;return [base[0]+base[2]/2-cx/sc,base[1]-0/sc-((avH-base[3]*sc)/2)/sc,w,h,sc]}
     top=Math.max(0,Math.min(top+8,r.height*.5));bot=Math.min(bot,r.height*.6);const sc=Math.max(.05,Math.min(r.width/base[2],(r.height-top-bot)/base[3]));const w=r.width/sc,h=r.height/sc;return [base[0]+base[2]/2-w/2,base[1]-top/sc,w,h,sc]})();
   svg.setAttribute('viewBox',vb.slice(0,4).map(x=>x.toFixed(1)).join(' '));svg.setAttribute('preserveAspectRatio','xMinYMin meet');
   svg.innerHTML=`<g id="sunvp"><g class="${anim?'tree-anim':''}">${out}</g></g>`;const g=svg.querySelector('#sunvp');
@@ -767,7 +809,7 @@ function drawSun(svg,anim){
   const pts=new Map();let moved=0,st=null,pinch=null;
   svg.onpointerdown=e=>{if(!S.stf)S.stf={k:1,tx:0,ty:0};pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;st={x:e.clientX,y:e.clientY,tx:S.stf.tx,ty:S.stf.ty};
     if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:S.stf.k,c:toVB((a.x+b.x)/2,(a.y+b.y)/2)}}};
-  svg.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  svg.onpointermove=e=>{if(!pts.has(e.pointerId))return;if(e.pointerType==='mouse'&&!e.buttons&&typeof up==='function'){up(e);return}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});
     if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);moved=99;zoomAt(pinch.k*d/pinch.d,pinch.c[0],pinch.c[1]);return}
     const dx=e.clientX-st.x,dy=e.clientY-st.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>6&&S.stf.k>1){const u=unit();S.stf.tx=st.tx+dx*u;S.stf.ty=st.ty+dy*u;svg.classList.add('drag');apply()}};
   const up=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)svg.classList.remove('drag');if(pts.size===1){const p=[...pts.values()][0];st={x:p.x,y:p.y,tx:S.stf.tx,ty:S.stf.ty}}};
@@ -870,7 +912,7 @@ function drawDeg(svg,anim){
   const pts=new Map();let moved=0,start=null,pinch=null;
   svg.onpointerdown=e=>{if(!S.tf)return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;start={x:e.clientX,y:e.clientY,tx:S.tf.tx,ty:S.tf.ty};
     if(pts.size===2){const [a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y),k:S.tf.k,mx:(a.x+b.x)/2,my:(a.y+b.y)/2,tx:S.tf.tx,ty:S.tf.ty}}};
-  svg.onpointermove=e=>{if(!pts.has(e.pointerId))return;pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=svg.getBoundingClientRect(),zr=r.width/(svg.clientWidth||r.width)||1;
+  svg.onpointermove=e=>{if(!pts.has(e.pointerId))return;if(e.pointerType==='mouse'&&!e.buttons&&typeof up==='function'){up(e);return}pts.set(e.pointerId,{x:e.clientX,y:e.clientY});const r=svg.getBoundingClientRect(),zr=r.width/(svg.clientWidth||r.width)||1;
     if(pts.size===2&&pinch){const [a,b]=[...pts.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const k=Math.max(.12,Math.min(2.5,pinch.k*d/pinch.d));
       const mx=(pinch.mx-r.left)/zr,my=(pinch.my-r.top)/zr;S.tf={k,tx:mx-(mx-pinch.tx)*k/pinch.k,ty:my-(my-pinch.ty)*k/pinch.k};moved=99;apply();return}
     const dx=e.clientX-start.x,dy=e.clientY-start.y;moved=Math.max(moved,Math.abs(dx)+Math.abs(dy));if(moved>5){svg.classList.add('drag');S.tf.tx=start.tx+dx/zr;S.tf.ty=start.ty+dy/zr;apply()}};
@@ -927,7 +969,7 @@ addEventListener('resize',()=>{if(S.view==='pema'&&S.mode==='sun'){const svg=$('
 /* ---------- Anëtarët ---------- */
 function peopleList(){const F=S.F,tk=qTok(F.q);
   let a=[...S.P.values()].filter(p=>(!tk.length||qHit(p,tk,parentName(p.id))||spHit(p,tk))&&(!F.life||(F.life==='a'?alive(p):!alive(p)))&&(!F.g||(F.g==='u'?!p.g:p.g===F.g))&&(!F.open||(p.unk||p.um||p.uf||!p.g))&&(!F.gen||D.gen.get(p.id)===+F.gen)&&(F.br===''||String(D.br.get(p.id))===F.br));
-  a.sort(F.sort==='gen'?(x,y)=>(D.gen.get(x.id)-D.gen.get(y.id))||x.n.localeCompare(y.n,'sq'):F.sort==='new'?(x,y)=>(y.t||0)-(x.t||0):F.sort==='age'?(x,y)=>((+x.by||9999)-(+y.by||9999))||x.n.localeCompare(y.n,'sq'):(x,y)=>x.n.localeCompare(y.n,'sq')||(D.gen.get(x.id)-D.gen.get(y.id)));
+  a.sort(F.sort==='gen'?(x,y)=>(D.gen.get(x.id)-D.gen.get(y.id))||x.n.localeCompare(y.n,'sq'):F.sort==='new'?(x,y)=>((+y.c||0)-(+x.c||0))||((y.t||0)-(x.t||0)):F.sort==='age'?(x,y)=>((+x.by||9999)-(+y.by||9999))||x.n.localeCompare(y.n,'sq'):(x,y)=>x.n.localeCompare(y.n,'sq')||(D.gen.get(x.id)-D.gen.get(y.id)));
   /* bei einer Suche: wer genau so heisst zuerst, dann ähnliche Vornamen, dann Nachnamen, zuletzt Kinder und Ehepartner */
   if(tk.length&&!['gen','new','age'].includes(F.sort)){const q=tk.join(' '),t0=tk[0];const rk=p=>{const fn=norm(p.n),full=norm(fullName(p)),nl=norm((p.n||'')+' '+(p.ln||''));if(fn===q||full===q||nl===q)return 0;if(tk.length>1?nl.startsWith(q)||full.startsWith(q):fn===t0)return 1;if(fn.startsWith(t0))return 2;if(qHit({n:p.n,ln:p.ln},tk))return 3;if(norm(p.ln||'').includes(t0)||searchText(p).includes(t0))return 4;return 5};
     a=a.map(p=>[rk(p),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
@@ -967,9 +1009,10 @@ RV.anetaret_after=v=>{
 
 /* ---------- Profil ---------- */
 let sheetLay=null;
-function openProfile(id,keepStack){if(!S.P.has(id))return;const was=$('#sheet').classList.contains('on');if(!keepStack){if(S.open&&S.open!==id&&was)S.stack.push(S.open);else if(!was)S.stack=[]}
+const PSCROLL=new Map();
+function openProfile(id,keepStack){if(!S.P.has(id))return;const was=$('#sheet').classList.contains('on');if(was&&S.open&&S.open!==id){const bd=$('#sheet .body');if(bd)PSCROLL.set(S.open,bd.scrollTop)}if(!keepStack){if(S.open&&S.open!==id&&was)S.stack.push(S.open);else if(!was)S.stack=[]}
   if(!was||!sheetLay)sheetLay=layerOpen('sheet',()=>{const prev=S.stack.pop();if(prev&&S.P.has(prev)){openProfile(prev,true);return false}sheetLay=null;closeSheet(true);return true});
-  S.open=id;renderSheet();$('#sheet').classList.add('on');$('#sheet').setAttribute('aria-hidden','false');$('#scrim').classList.add('on');$('#sheet .body').scrollTop=0}
+  S.open=id;renderSheet();$('#sheet').classList.add('on');$('#sheet').setAttribute('aria-hidden','false');$('#scrim').classList.add('on');{const bd=$('#sheet .body');const y=keepStack&&PSCROLL.has(id)?PSCROLL.get(id):0;PSCROLL.delete(id);bd.scrollTop=y}}
 function closeSheet(fromBack){if(sheetLay&&!fromBack){const f=sheetLay;sheetLay=null;f()}S.open='';S.stack=[];$('#sheet').classList.remove('on');$('#sheet').setAttribute('aria-hidden','true');$('#scrim').classList.remove('on');fxBar()}
 $('#sheetClose').onclick=()=>closeSheet();$('#scrim').onclick=()=>closeSheet();
 $('#sheetBack').onclick=()=>{const id=S.stack.pop();if(id&&S.P.has(id))openProfile(id,true)};
@@ -1012,19 +1055,19 @@ function renderSheet(){const id=S.open,p=P(id);if(!p){closeSheet();return}
   const kidP=(p.hid||isMinor(p))&&!ks.length&&!p.um&&!p.uf;const sibB=`<button data-pa="sib">${ico('child')}${esc(L5('Shto vëlla ose motër','Geschwister hinzufügen','Add brother or sister','Ajouter un frère ou une sœur','Aggiungi un fratello o una sorella'))}</button>`;
   if(kidP){act[1]=p.p&&P(p.p)?sibB:''}
   if(!S.canWrite){act.splice(0,2)}
-  if(OFF){act.splice(0,0,`<button data-pa="sfix">${ico('edit')}${esc(t('dg_fix'))}</button>`,kidP?(p.p&&P(p.p)?sibB:''):`<button data-pa="skid">${ico('child')}${esc(t('dg_kid'))}</button>`)}
+  if(OFF){act.splice(0,0,kidP?(p.p&&P(p.p)?sibB:''):`<button data-pa="skid">${ico('child')}${esc(t('dg_kid'))}</button>`)}
   for(let i=act.length-1;i>=0;i--)if(!act[i])act.splice(i,1);
   /* Stift bei jeder Angabe: für alle, die nicht selber ändern dürfen; nie bei Kindern ohne Namen */
-  const canFx=!p.hid&&(OFF||!S.canWrite);const pen=f=>canFx?`<button class="pfx" data-fx="${f}" aria-label="${esc(L5('Korrigjo','Korrigieren','Correct','Corriger','Correggi'))}">${ico('edit')}</button>`:'';
-  const miss=f=>canFx?`<dt>${esc(FXL(f))}</dt><dd><button class="pfmiss" data-fx="${f}">${ico('plus')}${esc(L5('E di? Plotëso','Weisst du es? Ergänzen','Do you know it? Add it','Vous le savez ? Complétez','Lo sai? Completa'))}</button></dd>`:'';
-  const relB=canFx?`<button class="pfrel" data-fx="rel">${esc(L5('Nuk është e saktë','Stimmt nicht','Not correct','Inexact','Non è corretto'))}</button>`:'';
+  const canFx=!p.hid&&(OFF||!S.canWrite);const pen=f=>false?`<button class="pfx" data-fx="${f}" aria-label="${esc(L5('Korrigjo','Korrigieren','Correct','Corriger','Correggi'))}">${ico('edit')}</button>`:'';
+  const miss=f=>false?`<dt>${esc(FXL(f))}</dt><dd><button class="pfmiss" data-fx="${f}">${ico('plus')}${esc(L5('E di? Plotëso','Weisst du es? Ergänzen','Do you know it? Add it','Vous le savez ? Complétez','Lo sai? Completa'))}</button></dd>`:'';
+  const relB=false?`<button class="pfrel" data-fx="rel">${esc(L5('Nuk është e saktë','Stimmt nicht','Not correct','Inexact','Non è corretto'))}</button>`:'';
   $('#sheetBody').innerHTML=`
   ${S.fixQ&&S.fixQ.length?`<div class="fxbar"><span>${esc(fxCnt())}</span><button class="btn sm" data-fxsend>${ico('dergo')}${esc(L5('Dërgo','Senden','Send','Envoyer','Invia'))}</button><button class="ib" data-fxdrop aria-label="${esc(t('cancel'))}">${ico('x')}</button></div>`:''}
   <div class="pf-head">${av(id,104)}<h2>${esc(fullName(p))}${pen('n')}</h2>${p.hid?`<div class="sub kidnote">${esc(L5('Emri nuk tregohet, për mbrojtjen e fëmijës.','Name zum Schutz des Kindes nicht gezeigt.','Name not shown to protect the child.','Nom non affiché pour protéger l’enfant.','Nome non mostrato per proteggere il minore.'))}</div>`:''}${subline(id)?`<div class="sub">${esc(subline(id))}</div>`:''}${childPhrase(id)?`<div class="sub" style="font-weight:500">${esc(childPhrase(id))}</div>`:''}
     <div class="tags"><span class="badge ink">${esc(t('gen',D.gen.get(id)))}</span>${bi!=null?`<span class="badge">${esc(t('p_branch'))}${lang==='fr'?'\u00a0:':':'} ${esc(brName(bi))}</span>`:''}${isMe?`<span class="badge">${ico('star','ico" style="width:13px;height:13px')}${esc(meW||t('me'))}</span>`:''}</div>
     ${anc.length?`<div class="lineage" aria-label="${esc(t('p_line'))}">${anc.map(a=>`<button data-open="${esc(a)}">${esc(P(a).n)}</button><i>◆</i>`).join('')}<b>${esc(p.n)}</b></div>`:''}
   </div>
-  <div class="pf-acts" style="grid-template-columns:repeat(${act.length},minmax(0,1fr))">${act.join('')}</div>${window.TF_sheetExtra?window.TF_sheetExtra(p):''}
+  <div class="pf-acts" style="grid-template-columns:repeat(${act.length},minmax(0,1fr))">${act.join('')}</div>${canFx&&window.TF_qCheck?`<button class="btn big pfchk" data-chk="${esc(id)}">${ico('edit')}${esc(L5('Diçka nuk është në rregull?','Stimmt etwas nicht?','Something not right?'))}</button>`:''}${window.TF_sheetExtra?window.TF_sheetExtra(p):''}
   <div class="blk"><h4>${esc(t('p_data'))}</h4><dl class="kv">
     <dt>${esc(t('p_gen'))}</dt><dd>${D.gen.get(id)}</dd>
     <dt>${esc(t('fGender'))}</dt><dd>${esc(p.g==='m'?t('gM'):p.g==='f'?t('gF'):t('gU'))}</dd>
@@ -1039,7 +1082,7 @@ function renderSheet(){const id=S.open,p=P(id);if(!p){closeSheet();return}
     ${p.job?`<dt>${esc(t('fJob'))}</dt><dd>${esc(trText(p.job))}${pen('job')}</dd>`:isMinor(p)?'':miss('job')}
     ${p.tel?`<dt>${esc(t('fTel'))}</dt><dd>${esc(p.tel)}</dd>`:''}
     ${p.c?`<dt>${esc(t('p_added'))}</dt><dd>${esc(new Date(p.c).toLocaleDateString(LOC[lang]||'sq-AL'))}</dd>`:''}
-  </dl>${canFx&&!p.dd&&!p.dy&&!p.dec&&!isMinor(p)&&!p.kid?`<button class="pfdead" data-fx="dy">${esc(L5('Ka ndërruar jetë? Na njofto','Verstorben? Melden','Passed away? Let us know','Décédé ? Signalez-le','È venuto a mancare? Segnalalo'))}</button>`:''}</div>
+  </dl>${false?`<button class="pfdead" data-fx="dy">${esc(L5('Ka ndërruar jetë? Na njofto','Verstorben? Melden','Passed away? Let us know','Décédé ? Signalez-le','È venuto a mancare? Segnalalo'))}</button>`:''}</div>
   <div class="blk"><h4>${esc(t('p_parent'))}${relB}</h4><div class="pchips">${p.p&&P(p.p)?pchip(p.p):`<span class="muted">${esc(t('rootP'))}</span>`}</div></div>
   ${kidP?'':`<div class="blk"><h4>${esc(t('p_kids'))} ${ks.length?`<span class="muted">· ${ks.length}</span>`:''}${ks.length?relB:''}</h4><div class="pchips">${ks.map(pchip).join('')}
     ${p.um||p.uf?`<span class="badge">${esc(unnamedText(p))}</span>`:''}${p.unk?`<span class="badge">${esc(t('unk'))}</span>`:''}${p.nok?`<span class="badge ink">${esc(t('nok'))}</span>`:''}
@@ -1059,11 +1102,12 @@ function renderSheet(){const id=S.open,p=P(id);if(!p){closeSheet();return}
     if(a==='edit')personForm({id});if(a==='child')personForm({parent:id});if(a==='tree')showInTree(id);if(a==='kids')multiAdd(id);if(a==='del')askDelete(id);
     if(a==='me'){meSet(id);confetti();refresh()}if(a==='rel'){S.relA=S.me;S.relASp=!!(S.meSp&&P(S.me)&&P(S.me).sp);S.relB=id;S.relBSp=false;S.relScroll=1;closeSheet();go('lidhja')}});
   $('#sheetBody').querySelectorAll('[data-fx]').forEach(b=>b.onclick=()=>fixDialog(id,b.dataset.fx));
+  $('#sheetBody').querySelector('[data-chk]')?.addEventListener('click',()=>window.TF_qCheck&&window.TF_qCheck(id));
   $('#sheetBody').querySelector('[data-fxsend]')?.addEventListener('click',()=>fixSend());
   $('#sheetBody').querySelector('[data-cousall]')?.addEventListener('click',()=>{S.cousAll=id;renderSheet()});
   $('#sheetBody').querySelector('[data-fxdrop]')?.addEventListener('click',()=>fixDrop());fxBar();
   $('#ph_in')?.addEventListener('change',e=>{const f=e.target.files[0];e.target.value='';if(f)uploadPhoto(id,f)});
-  $('#ph_rm')?.addEventListener('click',async()=>{const before={...P(id)};if(await put({...before,ph:''})){refresh();toast(L5('Foto u hoq.','Foto entfernt.','Photo removed.','Photo retirée.','Foto rimossa.'),()=>undoAll([()=>put(before)]))}});
+  $('#ph_rm')?.addEventListener('click',async()=>{const before={...P(id)};if(await put({...before,ph:''})){refresh();toast(L5('Fotoja u hoq.','Foto entfernt.','Photo removed.','Photo retirée.','Foto rimossa.'),()=>undoAll([()=>put(before)]))}});
 }
 /* Korrektur direkt im Profil: kleines Fenster, mehrere sammeln, alles in einer Nachricht.
    Gemerkte Korrekturen bleiben auf dem Gerät und der Balken steht auf jeder Seite, bis sie geschickt oder verworfen sind */
@@ -1101,7 +1145,7 @@ async function fixSend(){const q=S.fixQ||[];if(!q.length)return;const who=LS.get
     xs.forEach(x=>{if(x.f==='rel'){note+=(note?'\n':'')+x.b;lines.push(`Shënim: ${x.b}`)}else{ch[x.f]=[x.a,x.b];lines.push(`${t('dg_f_'+x.f)}: ${x.f==='dec'||x.f==='alv'||x.f==='spx'?'–':x.a||'–'} → ${x.f==='dec'?'po (viti nuk dihet)':x.f==='alv'?'po ('+x.b+')':x.f==='spx'?'po':x.b}`)}});
     const o=Object.keys(ch).length?{k:'fix',id,idN:fullName(p),ch,...(note?{note}:{})}:{k:'msg',id,idN:fullName(p),txt:note};return {o,lines,id}});
   const done=u=>{S.fixQ=[];fixSave();if(S.open)renderSheet();
-    if(u)setTimeout(()=>dialog({title:t('dg_thanks'),body:`<p>${esc(t('dg_thanksT'))}</p><p class="muted" style="font-size:14px;margin:12px 0 0">${esc(L5('Nuk u hap WhatsApp ose nuk u dërgua?','WhatsApp nicht aufgegangen oder nicht gesendet?','WhatsApp did not open or the message was not sent?','WhatsApp ne s’est pas ouvert ou le message n’est pas parti ?','WhatsApp non si è aperto o il messaggio non è partito?'))}</p><a class="btn line dgagain" href="${esc(u)}" target="_blank" rel="noopener">${ico('dergo')}${esc(L5('Dërgo përsëri','Nochmals senden','Send again','Renvoyer','Invia di nuovo'))}</a>`,actions:[{label:t('close')}]}),700)};
+    if(u)waThanks(u)};
   /* Login-Version mit Beiträgen: direkt unter «Kontribute» ablegen */
   if(window.TF_Ksend&&!OFF&&window.TF_KviaWA&&!window.TF_KviaWA()){let ok=true;for(const x of parts){const p=P(x.id);const base={id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:p.n,ln:p.ln||'',g:p.g||'',pid:x.id,who,t:Date.now(),st:'pending'};
       /* Korrektur als Korrektur ablegen (mit Feld und Wert), «Stimmt nicht» als Nachricht */
@@ -1123,7 +1167,7 @@ async function uploadPhoto(id,file){let img;try{img=await createImageBitmap(file
       <div class="phcrop"><canvas id="pc_c" width="${Dz*2}" height="${Dz*2}" style="width:${Dz}px;height:${Dz}px"></canvas></div>
       <label class="f" style="margin-top:12px"><span>${esc(L5('Madhësia','Grösse','Size','Taille','Dimensione'))}</span><input type="range" id="pc_z" min="1" max="4" step="0.01" value="1"></label><div class="pferr" id="pc_e" hidden></div>`,
     onClose:()=>{gone=true},
-    actions:[{label:t('cancel'),kind:'line',fn:()=>{gone=true;return true}},{label:t('save'),fn:w2=>{if(busy)return false;busy=true;const btn=[...w2.querySelectorAll('.df .btn')].pop();const old=btn?btn.textContent:'';if(btn){btn.textContent=L5('Foto po ngarkohet …','Foto wird geladen …','Uploading photo …','Envoi de la photo …','Caricamento foto …');btn.disabled=true}
+    actions:[{label:t('cancel'),kind:'line',fn:()=>{gone=true;return true}},{label:t('save'),fn:w2=>{if(busy)return false;busy=true;const btn=[...w2.querySelectorAll('.df .btn')].pop();const old=btn?btn.textContent:'';if(btn){btn.textContent=L5('Fotoja po ngarkohet …','Foto wird geladen …','Uploading photo …','Envoi de la photo …','Caricamento foto …');btn.disabled=true}
       const er=w2.querySelector('#pc_e');er.hidden=true;
       (async()=>{try{const o=document.createElement('canvas');o.width=o.height=600;const S2=sc();o.getContext('2d').drawImage(img,-ox/S2,-oy/S2,Dz/S2,Dz/S2,0,0,600,600);
           const blob=await new Promise(r=>o.toBlob(r,'image/jpeg',.88));const res=await S.assets.upload(blob);if(gone||!dw.isConnected){busy=false;return}if(!res||!res.id)throw new Error('upload');
@@ -1183,6 +1227,7 @@ function personForm({id,parent,setMe,draft,onSaved,title,info}){
   <datalist id="dl_pl">${[...new Set([...S.P.values()].flatMap(x=>[x.pl,x.res]).filter(Boolean))].sort().map(v=>`<option value="${esc(v)}">`).join('')}</datalist>
   <div class="g2">${d.p&&P(d.p)&&P(d.p).g==='f'?`<label class="f"><span>${esc(t('fFt'))}</span><input type="text" id="f_ft" value="${esc(d.ft||'')}" maxlength="80"></label>`:`<label class="f"><span>${esc(t('fMt'))}</span><input type="text" id="f_mt" value="${esc(d.mt||'')}" maxlength="80"></label>`}<label class="f"><span>${esc(t('fSpouse'))}</span><input type="text" id="f_sp" value="${esc(d.sp)}" maxlength="80" autocomplete="off"></label></div>
   <div class="spq" id="f_spq" hidden></div>
+  ${!(d.spId&&P(d.spId))?`<label class="f"><span>${esc(L5('Datëlindja e bashkëshortit/es','Geburtsdatum Ehepartner/in','Spouse’s date of birth'))}</span><input type="text" id="f_spbd" inputmode="numeric" placeholder="${esc(L5('DD.MM.VVVV','TT.MM.JJJJ','DD.MM.YYYY'))}" value="${esc(d.spBd&&/^\d{4}-\d{2}-\d{2}$/.test(d.spBd)?d.spBd.slice(8)+'.'+d.spBd.slice(5,7)+'.'+d.spBd.slice(0,4):(d.spBd||''))}" maxlength="10"></label>`:''}
   <div class="g2"><label class="f"><span>${esc(t('fCs'))}</span><select id="f_cs">${['','beqar','martuar','ndare','ve'].map(v=>`<option value="${v}"${(d.cs||'')===v?' selected':''}>${esc(v?csLabel(v):'–')}</option>`).join('')}</select></label><label class="f"><span>${esc(t('fJob'))}</span><input type="text" id="f_job" value="${esc(d.job||'')}" maxlength="80"></label></div>
   <label class="f"><span>${esc(t('fTel'))} · ${esc(t('optional'))}</span><input type="text" id="f_tel" value="${esc(d.tel||'')}" maxlength="80" inputmode="tel"></label>
   <div class="f" style="display:grid;gap:8px"><span class="muted" style="font-size:14px;font-weight:600">${esc(t('fUnnamed'))}</span><div style="display:flex;gap:22px;flex-wrap:wrap">
@@ -1193,7 +1238,7 @@ function personForm({id,parent,setMe,draft,onSaved,title,info}){
   ${info?`<div class="f"><span>${esc(L5('Shënimi i dërguesit (vetëm për ty)','Bemerkung des Absenders (nur für dich)','Sender’s remark (only for you)','Remarque de l’expéditeur (pour vous seul)','Nota del mittente (solo per te)'))}</span><p class="note" style="white-space:pre-wrap;margin:0">${esc(info)}</p></div>`:''}
   <label class="f"><span>${esc(t('fNotes'))}</span><textarea id="f_nt" maxlength="4000">${esc(d.nt)}</textarea><small class="muted">${esc(L5('Këtë shënim e sheh edhe familja në linkun publik.','Diese Notiz sieht auch die Familie im öffentlichen Link.','The family also sees this note in the public link.','La famille voit aussi cette note dans le lien public.','Anche la famiglia vede questa nota nel link pubblico.'))}</small></label>`;
   const read=w=>{d.n=w.querySelector('#f_n').value;d.nk=w.querySelector('#f_nk').value.trim();d.ln=w.querySelector('#f_ln').value.trim();d.by=w.querySelector('#f_by').value;d.dy=w.querySelector('#f_dy').value;d.bd=w.querySelector('#f_bd').value;d.dd=w.querySelector('#f_dd').value;
-    d.pl=w.querySelector('#f_pl').value.trim();d.sp=w.querySelector('#f_sp').value.trim();if(spCh&&!spMatches(d.sp,d.id).some(q=>q.id===spCh)&&norm(d.sp)!==norm(spTxt0))spCh='';if(!d.sp)spCh='';d.spId=spCh;d.res=w.querySelector('#f_res').value.trim();if(w.querySelector('#f_mt'))d.mt=w.querySelector('#f_mt').value.trim();if(w.querySelector('#f_ft'))d.ft=w.querySelector('#f_ft').value.trim();d.cs=w.querySelector('#f_cs').value;d.job=w.querySelector('#f_job').value.trim();d.tel=w.querySelector('#f_tel').value.trim();d.nt=w.querySelector('#f_nt').value;d.unk=w.querySelector('#f_unk').checked;d.nok=w.querySelector('#f_nok').checked;
+    d.pl=w.querySelector('#f_pl').value.trim();d.sp=w.querySelector('#f_sp').value.trim();{const e=w.querySelector('#f_spbd');if(e){const v=e.value.trim();const m=v.match(/^(\d{1,2})\.(\d{1,2})\.(\d{4})$/);if(m){const dt=new Date(Date.UTC(+m[3],+m[2]-1,+m[1]));d.spBd=dt.getUTCMonth()===+m[2]-1&&dt<=new Date()?m[3]+'-'+m[2].padStart(2,'0')+'-'+m[1].padStart(2,'0'):d.spBd}else if(/^\d{4}$/.test(v))d.spBd=v;else if(!v)delete d.spBd}}if(spCh&&!spMatches(d.sp,d.id).some(q=>q.id===spCh)&&norm(d.sp)!==norm(spTxt0))spCh='';if(!d.sp)spCh='';d.spId=spCh;d.res=w.querySelector('#f_res').value.trim();if(w.querySelector('#f_mt'))d.mt=w.querySelector('#f_mt').value.trim();if(w.querySelector('#f_ft'))d.ft=w.querySelector('#f_ft').value.trim();d.cs=w.querySelector('#f_cs').value;d.job=w.querySelector('#f_job').value.trim();d.tel=w.querySelector('#f_tel').value.trim();d.nt=w.querySelector('#f_nt').value;d.unk=w.querySelector('#f_unk').checked;d.nok=w.querySelector('#f_nok').checked;
     if(d.bd&&!d.by)d.by=d.bd.slice(0,4);if(d.dd&&!d.dy)d.dy=d.dd.slice(0,4);const dc=w.querySelector('#f_dec');d.dec=!!(dc&&dc.checked&&!d.dy&&!d.dd);if(!d.dec)delete d.dec;return d};
   const showErr=(w,html)=>{const e=w.querySelector('#f_err');if(!e)return;if(!html){e.hidden=true;e.innerHTML='';return}e.innerHTML=html;e.hidden=false;e.scrollIntoView({block:'nearest',behavior:'smooth'})};
   const fieldErr=(w,sel,msg)=>{const i=w.querySelector(sel);if(i){i.style.borderColor='var(--red)';i.focus()}showErr(w,`<b>${esc(msg)}</b>`)};
@@ -1466,12 +1511,12 @@ RV.datat=()=>{const g=guard();if(g)return g;const ev=upcoming();const mo=t('mont
   const lim=OFF||window.TF_dlMode==='none';
   return `<div class="ph"><div><h1>${esc(t('e_title'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(lim?L5('Për mbrojtjen e të dhënave, ditëlindjet e plota i sheh familja vetëm pasi hyn me kod. Këtu janë përkujtimet.','Zum Schutz der Daten sieht die Familie die Geburtstage erst nach der Anmeldung mit Code. Hier stehen die Gedenktage.','To protect privacy, the family sees full birthdays only after signing in with the code. Here you see the days of remembrance.','Pour protéger les données, la famille ne voit les anniversaires qu\'après la connexion avec le code. Ici figurent les dates de commémoration.','Per proteggere i dati, la famiglia vede i compleanni solo dopo l\'accesso con il codice. Qui trovi gli anniversari dei defunti.'):t('e_text'))}</p></div>${ev.length&&S.dl&&!OFF?`<button class="btn line" id="e_ics"${window.TF_dlMode&&window.TF_dlMode!=='all'?' hidden':''}>${ico('download')}${esc(t('e_ics'))}</button>`:''}</div>
   <div class="months">${mo.map((m,i)=>`<div class="mo${i===nowM?' now':''}"><i><s style="height:${cnt[i]/mx*100}%"></s></i>${esc(m)}</div>`).join('')}</div>
-  ${ev.length?`<div class="card">${ev.map(e=>`<div class="ev"><div class="d"><b>${e.D}</b><small>${esc(mo[e.M-1])}</small></div>${av(e.id,40)}<div class="tx"><b data-open="${esc(e.id)}" style="cursor:pointer">${esc(fullName(P(e.id)))}</b>${parentName(e.id)?`<small class="muted">${esc(t('child_of',parentName(e.id)))}</small>`:''}<small>${esc(e.k==='b'?t('e_bday'):t('e_memday'))} · ${esc(evTxt(e))}</small></div><span class="badge${e.days<8?'':' ink'}">${esc(whenTxt(e.days))}</span></div>`).join('')}</div>`
+  ${ev.length?`<div class="card">${ev.map(e=>`<div class="ev"><div class="d"><b>${e.D}</b><small>${esc(mo[e.M-1])}</small></div>${e.sp?`<span class="av u" style="width:40px;height:40px">${esc((e.nm[0]||'?').toUpperCase())}</span>`:av(e.id,40)}<div class="tx"><b data-open="${esc(e.id)}" style="cursor:pointer">${esc(e.sp?e.nm:fullName(P(e.id)))}</b>${e.sp?`<small class="muted">${esc(L5((P(e.id).g==='m'?'Gruaja e ':'Burri i ')+fullName(P(e.id)),(P(e.id).g==='m'?'Frau von ':'Mann von ')+fullName(P(e.id)),(P(e.id).g==='m'?'Wife of ':'Husband of ')+fullName(P(e.id))))}</small>`:parentName(e.id)?`<small class="muted">${esc(t('child_of',parentName(e.id)))}</small>`:''}<small>${esc(e.k==='b'?t('e_bday'):t('e_memday'))} · ${esc(evTxt(e))}</small></div><span class="badge${e.days<8?'':' ink'}">${esc(whenTxt(e.days))}</span></div>`).join('')}</div>`
   :`<div class="empty"><h3>${esc(t('e_none'))}</h3><p>${esc(t('e_noneT'))}</p>${S.canWrite?`<button class="btn" id="e_add" style="margin-top:18px">${ico('plus')}${esc(t('e_add'))}</button>`:''}</div>`}`};
 RV.datat_after=v=>{v.querySelector('#e_add')?.addEventListener('click',()=>pickPerson({onPick:id=>personForm({id})}));
   v.querySelector('#e_ics')?.addEventListener('click',()=>{const L=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Trungu Familjar//SQ','CALSCALE:GREGORIAN'];
-    upcoming().forEach((e,i)=>{const p=P(e.id);const src=e.k==='b'?p.bd:p.dd;const dt=src.replace(/-/g,'');const nm=(e.k==='b'?t('e_bday'):t('e_memday'))+': '+fullName(p);
-      L.push('BEGIN:VEVENT','UID:tf-'+e.id+'-'+e.k+'@trungu','DTSTAMP:'+dt+'T000000Z','DTSTART;VALUE=DATE:'+dt,'RRULE:FREQ=YEARLY','SUMMARY:'+nm.replace(/[,;]/g,' '),'END:VEVENT')});
+    upcoming().forEach((e,i)=>{const p=P(e.id);const src=e.sp?e.src:e.k==='b'?p.bd:p.dd;const dt=src.replace(/-/g,'');const nm=(e.k==='b'?t('e_bday'):t('e_memday'))+': '+(e.sp?e.nm:fullName(p));
+      L.push('BEGIN:VEVENT','UID:tf-'+e.id+'-'+e.k+(e.sp?'s':'')+'@trungu','DTSTAMP:'+dt+'T000000Z','DTSTART;VALUE=DATE:'+dt,'RRULE:FREQ=YEARLY','SUMMARY:'+nm.replace(/[,;]/g,' '),'END:VEVENT')});
     L.push('END:VCALENDAR');saveFile('Trungu Familjar - Datat.ics',L.join('\r\n'))})};
 
 /* ---------- Statistika ---------- */
@@ -1500,13 +1545,13 @@ RV.statistika=()=>{const g=guard();if(g)return g;const all=[...S.P.values()];
 RV.cilesimet=()=>{const me=P(S.me);const fu=S.famUndo;
   return `<div class="ph"><h1>${esc(t('c_title'))}</h1></div>${fu?`<div class="card fundo"><span>${esc(fu.txt||'')}</span><button class="btn sm" id="c_fundo">${esc(t('undo'))}</button><button class="ib" id="c_fundox" aria-label="${esc(t('close'))}">${ico('x')}</button></div>`:''}
   <div class="set">${S.db&&S.canWrite&&!S.metaOK?`<div class="pferr">${S.metaErr?`<b>${esc(L5('Cilësimet nuk u ngarkuan.','Die Einstellungen konnten nicht geladen werden.','The settings could not be loaded.','Les réglages n’ont pas pu être chargés.','Non è stato possibile caricare le impostazioni.'))}</b> ${esc(L5('Fushat janë të bllokuara, që të mos humbasë asgjë.','Die Felder sind gesperrt, damit nichts verloren geht.','The fields are locked so nothing gets lost.','Les champs sont verrouillés pour que rien ne se perde.','I campi sono bloccati perché nulla vada perso.'))}<div class="pferr-a"><button type="button" class="btn sm" id="c_mretry">${ico('refresh')}${esc(L5('Provo përsëri','Nochmals versuchen','Try again','Réessayer','Riprova'))}</button></div>`:esc(L5('Cilësimet po ngarkohen …','Die Einstellungen werden geladen …','Loading the settings …','Chargement des réglages …','Caricamento delle impostazioni …'))}</div>`:''}
-    <div class="card row"><div><h3>${esc(t('c_lang'))}</h3><small>${esc(t('c_langT'))}</small></div><div class="seg wrap">${LANGS.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}">${LNAME[l]}</button>`).join('')}</div></div>
+    <div class="card row"><div><h3>${esc(t('c_lang'))}</h3><small>${esc(t('c_langT'))}</small></div><div class="seg wrap">${LSEL.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}">${LNAME[l]}</button>`).join('')}</div></div>
     <div class="card"><div style="display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap"><div><h3>${esc(t('sz_title'))}</h3><small>${esc(t('sz_T'))}</small></div><div class="szinl" id="c_size">${sizeHTML()}</div></div></div>
     <div class="card row"><div><h3>${esc(t('th_title'))}</h3><small>${esc(t('th_T'))}</small></div><div class="seg thseg">${['auto','light','dark'].map(k=>`<button data-thm="${k}" class="${(window.TF_theme?window.TF_theme.pref():'auto')===k?'on':''}">${ico(k==='auto'?'auto':k==='light'?'sun':'moon')}${esc(t('th_'+k))}</button>`).join('')}</div></div>
     <div class="card row"><div><h3>${esc(t('c_me'))}</h3><small>${esc(t('c_meT'))}</small></div><button class="selbtn" id="c_me" style="width:auto;min-width:220px">${me?av(me.id,34)+`<span>${esc(me.n)}</span>`:`<span class="av u" style="--s:34px">?</span><span>${esc(t('meChoose'))}</span>`}</button></div>
     ${S.canWrite&&S.loaded?`<div class="card row"><div><h3>${esc(t('c_fam'))}</h3><small>${esc(t('c_famT'))}</small></div><input type="text" id="c_fam" value="${esc(S.meta.title||'')}" placeholder="Fisi …" maxlength="60" style="max-width:280px"></div>`:''}
     ${S.canWrite?`<div class="card"><h3>${esc(t('c_backup'))}</h3><small class="muted" style="display:block;margin:4px 0 14px">${esc(t('c_backupT'))} ${esc(L5('Përfshin edhe cilësimet, kontributet, përshtypjet dhe fotot.','Mit Einstellungen, Beiträgen, Eindrücken und Fotos.','Includes settings, contributions, feedback and photos.','Avec réglages, contributions, avis et photos.','Con impostazioni, contributi, pareri e foto.'))}</small><div style="display:flex;gap:10px;flex-wrap:wrap">
-      ${S.dl?`<button class="btn" id="c_dl">${ico('download')}${esc(t('c_dl'))}</button>`:''}<button class="btn line" id="c_cp">${ico('copy')}${esc(t('c_copy'))}</button>
+      ${S.dl?`<button class="btn" id="c_dl">${ico('download')}${esc(t('c_dl'))}</button>`:`<p class="muted" style="margin:0">${esc(L5('Këtu nuk mund të shkarkohet. Hape aplikacionin në kompjuter ose në një shfletues tjetër.','Hier kann nichts heruntergeladen werden. Öffne die App am PC oder in einem anderen Browser.','Downloading is not possible here. Open the app on a computer or in another browser.'))}</p>`}
       <label class="btn line" style="cursor:pointer">${ico('upload')}${esc(t('c_load'))}<input type="file" id="c_in" accept=".json,application/json" hidden></label></div></div>`:''}
     ${S.P.size?`<div class="card row"><div><h3>${esc(t('c_img'))}</h3><small>${esc(L5(`Fotot e bukura për A4 dhe A3, për ta printuar ose dërguar, janë te «${t('nav_posteri')}».`,`Schöne Bilder für A4 und A3, zum Drucken oder Verschicken, gibt es unter «${t('nav_posteri')}».`,`Nice pictures for A4 and A3, to print or send, are under «${t('nav_posteri')}».`,`De belles images A4 et A3, à imprimer ou envoyer, sont sous « ${t('nav_posteri')} ».`,`Belle immagini A4 e A3, da stampare o inviare, sono in «${t('nav_posteri')}».`))}</small></div><button class="btn" data-go="posteri">${ico('posteri')}${esc(L5(`Hap «${t('nav_posteri')}»`,`«${t('nav_posteri')}» öffnen`,`Open «${t('nav_posteri')}»`,`Ouvrir « ${t('nav_posteri')} »`,`Apri «${t('nav_posteri')}»`))}</button></div>`:''}
     ${S.canWrite&&S.loaded?`<div class="card row"><div><h3>${esc(t('c_village'))}</h3><small>${esc(t('c_villageT'))}</small></div><input type="text" id="c_vil" value="${esc(S.meta.village||'')}" placeholder="" maxlength="60" style="max-width:280px"></div>
@@ -1613,20 +1658,21 @@ function importJSON(j){if(blocked())return;const arr=j&&Array.isArray(j.members)
     /* vor dem Ersetzen immer sichern, sobald sich etwas ändert; ohne Sicherung nichts ersetzen */
     if(replace&&(gone.length||chg.length)){backupFirst('vor dem Ersetzen',()=>run2(replace,metaAll));return}
     return run2(replace,metaAll)};
-  const run2=async(replace,metaAll)=>{
+  const run2=async(replace,metaAll)=>{if(window.__tfImp)return;window.__tfImp=1;busyOn(L5('Po ruhet … Mbaje aplikacionin hapur.','Wird gespeichert … Bitte die App offen lassen.','Saving … Please keep the app open.'));try{return await run2i(replace,metaAll)}finally{busyOff();window.__tfImp=0}};
+  const run2i=async(replace,metaAll)=>{
     const backup=new Map();let done=0,fail=0;const todo=replace?arr.filter(p=>!same(p,P(p.id)||{})):[...add,...upd];const removed=[];
     /* Fotos zuerst: fehlt ein Bild, wird es aus der Datei neu hochgeladen */
     const phMap={};let phNeed=0,phOk=0;if(j.photos&&S.assets){for(const [id,du] of Object.entries(j.photos)){try{const r=await fetch('/_blob/'+encodeURIComponent(id));if(r.ok)continue}catch(e){}phNeed++;
       try{const [h,b64]=String(du).split(',');const mime=(h.match(/data:([^;]+)/)||[])[1]||'image/jpeg';const bin=atob(b64);const u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);const res=await S.assets.upload(new Blob([u8],{type:mime}));if(res&&res.id){phMap[id]=res.id;phOk++}}catch(e){}}}
     /* fehlende Fotos auch bei sonst gleichen Personen nachtragen; neuere Angaben der App bleiben */
     arr.forEach(p=>{if(p.ph&&phMap[p.ph]&&!todo.includes(p)){const a=P(p.id);todo.push(a&&(+a.t||0)>(+p.t||0)?{...a,ph:p.ph}:p)}});
-    for(const p of todo){if(P(p.id))backup.set(p.id,{...P(p.id)});const q={...p};if(q.ph&&phMap[q.ph])q.ph=phMap[q.ph];if(await put(q,true))done++;else fail++}
+    let nI=0;for(const p of todo){nI++;if(nI%3===1||nI===todo.length)busySet(L5(`Po ruhet … ${nI} nga ${todo.length}. Mbaje aplikacionin hapur.`,`Wird gespeichert … ${nI} von ${todo.length}. Bitte die App offen lassen.`,`Saving … ${nI} of ${todo.length}. Please keep the app open.`));if(P(p.id))backup.set(p.id,{...P(p.id)});const q={...p};if(q.ph&&phMap[q.ph])q.ph=phMap[q.ph];if(await put(q,true))done++;else fail++}
     if(replace)for(const p of gone){const was={...p};if(await del(p.id,true)){removed.push(was)}else fail++}
     const m={};for(const [k] of mEmpty)m[k]=fm[k];if(metaAll)for(const [k] of mDiff)m[k]=fm[k];const metaBefore={...S.meta};if(Object.keys(m).length)await saveMeta(m);
     /* Beiträge, Eindrücke und interne Notizen: ehrlich mitzählen; vorhandene Notizen nicht überschreiben */
     const kTot=(j.kontribute||[]).length,fTot=(j.pershtypje||[]).length;let kDone=0,fDone=0,nOk=0,nFail=0;
     if(window.TF_Kput){for(const k of j.kontribute||[])if(await window.TF_Kput('kontribute',k))kDone++;for(const f of j.pershtypje||[])if(await window.TF_Kput('pershtypje',f))fDone++}
-    if(window.TF_Kfbx&&j.fbadmin&&typeof j.fbadmin==='object')for(const [fid,x] of Object.entries(j.fbadmin))await window.TF_Kfbx(fid,x,true);
+    if(window.TF_Kfbx&&j.fbadmin&&typeof j.fbadmin==='object'){const cur=(window.TF_K&&window.TF_K().fbx)||{};for(const [fid,x] of Object.entries(j.fbadmin)){if(cur[fid])continue;await window.TF_Kfbx(fid,x,true)}}
     if(window.TF_Knote&&j.knotiz&&typeof j.knotiz==='object')for(const [kid,nt] of Object.entries(j.knotiz)){const r=await window.TF_Knote(kid,String(nt||''));if(r==='ok')nOk++;else if(r==='fail')nFail++}
     const kBad=(window.TF_Kput&&(kDone<kTot||fDone<fTot))||nFail;
     const kLine=kTot||fTot||nOk||nFail?L5(`Kontribute ${kDone} nga ${kTot} · përshtypje ${fDone} nga ${fTot}${nOk||nFail?` · shënime ${nOk}${nFail?`, ${nFail} jo`:''}`:''}`,`Beiträge ${kDone} von ${kTot} · Eindrücke ${fDone} von ${fTot}${nOk||nFail?` · Notizen ${nOk}${nFail?`, ${nFail} nicht`:''}`:''}`,`Contributions ${kDone} of ${kTot} · feedback ${fDone} of ${fTot}${nOk||nFail?` · notes ${nOk}${nFail?`, ${nFail} not`:''}`:''}`,`Contributions ${kDone} sur ${kTot} · avis ${fDone} sur ${fTot}${nOk||nFail?` · notes ${nOk}${nFail?`, ${nFail} non`:''}`:''}`,`Contributi ${kDone} di ${kTot} · pareri ${fDone} di ${fTot}${nOk||nFail?` · note ${nOk}${nFail?`, ${nFail} no`:''}`:''}`):'';
@@ -1725,7 +1771,7 @@ window.TF_startAnim=startAnim;
 
 const hv=location.hash.slice(1);S.view=NAV.includes(hv)?hv:'ballina';
 const start=d=>{if(S.started)return;S.started=true;if(d&&d.v&&NAV.includes(d.v)){S.view=d.v;S.relA=d.relA||'';S.relB=d.relB||'';S.restore=d;if(location.hash.slice(1)!==S.view)history.replaceState(null,'','#'+S.view)}try{renderChrome();renderView(true)}catch(e){console.error(e)}bootData()};
-window.TF={qNeed,kidsPre,multiAdd,fixSend,spMatches,commonAnc,undoAll,derive,nameKey,closeSheet,exportJSON,kidW,parentName,kidOfLbl,pName,fxBar,commonAnc,spMatches,inLaw,spMember,fuzzyHits,isMinor,blocked,fatherTxt,trText,frEl,dLong,layerOpen,undoAll,askDiscard,qTok,qHit,sunExport,SUNT,famList,navSync,L5,tidy,place,sibPhrase,coGroup,epOf,siblings,upcoming,whenTxt,evTxt,S,AS,spouseOf,spouseFirst,spouseShort,get D(){return D},P,kidsOf,chain,descOf,fullName,fullGen,genit,years,alive,childPhrase,t,esc,norm,get lang(){return lang},saveFile,toast,ico,dialog,closeDlg,pickPerson,confetti,RV,renderView,refresh,go,band,lifeTree,put,del,personForm,openProfile,unnamedText,csLabel,fmtN,ring,countUp,growBars,guard,av,saveMeta,LS,RM,renderChrome};
+window.TF={fmtDate,qNeed,kidsPre,multiAdd,fixSend,spMatches,commonAnc,undoAll,derive,nameKey,closeSheet,exportJSON,kidW,parentName,kidOfLbl,pName,fxBar,commonAnc,spMatches,inLaw,spMember,fuzzyHits,isMinor,blocked,fatherTxt,trText,frEl,dLong,layerOpen,undoAll,askDiscard,qTok,qHit,sunExport,SUNT,famList,navSync,L5,tidy,place,sibPhrase,coGroup,epOf,siblings,upcoming,whenTxt,evTxt,S,AS,spouseOf,spouseFirst,spouseShort,get D(){return D},P,kidsOf,chain,descOf,fullName,fullGen,genit,years,alive,childPhrase,t,esc,norm,get lang(){return lang},saveFile,toast,ico,dialog,closeDlg,pickPerson,confetti,RV,renderView,refresh,go,band,lifeTree,put,del,personForm,openProfile,unnamedText,csLabel,fmtN,ring,countUp,growBars,guard,av,saveMeta,waThanks,LS,RM,renderChrome};
 const boot=()=>{if(H&&H.ready){try{H.ready(start)}catch(e){start(null)}}else start(null);setTimeout(()=>start(null),1500)};
 if(document.readyState==='loading')addEventListener('DOMContentLoaded',boot);else setTimeout(boot,0);
 addEventListener('claude:export',e=>{try{e.detail.setRows('#view',[...S.P.values()].map(p=>({[t('fName')]:p.n,[t('fNick')]:p.nk||'',[t('p_parent')]:parentName(p.id),[t('p_gen')]:String(D.gen.get(p.id)||''),[t('fGender')]:p.g==='m'?t('gM'):p.g==='f'?t('gF'):t('gU'),[t('fUnnamed')]:unnamedText(p),[t('p_notes')]:p.nt||''})))}catch(x){}});
