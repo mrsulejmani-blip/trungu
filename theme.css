@@ -772,3 +772,5 @@ input[type="tel"]{border-radius:12px;-webkit-appearance:none;appearance:none}
 html[data-tf=dark] .udmap{background:linear-gradient(180deg,#1b2428,#20171a)}
 .udgen{display:flex;gap:6px;flex-wrap:wrap}.udgen button{min-height:44px}.udgen button.on{background:var(--red);border-color:var(--red);color:#fff}
 .udlist{display:grid;gap:6px}.udlist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.udlist i{display:block;height:10px;border-radius:5px;background:var(--red);opacity:.75}
+.av.pnt{background:#efe3cf;overflow:hidden}.av.pnt img{object-fit:cover;object-position:50% 30%}
+.av.pnt .pntb{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font:600 10px/1 Inter,sans-serif;font-style:normal;letter-spacing:.02em;padding:3px 7px;border-radius:9px;background:rgba(42,26,18,.62);color:#fff;white-space:nowrap;pointer-events:none}
