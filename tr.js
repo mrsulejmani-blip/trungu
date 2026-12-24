@@ -72,4 +72,11 @@ window.TF_TR={
 "Wie ist der Zivilstand?":"Medeni durumu ne?","Wo ist diese Person geboren?":"Bu kişi nerede doğdu?","Wo wohnt diese Person heute?":"Bu kişi bugün nerede yaşıyor?","Welchen Beruf hat diese Person?":"Bu kişinin mesleği ne?",
 "Ja, lebt noch":"Evet, hayatta","Nein, gestorben":"Hayır, vefat etti","Ja, hat Kinder":"Evet, çocukları var","Nein, keine Kinder":"Hayır, çocuğu yok","Verheiratet":"Evli","Ledig":"Bekâr","Geschieden":"Boşanmış","Verwitwet":"Dul",
 "Jahr unbekannt":"Yıl bilinmiyor","Anderes…":"Başka…","Vater: {#}":"Baba: {#}","Mutter: {#}":"Anne: {#}","Wichtigste":"En önemliler","Jahre":"Yıllar","Familie":"Aile","Orte":"Yerler",
+"Baum ansehen":"Ağaca bak","# von # geprüft":"# / # kontrol edildi","Geprüft":"Kontrol edildi",
+// Baum
+"Baum":"Ağaç","{#} Gen.":"{#} kuşak","Äste":"Dallar","Kreis":"Daire","Filter":"Filtre","Richtung":"Yön","Seitlich":"Yandan","Von oben":"Yukarıdan","Von unten":"Aşağıdan","Start bei":"Başlangıç","Ganze Familie":"Bütün aile",
+"Farben":"Renkler","Nach Ästen":"Dallara göre","Nach Generationen":"Kuşaklara göre","Ehepartner":"Eşler","Fertig":"Tamam","Vergrössern":"Büyüt","Verkleinern":"Küçült","Einpassen":"Ekrana sığdır","Alle öffnen":"Hepsini aç","Äste zuklappen":"Dalları kapat",
+"Geschlossenen Ast antippen zum Öffnen · Name für das Profil · ziehen zum Verschieben":"Açmak için kapalı dala dokun · profil için isme dokun · kaydırmak için sürükle",
+"Das sind die Hauptäste. Tippe auf einen Ast, um ihn zu öffnen.":"Bunlar ana dallar. Açmak için bir dala dokun.","Filter zurücksetzen":"Filtreleri sıfırla","Vorlage":"Şablon","Sonnenrad":"Güneş çarkı","Fächer":"Yelpaze","Blüte":"Çiçek","Sternenhimmel":"Yıldızlı gök","Jahresringe":"Yıllık halkalar","Filigran":"Telkari",
+"Ring antippen zum Hineinzoomen · Mitte geht zurück":"Yakınlaştırmak için halkaya dokun · ortaya dokununca geri döner","Dein Ast · # Generationen":"Senin dalın · # kuşak","Ganzen Kreis zeigen":"Bütün daireyi göster","Lebend":"Hayatta",
 };

@@ -505,7 +505,7 @@ window.TF_chkStatus=chkStatus;
 async function checkBoot(k){CHK=String(k||'');box.innerHTML=`<div class="lg-wait"><div class="lg-wm">Trungu <b>Familjar</b></div><p>${esc(L('loading'))}</p></div>`;
   try{DATA=await rpc('tf_check_data',{p_k:CHK})}catch(e){box.innerHTML=shell(`<h1>${esc(L3('Lidhja për kontroll nuk është aktive','Der Prüf-Link ist nicht aktiv','The check link is not active'))}</h1><p class="lg-lead">${esc(e&&e.code==='net'?L('netX'):L3('Ndoshta ka skaduar. Pyete atë që ta dërgoi për një lidhje të re.','Vielleicht ist er abgelaufen. Frag die Person, die ihn geschickt hat, nach einem neuen.','It may have expired. Ask the person who sent it for a new one.'))}</p>`);return}
   SESS={role:'family',name:'',check:1};window.TF_CHECK=1;window.TF_CHECKED=new Set(DATA.checked||[]);
-  window.TF_navAllow=v=>['ballina','anetaret'].includes(v);window.TF_dlMode='none';document.documentElement.dataset.role='check';
+  window.TF_navAllow=v=>['ballina','pema','anetaret'].includes(v);window.TF_dlMode='none';document.documentElement.dataset.role='check';
   for(const s of CFG.scripts)await loadScript(s);
   box.remove();window.TF_onMe=()=>{};chkStatus()}
 async function boot(){

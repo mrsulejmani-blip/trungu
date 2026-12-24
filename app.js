@@ -352,7 +352,7 @@ function pickPerson({title,exclude=new Set(),none,onPick,onCancel,spouses=true})
 /* ---------- Rahmen: Menü, Suche, Sprache ---------- */
 const OFF=window.TF_OFFLINE||null;const AS=p=>(window.TF_FILES&&window.TF_FILES[p])||p;window.TF_AS=AS;
 if(window.TF_CHECK)document.documentElement.classList.add('tfcheck');
-const NAV0=['ballina','pema','anetaret','lidhja','dergo','posteri','libri','plotesimi','kontribute','importo','statistika','datat','rreth','cilesimet',...(window.TF_CLOUD?['llogaria','admini']:[])].filter(v=>OFF?!['kontribute','importo','cilesimet'].includes(v):v!=='dergo').filter(v=>!window.TF_CHECK||['ballina','anetaret'].includes(v));
+const NAV0=['ballina','pema','anetaret','lidhja','dergo','posteri','libri','plotesimi','kontribute','importo','statistika','datat','rreth','cilesimet',...(window.TF_CLOUD?['llogaria','admini']:[])].filter(v=>OFF?!['kontribute','importo','cilesimet'].includes(v):v!=='dergo').filter(v=>!window.TF_CHECK||['ballina','pema','anetaret'].includes(v));
 const MORE0=NAV0.filter(v=>!['ballina','pema','anetaret','lidhja'].includes(v));const NAV=[],MORE=[];
 const navOK=v=>!window.TF_navAllow||window.TF_navAllow(v);
 const navVis=v=>!(window.TF_navHide&&window.TF_navHide(v));
@@ -651,7 +651,7 @@ RV.ballina=()=>{const g=guard();if(g)return g;
   const tasks=famQ?[...D.issues.unnamed.map(id=>[id,unnamedText(P(id))]),...D.issues.unk.map(id=>[id,t('unk')])].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).slice(0,8)
     :[...D.issues.unnamed.slice(0,2).map(id=>[id,unnamedText(P(id))]),...D.issues.unk.slice(0,2).map(id=>[id,t('unk')])].slice(0,4);
   const onlyOn=!window.TF_CLOUD&&!OFF&&S.canWrite?`<p class="onlyon">${ico('refresh')}<span>${esc(L5('Ndryshimet bëji vetëm në versionin online. Ky aplikacion merr gjendjen prej andej.','Änderungen bitte nur online machen. Diese App übernimmt den Stand von dort.','Please make changes only in the online version. This app takes the data from there.'))}</span></p>`:'';
-  const chk=window.TF_CHECK?(a=>`<section class="chkban"><h2>${ico('search')}${esc(L5('Ky është versioni për kontroll','Das ist die Version zum Prüfen','This is the version for checking'))}</h2><p>${esc(L5('Pema nuk është ende e plotë. Ju lutem, kontrolloni emrat dhe të dhënat te «Anëtarët» dhe dërgoni korrigjimet.','Der Baum ist noch nicht ganz fertig. Bitte prüft die Namen und Daten unter «Anëtarët» und schickt Korrekturen.','The tree is not finished yet. Please check the names and data under «Anëtarët» and send corrections.'))}</p><p><b>${esc(L5('Mos e shkarkoni ende asgjë.','Bitte noch nichts herunterladen.','Please do not download anything yet.'))}</b> ${esc(L5(`Kur pema të jetë gati, ${/[bcçdfghjklmnpqrstvxz]$/i.test(a)?a+'i':a} ju dërgon lidhjen e plotë.`,`Wenn der Baum fertig ist, schickt ${a} euch den ganzen Link.`,`When the tree is ready, ${a} will send you the full link.`))}</p><div class="row"><button class="btn" data-go="anetaret">${ico('anetaret')}${esc(L5('Shiko anëtarët','Mitglieder ansehen','See the members'))}</button>${TF.admWaHTML?TF.admWaHTML():''}</div></section>${chkMineHTML()}`)(String((S.meta&&S.meta.author)||'').trim().split(/\s+/)[0]||'Admin'):'';
+  const chk=window.TF_CHECK?(a=>`<section class="chkban"><h2>${ico('search')}${esc(L5('Ky është versioni për kontroll','Das ist die Version zum Prüfen','This is the version for checking'))}</h2><p>${esc(L5('Pema nuk është ende e plotë. Ju lutem, kontrolloni emrat dhe të dhënat te «Anëtarët» dhe dërgoni korrigjimet.','Der Baum ist noch nicht ganz fertig. Bitte prüft die Namen und Daten unter «Anëtarët» und schickt Korrekturen.','The tree is not finished yet. Please check the names and data under «Anëtarët» and send corrections.'))}</p><p><b>${esc(L5('Mos e shkarkoni ende asgjë.','Bitte noch nichts herunterladen.','Please do not download anything yet.'))}</b> ${esc(L5(`Kur pema të jetë gati, ${/[bcçdfghjklmnpqrstvxz]$/i.test(a)?a+'i':a} ju dërgon lidhjen e plotë.`,`Wenn der Baum fertig ist, schickt ${a} euch den ganzen Link.`,`When the tree is ready, ${a} will send you the full link.`))}</p><div class="row"><button class="btn" data-go="anetaret">${ico('anetaret')}${esc(L5('Shiko anëtarët','Mitglieder ansehen','See the members'))}</button><button class="btn line" data-go="pema">${ico('pema')}${esc(L5('Shiko pemën','Baum ansehen','See the tree'))}</button>${TF.admWaHTML?TF.admWaHTML():''}</div></section>${chkMineHTML()}`)(String((S.meta&&S.meta.author)||'').trim().split(/\s+/)[0]||'Admin'):'';
   return `${chk}${onlyOn}
 ${heroHTML(total,title)}
 <div class="kpis">
@@ -719,7 +719,7 @@ function degSVG(L,forExport){
   }
   for(const [id,p] of L.pos){
     const o=P(id);const nk=vkids(id).length;const hidden=S.collapsed.has(id)||(S.depth&&p.d+1>=S.depth);
-    const cls=['nd',id===S.sel?'sel':'',path.has(id)&&id!==S.sel?'path':'',id===S.me?'me':'',S.alive&&!alive(o)?'dead':''].join(' ');
+    const cls=['nd',id===S.sel?'sel':'',path.has(id)&&id!==S.sel?'path':'',id===S.me?'me':'',S.alive&&!alive(o)?'dead':'',window.TF_CHECKED&&window.TF_CHECKED.has(id)?'ck':''].join(' ');
     const mx=NW<170?13:17;let name=o.n;if(name.length>mx)name=name.slice(0,mx-1)+'…';
     let sub=o.nk?'«'+o.nk+'»':'';const y=years(o);if(y)sub=sub?sub+' · '+y:y;const pl=P(o.p);if(o.ln&&pl&&pl.ln&&norm(o.ln)!==norm(pl.ln))sub=sub?sub+' · '+o.ln:o.ln;if(!sub)sub=t('genS',D.gen.get(id));
     const ms=NW<170?19:26;if(sub.length>ms)sub=sub.slice(0,ms-1)+'…';
@@ -855,6 +855,7 @@ RV.pema=()=>{const g=guard();if(g)return g;
   return `<div class="treewrap linen${deg?'':' sunmode tpl-'+esc(S.sunTpl)}" id="tw">
   <div class="tbar">
     <div class="seg" role="tablist"><button class="${deg?'on':''}" data-mode="deg">${esc(t('t_branches'))}</button><button class="${!deg?'on':''}" data-mode="sun">${esc(t('t_circle'))}</button></div>
+    ${window.TF_CHECK?(()=>{const n=[...S.P.values()].filter(p=>window.TF_CHECKED&&window.TF_CHECKED.has(p.id)).length;return `<span class="chip ckc" title="${esc(L5('Të kontrolluar','Geprüft','Checked'))}">✓ ${esc(L5(`${n} nga ${S.P.size} të kontrolluar`,`${n} von ${S.P.size} geprüft`,`${n} of ${S.P.size} checked`))}</span>`})():''}
     <button class="chip fbtn${fc?' on':''}" id="t_fil" aria-expanded="${!!S.filOpen}">${ico('filter')}${esc(t('f_btn'))}${fc?` <b class="fcnt">${fc}</b>`:''}</button>
     ${!deg&&sunCan()?`<button class="chip${S.sunAll?'':' on'}" aria-pressed="${!S.sunAll}" id="sun_all" title="${esc(L5('Shfaq gjithë rrethin','Ganzen Kreis zeigen','Show the whole circle','Afficher tout le cercle','Mostra tutto il cerchio'))}">${ico(S.sunAll?'pema':'x')}${esc(L5('Dega jote · 4 breza','Dein Ast · 4 Generationen','Your branch · 4 generations','Votre branche · 4 générations','Il tuo ramo · 4 generazioni'))}</button>`:''}
   </div>
