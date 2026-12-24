@@ -332,7 +332,8 @@ function pickPerson({title,exclude=new Set(),none,onPick,onCancel,spouses=true})
 
 /* ---------- Rahmen: Menü, Suche, Sprache ---------- */
 const OFF=window.TF_OFFLINE||null;const AS=p=>(window.TF_FILES&&window.TF_FILES[p])||p;window.TF_AS=AS;
-const NAV0=['ballina','pema','anetaret','lidhja','dergo','posteri','libri','plotesimi','kontribute','importo','statistika','datat','rreth','cilesimet',...(window.TF_CLOUD?['llogaria','admini']:[])].filter(v=>OFF?!['kontribute','importo','cilesimet'].includes(v):v!=='dergo');
+if(window.TF_CHECK)document.documentElement.classList.add('tfcheck');
+const NAV0=['ballina','pema','anetaret','lidhja','dergo','posteri','libri','plotesimi','kontribute','importo','statistika','datat','rreth','cilesimet',...(window.TF_CLOUD?['llogaria','admini']:[])].filter(v=>OFF?!['kontribute','importo','cilesimet'].includes(v):v!=='dergo').filter(v=>!window.TF_CHECK||['ballina','anetaret'].includes(v));
 const MORE0=NAV0.filter(v=>!['ballina','pema','anetaret','lidhja'].includes(v));const NAV=[],MORE=[];
 const navOK=v=>!window.TF_navAllow||window.TF_navAllow(v);
 const navVis=v=>!(window.TF_navHide&&window.TF_navHide(v));
@@ -361,7 +362,7 @@ function draftHint(){if(S._dh||!S.loaded||!S.canWrite||!S.P.size)return;S._dh=1;
   setTimeout(()=>toast(L5(`Ke filluar: ${sv.title||'person i ri'}`,`Angefangen: ${sv.title||'neue Person'}`,`Started: ${sv.title||'new person'}`,`Commencé : ${sv.title||'nouvelle personne'}`,`Iniziato: ${sv.title||'nuova persona'}`),()=>personForm({id:id||undefined,parent:par||''}),{label:L5('Vazhdo','Weiter','Continue','Continuer','Continua'),ms:12000,force:1}),900)}
 function renderChrome(){setTimeout(draftHint,0);const kN=S.canWrite&&window.TF_Kopen?window.TF_Kopen():0;
   $('#railnav').innerHTML=NAV.filter(navVis).map(v=>`<button class="nav${S.view===v?' on':''}" data-go="${v}">${ico(v)}<span>${esc(t('nav_'+v))}</span>${v==='plotesimi'&&qOpenN()?`<span class="dot">${qOpenN()}</span>`:''}${v==='kontribute'&&kN?`<span class="dot">${kN}</span>`:''}</button>`).join('');
-  const tabs=['ballina','pema','anetaret','lidhja'];
+  const tabs=['ballina','pema','anetaret','lidhja'].filter(v=>NAV.includes(v));
   $('#tabs').innerHTML=tabs.map(v=>`<button class="tab${S.view===v?' on':''}" data-go="${v}">${ico(v)}<span>${esc(v==='lidhja'&&lang==='de'?'Verwandt':t('nav_'+v))}</span></button>`).join('')+
     `<button class="tab${MORE.includes(S.view)?' on':''}" id="moreTab">${ico('more')}<span>${esc(t('more'))}</span>${kN&&navVis('kontribute')?`<b class="tdot" aria-label="${kN}">${kN>9?'9+':kN}</b>`:''}</button>`;
   $('#lang1').innerHTML=LSEL.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}" title="${LNAME[l]}">${l.toUpperCase()}</button>`).join('');
@@ -374,7 +375,7 @@ function renderChrome(){setTimeout(draftHint,0);const kN=S.canWrite&&window.TF_K
   document.documentElement.lang=lang;
   $('#addbtn').hidden=!S.canWrite;
   /* Hinweis oben: nur auf der Startseite, schliessbar; in der Familien-Version mit Knopf zum Formular */
-  const b=$('#banner');const btx=OFF?t('off_banner',OFF.date):S.offline?t('offline'):(!S.canWrite&&S.loaded)?t(S.role==='contrib'?'ro_contrib':S.role==='view'?'ro_view':'readonly'):'';
+  const b=$('#banner');const btx=window.TF_CHECK&&!OFF?'':OFF?t('off_banner',OFF.date):S.offline?t('offline'):(!S.canWrite&&S.loaded)?t(S.role==='contrib'?'ro_contrib':S.role==='view'?'ro_view':'readonly'):'';
   let bx='';try{bx=sessionStorage.getItem('tf.bnx')||''}catch(e){}
   if(btx&&(S.view==='ballina'||S.offline)&&bx!==btx){b.hidden=false;b.innerHTML=`<span class="bn-t">${esc(btx)}</span>${OFF&&NAV.includes('dergo')?`<button class="btn sm bn-go" data-go="dergo">${ico('dergo')}${esc(t('dg_cta'))}</button>`:''}<button class="ib bn-x" aria-label="${esc(t('close'))}">${ico('x')}</button>`;
     b.querySelector('.bn-x').onclick=()=>{try{sessionStorage.setItem('tf.bnx',btx)}catch(e){}b.hidden=true;document.documentElement.style.setProperty('--bn','0px')}}
@@ -631,7 +632,8 @@ RV.ballina=()=>{const g=guard();if(g)return g;
   const tasks=famQ?[...D.issues.unnamed.map(id=>[id,unnamedText(P(id))]),...D.issues.unk.map(id=>[id,t('unk')])].filter((x,i,a)=>a.findIndex(y=>y[0]===x[0])===i).slice(0,8)
     :[...D.issues.unnamed.slice(0,2).map(id=>[id,unnamedText(P(id))]),...D.issues.unk.slice(0,2).map(id=>[id,t('unk')])].slice(0,4);
   const onlyOn=!window.TF_CLOUD&&!OFF&&S.canWrite?`<p class="onlyon">${ico('refresh')}<span>${esc(L5('Ndryshimet bëji vetëm në versionin online. Ky aplikacion merr gjendjen prej andej.','Änderungen bitte nur online machen. Diese App übernimmt den Stand von dort.','Please make changes only in the online version. This app takes the data from there.'))}</span></p>`:'';
-  return `${onlyOn}
+  const chk=window.TF_CHECK?(a=>`<section class="chkban"><h2>${ico('search')}${esc(L5('Ky është versioni për kontroll','Das ist die Version zum Prüfen','This is the version for checking'))}</h2><p>${esc(L5('Pema nuk është ende e plotë. Ju lutem, kontrolloni emrat dhe të dhënat te «Anëtarët» dhe dërgoni korrigjimet.','Der Baum ist noch nicht ganz fertig. Bitte prüft die Namen und Daten unter «Anëtarët» und schickt Korrekturen.','The tree is not finished yet. Please check the names and data under «Anëtarët» and send corrections.'))}</p><p><b>${esc(L5('Mos e shkarkoni ende asgjë.','Bitte noch nichts herunterladen.','Please do not download anything yet.'))}</b> ${esc(L5(`Kur pema të jetë gati, ${a} ju dërgon lidhjen e plotë.`,`Wenn der Baum fertig ist, schickt ${a} euch den ganzen Link.`,`When the tree is ready, ${a} will send you the full link.`))}</p><div class="row"><button class="btn" data-go="anetaret">${ico('anetaret')}${esc(L5('Shiko anëtarët','Mitglieder ansehen','See the members'))}</button></div></section>`)(String((S.meta&&S.meta.author)||'').trim().split(/\s+/)[0]||'Admin'):'';
+  return `${chk}${onlyOn}
 ${heroHTML(total,title)}
 <div class="kpis">
   <div class="kpi"><div class="v num" data-count="${total}">${fmtN(total)}</div><div class="l">${esc(t('k_members'))}</div></div>
@@ -1153,7 +1155,7 @@ async function fixSend(){const q=S.fixQ||[];if(!q.length)return;const who=LS.get
   if(window.TF_Ksend&&!OFF&&window.TF_KviaWA&&!window.TF_KviaWA()){let ok=true;for(const x of parts){const p=P(x.id);const base={id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),n:p.n,ln:p.ln||'',g:p.g||'',pid:x.id,who,t:Date.now(),st:'pending'};
       /* Korrektur als Korrektur ablegen (mit Feld und Wert), «Stimmt nicht» als Nachricht */
       const d=x.o.k==='fix'?{...base,kind:'fix',ch:x.o.ch,nt:x.o.note||''}:{...base,kind:'msg',txt:x.o.txt||'',nt:x.o.txt||''};ok=(await window.TF_Ksend(d))&&ok}
-    if(ok){done();confetti();toast(L5('Faleminderit! U dërgua te «Kontribute».','Danke! Unter «Beiträge» abgelegt.','Thank you! Saved under «Contributions».','Merci ! Enregistré sous « Contributions ».','Grazie! Salvato in «Contributi».'))}return}
+    if(ok){done();confetti();const adm=String((S.meta&&S.meta.author)||'').trim().split(/\s+/)[0]||'Admin';toast(window.TF_CHECK?L5(`Faleminderit! ${adm} e merr menjëherë.`,`Danke! ${adm} bekommt es sofort.`,`Thank you! ${adm} gets it right away.`):L5('Faleminderit! U dërgua te «Kontribute».','Danke! Unter «Beiträge» abgelegt.','Thank you! Saved under «Contributions».','Merci ! Enregistré sous « Contributions ».','Grazie! Salvato in «Contributi».'))}else toast(L5('Nuk u dërgua. Provo përsëri.','Nicht gesendet. Bitte nochmals versuchen.','Not sent. Please try again.'));return}
   if(window.TF.waSendMulti)window.TF.waSendMulti(parts,'PLOTËSIM',done)}
 /* Zivilstand nach Geschlecht; ohne Geschlecht und im Formular beide Formen (zuerst Mann, dann Frau) */
 function csLabel(v,g){const s=t('cs_'+v);if(g!=='m'&&g!=='f'||!s.includes(' / '))return s;const [m,f]=s.split(' / ');return g==='f'?f:m}
@@ -1707,7 +1709,7 @@ function bootData(){
   const C=window.TF_SHIM||window.claude;
   if(!C||!C.use){S.offline=true;S.loaded=true;derive();renderChrome();renderView(true);return}
   let slow=setTimeout(()=>{const el=$('#ldtx');if(el)el.textContent=t('slow')},10000);
-  C.use('downloads').then(d=>{S.dl=d||null;if(S.view==='cilesimet'||S.view==='datat')renderView(false)}).catch(()=>{});
+  C.use('downloads').then(d=>{S.dl=window.TF_CHECK?null:(d||null);if(S.view==='cilesimet'||S.view==='datat')renderView(false)}).catch(()=>{});
   C.use('assets').then(a=>{S.assets=a||null;if(S.open)renderSheet()}).catch(()=>{});
   const roleDone=()=>{if(S.roleKnown)return;S.roleKnown=true;const q=S._roleWait||[];S._roleWait=[];q.forEach(f=>{try{f()}catch(e){}})};setTimeout(roleDone,5000);
   C.use('user').then(async u=>{if(!u){roleDone();return}try{const [ed,w,own,uid]=await Promise.all([u.canEdit(),u.can('data.write'),u.isOwner(),u.id?u.id().catch(()=>''):'']);S.isOwner=!!own;S.uid=uid||'';S.role=ed===false?(w===false?'view':'contrib'):'admin';S.canContrib=w!==false;

@@ -732,3 +732,7 @@ input[type="tel"]{border-radius:12px;-webkit-appearance:none;appearance:none}
 @media(max-width:420px){.ivb{grid-template-columns:1fr}}
 .sec.ivcard{display:flex;gap:16px;align-items:center;justify-content:space-between;flex-wrap:wrap;border:1px solid var(--line);border-radius:22px;padding:18px 20px}.sec.ivcard h2{margin:0 0 4px}
 .onlyon{display:flex;gap:10px;align-items:center;margin:0 0 12px;padding:10px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 14%,transparent);font-size:14.5px}.onlyon .ico{flex:0 0 auto}
+
+/* Prüf-Version */
+.chkban{margin:0 0 16px;padding:16px 18px;border-radius:18px;border:2px solid var(--gold);background:color-mix(in srgb,var(--gold) 12%,var(--card,transparent));display:grid;gap:8px}.chkban h2{display:flex;gap:10px;align-items:center;font-size:24px;margin:0}.chkban p{margin:0;font-size:16px;line-height:1.5}.chkban .row{margin-top:4px}
+.tfcheck [data-go]:not([data-go="ballina"]):not([data-go="anetaret"]),.tfcheck [data-pa="tree"],.tfcheck [data-pa="rel"],.tfcheck [data-cbt]{display:none!important}

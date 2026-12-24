@@ -71,11 +71,11 @@ async function buildOffline(progress,opts){opts=opts||{};const SRC=window.TF_SRC
   const fonts=T['fonts.css'].replace(/url\((fonts\/[^)]+)\)/g,(m,u)=>`url(${files[u]||u})`);
   const data=familyData(!!opts.full);const fam=(S.meta.title||'Familja');
   let h=idx;
-  h=h.replace(/<title>[^<]*<\/title>/,`<title>Trungu Familjar – ${esc(fam)}</title>`);
+  h=h.replace(/<title>[^<]*<\/title>/,`<title>Trungu Familjar – ${opts.check?'Kontroll – ':''}${esc(fam)}</title>`);
   h=h.replace(/<meta name="claude:search"[^>]*>/,'');
   h=h.replace('<link rel="stylesheet" href="fonts.css">',()=>`<style>${fonts}</style>`);
   ['app.css','views.css','theme.css'].forEach(f=>{h=h.replace(`<link rel="stylesheet" href="${f}">`,()=>`<style>${T[f]}</style>`)});
-  const pre=`<script>window.TF_FILES=${json(files)};window.TF_DATA=${json(data)};${shim(date)}</script>\n`;
+  const pre=`<script>${opts.check?'window.TF_CHECK=1;':''}window.TF_FILES=${json(files)};window.TF_DATA=${json(data)};${shim(date)}</script>\n`;
   h=h.replace('<script src="i18n.js"></script>',()=>pre+`<script>${js(T['i18n.js'])}</script>`);
   ['i18n_x.js','convert.js','app.js','studio.js','booktext.js','book.js','extra.js','fixes.js','send.js','offline.js'].forEach(f=>{h=h.replace(`<script src="${f}"></script>`,()=>`<script>${js(T[f])}</script>`)});
   const name=`Trungu Familjar - ${fam.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()} - ${date}.html`;
