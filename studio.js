@@ -167,7 +167,7 @@ function crown(set,root,T,A){
   const chainTop=[];if(root!=='*'){while(kidsIn(root,set).length===1&&!(P(root).um||P(root).uf)){chainTop.push(root);root=kidsIn(root,set)[0]}}
   const roots=root==='*'?d.roots.filter(r=>set.has(r)):[root];roots.forEach(lc);
   const g0=root==='*'?1:d.gen.get(root);let depth=1;for(const id of set){if(!chainTop.includes(id))depth=Math.max(depth,d.gen.get(id)-g0+(root==='*'?1:0))}
-  const bk=!!(O.bare&&O.depth);const rr=dd=>A.r0+((bk?0.80:0.94)-A.r0)*(depth<=1?1:(dd-1)/(depth-1));
+  const bk=!!O.depth||set.size<130;const rr=dd=>A.r0+((bk?0.80:0.94)-A.r0)*(depth<=1?1:(dd-1)/(depth-1));
   const cyT=chainTop.length>3?Math.min(cy,H*0.46):cy;
   const pt=(a,r)=>[cx+r*RX*Math.cos(a),cy+r*RY*Math.sin(a)];
   const nodes=[],edges=[],trunk=[];const dens=Math.min(2.3,Math.max(1,Math.sqrt(180/Math.max(1,set.size))));const base=W*0.0125*dens;
@@ -184,7 +184,7 @@ function crown(set,root,T,A){
   const center=[cx,cyT];
   if(root==='*'){const tot=roots.reduce((x,r)=>x+lv.get(r),0);let b=A.a0;roots.forEach(r=>{const sp=(A.a1-A.a0)*lv.get(r)/tot;place(r,b,b+sp,1,center);b+=sp})}
   else{/* im Buch: jedes Kind der Wurzel bekommt genug Platz, auch kleine Äste neben grossen */const lw=k=>bk?Math.max(4,lv.get(k)):lv.get(k);const ks=kidsIn(root,set);const tot=ks.reduce((q,k)=>q+lw(k),0)||1;let b=A.a0;ks.forEach(k=>{const sp=(A.a1-A.a0)*lw(k)/tot;place(k,b,b+sp,1,center);b+=sp});
-    trunk.push({id:root,x:cx,y:cyT,fs:chainTop.length>3?Math.min(base*2.1,(H*0.975-cyT)/(chainTop.length+0.35)/(bk?2:1.3)):base*2.1,cls:'root '+meCls(root)})}
+    trunk.push({id:root,x:cx,y:cyT,fs:chainTop.length?Math.min(base*2.1,(H*0.975-cyT)/(chainTop.length+0.35)/(bk?1.7:1.3)):base*2.1,cls:'root '+meCls(root)})}
   // Vorfahren mit nur einem Kind: am Stamm und in den Wurzeln, der älteste ganz unten
   const below=H*0.975-cyT;chainTop.slice().reverse().forEach((id,i,arr)=>{const gap=below/(arr.length+0.35);trunk.push({id,x:cx,y:cyT+gap*(i+1),fs:Math.min(base*(1.9-i*0.08),gap/(bk?2:1.62)),cls:'old '+meCls(id)})});
   {const top=trunk.find(x=>!TF.epOf(x.id));const sib=top&&TF.coGroup?TF.coGroup(top.id).filter(x=>x!==top.id&&set.has(x)):[];

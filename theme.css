@@ -752,3 +752,8 @@ input[type="tel"]{border-radius:12px;-webkit-appearance:none;appearance:none}
 
 .tfcheck .nd.ck .b{stroke:#2e8b57;stroke-width:2.6}
 .tfcheck .chip.ckc{background:#e2f3e6;color:#1f7a3a;border-color:#bfe3c9;font-weight:700;cursor:default}
+
+/* Startseite am PC: ganzer Baum neben dem Titel */
+@media (min-width:1000px){.hero2{align-items:start}.h-tree{width:100%;margin-right:0}}
+/* feste Masse auf dem Handy: Knöpfe und Filter mindestens 44 px */
+@media (max-width:640px){#view .chip,#view .seg button,#view .frow select,#view .qf-c,#view .cks .ck,#view .btn.sm,#h_who,.dlg .chip,.dlg .seg button,.dlg .btn.sm,.sheet .chip,.sheet .seg button,.sheet .btn.sm{min-height:44px}}

@@ -38,7 +38,7 @@ function familyData(full){
     if(q.spBd){if(!full)q.spBd=String(q.spBd).slice(0,4)}
     if(!full&&q.nt)q.nt=yearOnly(q.nt);return q});
   const fb=((window.TF_K&&window.TF_K().fb)||[]).map(TF.fbView||(f=>f)).filter(f=>f.pub&&f.ok&&String(f.text||'').trim()).map(f=>({id:f.id,stars:+f.stars||0,text:String(f.text),who:String(f.who||'').trim().split(/\s+/)[0]||'',t:f.t||0,reply:f.reply||'',pub:true,ok:true}));
-  const m=S.meta||{};return {persons,zerat:fb,stats:full?null:famStats(),meta:{ownerMe:m.ownerMe||'',title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',fams:m.fams||[]}};
+  const m=S.meta||{};return {persons,zerat:fb,stats:full?null:famStats(),meta:{ownerMe:m.ownerMe||'',title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',appLink:m.appLink||'',mail:m.mail||'',fams:m.fams||[]}};
 }
 function shim(date){
   return `window.TF_OFFLINE={date:${JSON.stringify(date)}};

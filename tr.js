@@ -79,4 +79,6 @@ window.TF_TR={
 "Geschlossenen Ast antippen zum Öffnen · Name für das Profil · ziehen zum Verschieben":"Açmak için kapalı dala dokun · profil için isme dokun · kaydırmak için sürükle",
 "Das sind die Hauptäste. Tippe auf einen Ast, um ihn zu öffnen.":"Bunlar ana dallar. Açmak için bir dala dokun.","Filter zurücksetzen":"Filtreleri sıfırla","Vorlage":"Şablon","Sonnenrad":"Güneş çarkı","Fächer":"Yelpaze","Blüte":"Çiçek","Sternenhimmel":"Yıldızlı gök","Jahresringe":"Yıllık halkalar","Filigran":"Telkari",
 "Ring antippen zum Hineinzoomen · Mitte geht zurück":"Yakınlaştırmak için halkaya dokun · ortaya dokununca geri döner","Dein Ast · # Generationen":"Senin dalın · # kuşak","Ganzen Kreis zeigen":"Bütün daireyi göster","Lebend":"Hayatta",
+"Noch ein Schritt: absenden":"Bir adım daha: gönder","Der Link kommt von selbst dazu.":"Bağlantı otomatik eklenir.","QR-Code ausblenden":"QR kodunu gizle","QR-Code zeigen":"QR kodunu göster",
+"Der Baum ist noch nicht ganz fertig. Bitte prüft die Namen und Daten unter «Mitglieder» und schickt Korrekturen.":"Ağaç henüz tamamlanmadı. Lütfen «Üyeler» bölümündeki isimleri ve bilgileri kontrol edin ve düzeltmeleri gönderin.","Ein Kind suchen":"Bir çocuk ara","Wer ist es?":"Kim o?","Das Datum ist nicht vollständig. Kennst du nur das Jahr, trag es beim Jahr ein.":"Tarih eksik. Sadece yılı biliyorsan, yıl alanına yaz.",
 };

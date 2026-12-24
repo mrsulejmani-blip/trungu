@@ -271,7 +271,7 @@ const db={
     onSnapshot(cb){if(col==='meta'){subs.meta.push(cb);setTimeout(()=>cb(snap('info',DATA.meta)),0)}return()=>{}},
     get(){return Promise.resolve(col==='meta'?snap('info',DATA.meta):snap(id,(DATA.persons.find(p=>p.id===id))||null))},
     async set(data){
-      if(SESS&&SESS.check){if(col==='kontribute'||col==='pershtypje'){await rpc('tf_check_send',{p_k:CHK,p_kind:col==='kontribute'?'k':'fb',p_id:id,p_data:data});chkMineAdd({id,k:col==='kontribute'?'k':'fb',p:data.pid||data.par||'',n:data.pid?'':String(data.n||'').slice(0,40),fx:!!data.pid,t:Date.now()});if(col==='kontribute'&&window.TF_CHECKED&&(data.pid||data.par))window.TF_CHECKED.add(data.pid||data.par);return}return fail()}
+      if(SESS&&SESS.check){if(col==='kontribute'||col==='pershtypje'){await rpc('tf_check_send',{p_k:CHK,p_kind:col==='kontribute'?'k':'fb',p_id:id,p_data:data});chkMineAdd({id,k:col==='kontribute'?'k':'fb',p:data.pid||data.par||'',n:data.pid?'':String(data.n||'').slice(0,40),g:data.pid?'':String(data.g||''),fx:!!data.pid,t:Date.now()});if(col==='kontribute'&&window.TF_CHECKED&&(data.pid||data.par))window.TF_CHECKED.add(data.pid||data.par);return}return fail()}
       if(DEMO){setTimeout(()=>window.TF&&window.TF.toast(L('demoNo')),80);return}
       if(col==='zerat'){const z=DATA.zerat=(DATA.zerat||[]).filter(x=>x.id!==id);z.unshift({...data,id});emit('zerat');return}
       if(col==='persons'){await call('tf_put',{p_id:id,p_data:data});const i=DATA.persons.findIndex(p=>p.id===id);const row={...data,id};if(i>=0)DATA.persons[i]=row;else DATA.persons.push(row);emit('persons');return}
@@ -617,7 +617,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   /* Runde 8: Seite «Për ty» mit Archiv (Zustand im meta.archS, auf allen Geräten gleich) */
   const archS=()=>(TF.S.meta&&TF.S.meta.archS)||{};
   const archSet=async(ch,msg,undo)=>{const cur={...archS()};Object.entries(ch).forEach(([k,v])=>{if(v==null)delete cur[k];else cur[k]=v});const ks=Object.keys(cur);if(ks.length>800)ks.slice(0,ks.length-800).forEach(k=>delete cur[k]);
-    const ok=await TF.saveMeta({archS:cur});if(ok===false)return;renderView(false);if(msg)toast(msg,undo||null,undo?{ms:8000}:undefined)};
+    const ok=await TF.saveMeta({archS:cur});if(ok===false)return;try{nRecount()}catch(e){}renderView(false);if(msg)toast(msg,undo||null,undo?{ms:8000}:undefined)};
   const ptItems=()=>{const K=window.TF_K?window.TF_K():{list:[],fb:[],fbx:{}};const out=[];const lim=Date.now()-120*864e5;
     (cache.q||[]).forEach(q=>{const st=q.status;if(st==='open'||st==='expired')return;const np=new Set(q.items.map(x=>x.pid)).size;const it0=q.items[0]||{};
       out.push({key:'q'+q.id,k:'q',id:q.id,t:Date.parse(q.answered_at||q.at)||0,done:st!=='answered',ic:'plotesimi',b:(q.name||q.to||'—'),sub:L('pt_k_q')+' · '+(np>1?L('askMany',q.items.length,np):(it0.who||''))})});
@@ -776,9 +776,12 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   const NOTE={items:[],now:null,seen:+(get('tf.nseen')||0),first:true};
   const nTxt=i=>L(i.k==='acc'?'n_acc':i.k==='fb'?'n_fb':i.k==='q'?'n_q':i.k==='help'?'n_help':i.sub==='bd'?'n_bd':'n_contrib');
   const nNew=()=>NOTE.items.filter(i=>Date.parse(i.at)>NOTE.seen);
+  /* die rote Zahl zählt nur, was nicht im Archiv liegt */
+  function nRecount(){const A=(TF.S.meta&&TF.S.meta.archS)||{},PX={contrib:'k',acc:'a',help:'a',fb:'f',q:'q'};const off=i=>['a','d'].includes(A[(PX[i.k]||'')+i.id]);
+    for(const k of ['contrib','acc','fb','q','help'])nCount[k]=NOTE.items.filter(i=>i.k===k&&!off(i)).length}
   function nPaint(){const b=document.getElementById('nbtn');if(!b)return;const n=nNew().length;b.querySelector('.nb').textContent=n>9?'9+':String(n);b.classList.toggle('has',n>0);b.setAttribute('aria-label',L('n_title')+(n?' ('+n+')':''));b.title=L('n_title')}
   async function nPoll(){if(SESS.role!=='admin')return;try{const r=await call('tf_notify');const before=new Set(NOTE.items.map(i=>i.k+i.id));NOTE.items=r.items||[];NOTE.now=r.now;
-    nCount.contrib=NOTE.items.filter(i=>i.k==='contrib').length;nCount.acc=NOTE.items.filter(i=>i.k==='acc').length;nCount.fb=NOTE.items.filter(i=>i.k==='fb').length;nCount.q=NOTE.items.filter(i=>i.k==='q').length;nCount.help=NOTE.items.filter(i=>i.k==='help').length;
+    nRecount();
     const fresh=NOTE.first?[]:NOTE.items.filter(i=>!before.has(i.k+i.id)&&Date.parse(i.at)>NOTE.seen);NOTE.first=false;
     if(fresh.length){const f=fresh[0];toast(`${f.who||''} ${nTxt(f)}${f.txt&&f.k!=='fb'?': '+f.txt:''}${fresh.length>1?' (+'+(fresh.length-1)+')':''}`);try{navigator.vibrate&&navigator.vibrate([60,40,60])}catch(e){}
       if(fresh.some(i=>!['acc','help','q'].includes(i.k)))reload().catch(()=>{});if(fresh.some(i=>i.k==='acc'||i.k==='help'))cache.acc=null;if(fresh.some(i=>i.k==='q'))cache.q=null;
