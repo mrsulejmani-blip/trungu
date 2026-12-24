@@ -740,3 +740,10 @@ input[type="tel"]{border-radius:12px;-webkit-appearance:none;appearance:none}
 .wk{list-style:none;margin:6px 0 12px;padding:0;display:grid;gap:6px}.wk li{display:flex;gap:10px;align-items:center;padding:6px 10px;border:1px solid var(--line,#e5d9c5);border-radius:12px}.wk li small{color:var(--muted,#8a7a6a)}.wk li.new{border-style:dashed}
 .wform{display:grid;gap:10px}.qc-o.two{grid-template-columns:1fr 1fr}.qc-b.on{border-color:var(--wine,#7a1424);box-shadow:0 0 0 2px var(--wine,#7a1424) inset;font-weight:600}.qc-b.dis{opacity:.6;cursor:default}.qc-b.end{border-style:dashed}.qc-b small{font-weight:400;opacity:.75}
 .prow .chkok{color:#2e8b57;font-weight:700;margin-left:6px}
+
+.chkmine{margin:16px 0;padding:16px 18px;border-radius:16px;background:var(--card,#fff);border:1px solid var(--line,#e5ddd0)}
+.chkmine h3{margin:0 0 4px}.chkmine ul{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:8px}
+.chkmine li{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;padding:8px 0;border-top:1px solid var(--line,#eee)}
+.chkmine .cm-w{flex:1;min-width:160px}.chkmine .cm-s{font-size:.85em;font-weight:700;padding:3px 10px;border-radius:99px;background:#eee;color:#555}
+.chkmine .cm-s.ok{background:#e2f3e6;color:#1f7a3a}.chkmine .cm-s.no{background:#f6e3e1;color:#9a3329}.chkmine .cm-s.wait{background:#f4ecd9;color:#7a5a1a}
+.chkmine .cm-r{flex-basis:100%;font-size:.9em;opacity:.85;font-style:italic}

@@ -108,6 +108,19 @@ const msgCard=k=>`<div class="card kc" data-k="${esc(k.id)}"><div class="kc-h"><
     <p style="white-space:pre-wrap;margin:10px 0">${esc(k.txt||k.nt||'')}</p>${k.pid&&P(k.pid)?`<button class="btn line sm" data-open="${esc(k.pid)}">${ico('arrow')}${esc(TF.fullName(P(k.pid)))}</button>`:''}
     ${isAdmin()?`<label class="f"><span>${esc(L5('Shënim i brendshëm, vetëm për ty','Interne Notiz, nur für dich','Internal note, only for you','Note interne, seulement pour vous','Nota interna, solo per te'))}</span><textarea class="k_note" rows="2" style="min-height:56px">${esc(noteOf(k))}</textarea></label>
     <div class="ac" style="display:flex;gap:8px;flex-wrap:wrap">${k.st!=='ok'?`<button class="btn sm" data-ka="ok">${ico('plus')}${esc(L5('Shëno si të kryer','Als erledigt abhaken','Tick off as done','Marquer comme fait','Segna come fatto'))}</button>`:`<button class="btn line sm" data-ka="pending">${esc(t('k_reopen'))}</button>`}<button class="danger" data-ka="del">${ico('trash')}${esc(t('delBtn'))}</button></div>`:''}</div>`;
+/* Liste für die Familiengruppe: was seit dem letzten Mal übernommen wurde, mit Dank an alle, die geholfen haben */
+function grpList(){const done=new Set(TF.LS.get('grpDone',[]));const ok=K.list.filter(k=>k.st==='ok'&&!done.has(k.id));
+  const nm=k=>{const p=P(k.pid||k.par);return k.kind==='fix'||k.kind==='msg'?(p?TF.fullName(p):(k.n||'')):(k.n+' '+(k.ln||'')).trim()};
+  const who=k=>String(k.who||'').split(' · ')[0].trim();const helpers=[...new Set(ok.map(who).filter(Boolean))];
+  const lines=ok.map(k=>'• '+nm(k)+(k.kind==='fix'||k.kind==='msg'?' – u korrigjua':' – u shtua')+(who(k)?' (falë '+who(k)+')':''));
+  const link=window.TF_checkUrl||'';
+  const txt=ok.length?['🌳 Trungu Familjar',ok.length===1?'Faleminderit! Ky ndryshim u mor në pemë:':`Faleminderit të gjithëve! Këto ${ok.length} ndryshime u morën në pemë:`,...lines,'',helpers.length?'Faleminderit shumë: '+helpers.join(', ')+' ❤️':'','Ju lutem vazhdoni të kontrolloni familjen tuaj'+(link?': '+link:'.')].filter(x=>x!=='').join('\n'):'';
+  TF.dialog({title:L5('Lista për grupin','Liste für die Gruppe','List for the group'),
+    body:ok.length?`<p class="muted" style="margin:0 0 8px">${esc(L5(`${ok.length} të marra që nga hera e fundit. Teksti është në shqip.`,`${ok.length} übernommen seit dem letzten Mal. Der Text ist auf Albanisch.`,`${ok.length} accepted since last time. The text is in Albanian.`))}</p><textarea id="grp_t" rows="12" style="width:100%">${esc(txt)}</textarea>`:`<p>${esc(L5('Asgjë e re që nga hera e fundit.','Seit dem letzten Mal ist nichts Neues übernommen.','Nothing new accepted since last time.'))}</p>`,
+    actions:ok.length?[{label:L5('Kopjo','Kopieren','Copy'),kind:'line',fn:()=>{const v=document.querySelector('#grp_t').value;navigator.clipboard?.writeText(v).then(()=>TF.toast(L5('U kopjua.','Kopiert.','Copied.'))).catch(()=>{});return false}},
+      {label:L5('Dërgo në WhatsApp','Per WhatsApp senden','Send by WhatsApp'),kind:'line',fn:()=>{const v=document.querySelector('#grp_t').value;window.open('https://wa.me/?text='+encodeURIComponent(v),'_blank','noopener');return false}},
+      {label:L5('E dërgova','Ist gesendet','Sent'),fn:()=>{TF.LS.set('grpDone',[...done,...ok.map(k=>k.id)].slice(-2000));TF.toast(L5('U shënua. Herën tjetër vijnë vetëm të rejat.','Notiert. Nächstes Mal kommen nur die neuen.','Noted. Next time only new ones.'))}}]:[{label:TF.t('ok')}]})}
+TF.grpList=grpList;
 TF.RV.kontribute=()=>{const g=TF.guard();if(g)return g;const tab=S.ktab||'pending';
   const pend=K.list.filter(k=>k.st==='pending').sort((a,b)=>b.t-a.t),ok=K.list.filter(k=>k.st==='ok').sort((a,b)=>b.t-a.t),no=K.list.filter(k=>k.st==='no').sort((a,b)=>b.t-a.t);
   const avg=K.fb.length?K.fb.reduce((a,f)=>a+(+f.stars||0),0)/K.fb.filter(f=>f.stars).length||0:0;
@@ -120,7 +133,7 @@ TF.RV.kontribute=()=>{const g=TF.guard();if(g)return g;const tab=S.ktab||'pendin
       <div class="ac" style="display:flex;gap:8px;flex-wrap:wrap">${k.st!=='ok'?`<button class="btn sm" data-ka="ok">${ico('plus')}${esc(t('k_approve'))}</button>`:k.pid&&P(k.pid)?`<button class="btn line sm" data-open="${esc(k.pid)}">${ico('arrow')}${esc(TF.fullName(P(k.pid)))}</button>`:''}${k.st==='pending'?`<button class="btn line sm" data-ka="no">${esc(t('k_reject'))}</button>`:''}${k.st!=='pending'?`<button class="btn line sm" data-ka="pending">${esc(t('k_reopen'))}</button>`:''}<button class="danger" data-ka="del">${ico('trash')}${esc(t('delBtn'))}</button></div>`:''}</div>`};
   const list=tab==='pending'?pend:tab==='ok'?ok:tab==='no'?no:null;
   return `<div class="ph"><div><h1>${esc(t('nav_kontribute'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(t('k_text'))}</p></div>
-    <div style="display:flex;gap:10px;flex-wrap:wrap">${canSend()?`<button class="btn" id="k_new">${ico('kontribute')}${esc(t('k_send'))}</button><button class="btn line" id="f_new">${ico('star')}${esc(t('fb_send'))}</button>`:''}</div></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">${isAdmin()?`<button class="btn line" id="k_grp">${ico('chat')}${esc(L5('Lista për grupin','Liste für die Gruppe','List for the group'))}</button>`:''}${canSend()?`<button class="btn" id="k_new">${ico('kontribute')}${esc(t('k_send'))}</button><button class="btn line" id="f_new">${ico('star')}${esc(t('fb_send'))}</button>`:''}</div></div>
   
   ${isAdmin()?`<div class="seg scroll ktabs" style="margin-bottom:16px">${[['pending',pend.length],['ok',ok.length],['no',no.length],['fb',K.fb.length]].map(([k,n])=>`<button data-kt="${k}" class="${tab===k?'on':''}">${esc(t(k==='fb'?'fb_title':'k_tab_'+k))} · ${n}</button>`).join('')}</div>
     ${list?(list.length?`<div class="kgrid">${list.map(card).join('')}</div>`:K.err.kontribute?kErrHTML():`<div class="empty"><h3>${esc(t('k_empty'))}</h3></div>`):''}`
@@ -186,6 +199,7 @@ const fbCard=f=>`<div class="card zcard"><div class="stars">${'★'.repeat(+f.st
 TF.zeratHTML=()=>{const a=fbPublic();if(!a.length)return '';return `<section class="sec zerat"><div class="sec-h"><div><h2>${esc(L5('Zërat e familjes','Stimmen der Familie','Voices of the family','Voix de la famille','Voci della famiglia'))}</h2></div>${a.length>3?`<button class="btn line sm" id="z_all">${esc(L5('Shiko të gjitha','Alle ansehen','See all','Tout voir','Vedi tutte'))} · ${a.length}</button>`:''}</div><div class="kgrid">${a.slice(0,3).map(fbCard).join('')}</div></section>`};
 TF.zeratAll=()=>{const a=fbPublic();TF.dialog({title:L5('Zërat e familjes','Stimmen der Familie','Voices of the family','Voix de la famille','Voci della famiglia'),wide:true,body:`<div class="kgrid">${a.map(fbCard).join('')}</div>`,actions:[{label:t('close')}]})};
 TF.RV.kontribute_after=v=>{
+  v.querySelector('#k_grp')?.addEventListener('click',grpList);
   v.querySelector('#k_new')?.addEventListener('click',()=>contribForm());v.querySelector('#f_new')?.addEventListener('click',fbForm);
   v.querySelectorAll('[data-kt]').forEach(b=>b.onclick=()=>{S.ktab=b.dataset.kt;TF.renderView(false)});
   v.querySelectorAll('[data-fr]').forEach(b=>b.onclick=()=>fbReply(b.dataset.fr));v.querySelectorAll('[data-fp]').forEach(b=>b.onclick=()=>fbPub(b.dataset.fp,b.dataset.v==='1'));
