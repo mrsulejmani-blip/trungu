@@ -271,7 +271,7 @@ const db={
     onSnapshot(cb){if(col==='meta'){subs.meta.push(cb);setTimeout(()=>cb(snap('info',DATA.meta)),0)}return()=>{}},
     get(){return Promise.resolve(col==='meta'?snap('info',DATA.meta):snap(id,(DATA.persons.find(p=>p.id===id))||null))},
     async set(data){
-      if(SESS&&SESS.check){if(col==='kontribute'||col==='pershtypje'){await rpc('tf_check_send',{p_k:CHK,p_kind:col==='kontribute'?'k':'fb',p_id:id,p_data:data});return}return fail()}
+      if(SESS&&SESS.check){if(col==='kontribute'||col==='pershtypje'){await rpc('tf_check_send',{p_k:CHK,p_kind:col==='kontribute'?'k':'fb',p_id:id,p_data:data});if(col==='kontribute'&&window.TF_CHECKED&&(data.pid||data.par))window.TF_CHECKED.add(data.pid||data.par);return}return fail()}
       if(DEMO){setTimeout(()=>window.TF&&window.TF.toast(L('demoNo')),80);return}
       if(col==='zerat'){const z=DATA.zerat=(DATA.zerat||[]).filter(x=>x.id!==id);z.unshift({...data,id});emit('zerat');return}
       if(col==='persons'){await call('tf_put',{p_id:id,p_data:data});const i=DATA.persons.findIndex(p=>p.id===id);const row={...data,id};if(i>=0)DATA.persons[i]=row;else DATA.persons.push(row);emit('persons');return}
@@ -497,7 +497,7 @@ function netPage(){box.innerHTML=`<div class="lg-wait lg-net"><div class="lg-wm"
 let CHK='';const L3=(a,b,c)=>({sq:a,de:b,en:c}[(window.TF&&window.TF.lang)||lang]||a);
 async function checkBoot(k){CHK=String(k||'');box.innerHTML=`<div class="lg-wait"><div class="lg-wm">Trungu <b>Familjar</b></div><p>${esc(L('loading'))}</p></div>`;
   try{DATA=await rpc('tf_check_data',{p_k:CHK})}catch(e){box.innerHTML=shell(`<h1>${esc(L3('Lidhja për kontroll nuk është aktive','Der Prüf-Link ist nicht aktiv','The check link is not active'))}</h1><p class="lg-lead">${esc(e&&e.code==='net'?L('netX'):L3('Ndoshta ka skaduar. Pyete atë që ta dërgoi për një lidhje të re.','Vielleicht ist er abgelaufen. Frag die Person, die ihn geschickt hat, nach einem neuen.','It may have expired. Ask the person who sent it for a new one.'))}</p>`);return}
-  SESS={role:'family',name:'',check:1};window.TF_CHECK=1;
+  SESS={role:'family',name:'',check:1};window.TF_CHECK=1;window.TF_CHECKED=new Set(DATA.checked||[]);
   window.TF_navAllow=v=>['ballina','anetaret'].includes(v);window.TF_dlMode='none';document.documentElement.dataset.role='check';
   for(const s of CFG.scripts)await loadScript(s);
   box.remove();window.TF_onMe=()=>{}}
