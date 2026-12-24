@@ -91,7 +91,7 @@ function scopeSet(){
 const labelNoSp=p=>{const k=O.spouses;O.spouses=false;const n=label(p);O.spouses=k;return n};
 /* zu lang: zuerst den Ehepartner weglassen, nie einen Namen mitten im Wort kürzen, wenn es sich vermeiden lässt */
 const fitLab=(full,short,max)=>full.length<=max?full:short.length<=max?short:short.slice(0,max-1)+'…';
-const label=p=>{let n=O.names==='full'?TF.fullName(p):p.n;if(O.alive&&O.lay!=='list'&&!TF.alive(p))n+=' †';if(O.nick&&p.nk)n+=' «'+p.nk+'»';if(O.spouses){const sp=O.names==='full'?TF.spouseShort(p):TF.spouseFirst(p);if(sp)n+=' & '+sp}return n};
+const label=p=>{let n=O.names==='full'?TF.fullName(p):p.n;if(O.alive&&O.lay!=='list'&&!TF.alive(p)&&!O.years){const y=TF.years(p);if(y)n+=' ('+y+')'}if(O.nick&&p.nk)n+=' «'+p.nk+'»';if(O.spouses){const sp=O.names==='full'?TF.spouseShort(p):TF.spouseFirst(p);if(sp)n+=' & '+sp}return n};
 const yearsOf=p=>O.years?TF.years(p):'';
 
 /* ---------- Bilder und Schriften für den Export einbetten ---------- */
@@ -264,7 +264,7 @@ function contentSVG(C,T,photos){
       if(n.mode==='h')o+=pill(n.x,n.y,n.fs,n.t,n.cls,true);
       else{o+=`<circle cx="${n.x.toFixed(1)}" cy="${n.y.toFixed(1)}" r="${(n.fs*0.2).toFixed(1)}" fill="${n.cls.includes('me')?'#B8923A':T.acc}"/>`;
         const off=n.fs*0.45;o+=`<text transform="translate(${n.x.toFixed(1)} ${n.y.toFixed(1)}) rotate(${n.deg.toFixed(2)}) translate(${n.anchor==='end'?-off:off} 0)" text-anchor="${n.anchor}" dominant-baseline="central" font-size="${n.fs.toFixed(1)}" font-weight="700" fill="${n.cls.includes('me')?(T.bg==='#1B0303'?'#FFE7A8':'#7A5410'):T.rad}" stroke="${T.halo}" stroke-width="${(n.fs*0.22).toFixed(1)}" stroke-linejoin="round" paint-order="stroke"${it}>${esc(n.t)}</text>`}}
-    for(const n of C.trunk){const p=P(n.id);let txt=label(p);if(T.roots&&TF.years(p))txt+='  '+TF.years(p);o+=pill(n.x,n.y,n.fs,txt,n.cls,true)}
+    for(const n of C.trunk){const p=P(n.id);let txt=label(p);if(T.roots&&yearsOf(p))txt+='  '+yearsOf(p);o+=pill(n.x,n.y,n.fs,txt,n.cls,true)}
   }else if(C.kind==='fan'){
     o+=`<g transform="translate(${C.cx} ${C.cy})">`+C.arcs.map(a=>`<path d="${a.d}" fill="${a.fill}" fill-opacity="${a.op}" stroke="${T.bg}" stroke-width="3"/>`).join('');
     o+=C.labels.map(l=>`<text transform="${l.tr}" text-anchor="middle" dominant-baseline="central" font-size="${l.fs.toFixed(1)}" font-weight="700" fill="${l.light&&T.bg!=='#141414'&&T.bg!=='#0F0F10'&&T.bg!=='#26211D'&&T.bg!=='#10291F'?T.ink:T.lbl}">${esc(l.t)}</text>`).join('');

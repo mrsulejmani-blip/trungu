@@ -227,6 +227,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 .treewrap{height:calc(100dvh / var(--zf,1) - 72px)}
 @media(max-width:899px){.treewrap{height:calc(100dvh / var(--zf,1) - 72px - 68px - env(safe-area-inset-bottom))}}
 .dlg .box{max-height:min(calc(88vh / var(--zf,1)),900px)}
+.popbg{position:fixed;inset:0;z-index:89;background:transparent}.szw [data-szx]{width:100%;margin-top:4px}
 .pop{position:fixed;z-index:90;background:var(--bg);color:var(--ink);border-radius:18px;padding:10px;box-shadow:0 18px 50px rgba(0,0,0,.22),inset 0 0 0 1px var(--line);animation:bubin .16s ease-out;min-width:180px}
 .lgm{display:grid;gap:2px}
 .lgm button{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:12px;font-weight:600;text-align:left;min-height:44px}

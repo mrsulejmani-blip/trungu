@@ -126,7 +126,7 @@ function cousinsOf(id){return unclesOf(id).flatMap(u=>kidsOf(u))}
 function initials(n){const w=String(n||'?').trim().split(/\s+/);return (w[0][0]+(w[1]?w[1][0]:'')).toUpperCase()}
 function av(id,size){const p=P(id)||{};const c=p.g==='f'?'f':p.g==='m'?'':'u';const s=size?` style="--s:${size}px"`:'';
   return `<span class="av ${c}"${s}>${esc(initials(p.n))}${p.ph?`<img src="/_blob/${encodeURIComponent(p.ph)}" alt="" loading="lazy" onerror="this.remove()">`:''}</span>`}
-function years(p){if(!p)return '';const b=p.bd?p.bd.slice(0,4):p.by,d=p.dd?p.dd.slice(0,4):p.dy;if(b&&d)return b+'–'+d;if(p.dec&&!d)return b?b+'–?':'†';if(b)return ({sq:'l. ',de:'geb. ',en:'b. ',fr:p.g==='f'?'née en ':p.g==='m'?'né en ':'né(e) en ',it:'n. '}[lang]||'')+b;if(d)return '† '+d;return ''}
+function years(p){if(!p)return '';const b=p.bd?p.bd.slice(0,4):p.by,d=p.dd?p.dd.slice(0,4):p.dy;if(b&&d)return b+'–'+d;if(p.dec&&!d)return b?b+'–?':'';if(b)return ({sq:'l. ',de:'geb. ',en:'b. ',fr:p.g==='f'?'née en ':p.g==='m'?'né en ':'né(e) en ',it:'n. '}[lang]||'')+b;if(d)return ({sq:'v. ',de:'gest. ',en:'d. ',fr:'déc. ',it:'m. '}[lang]||'')+d;return ''}
 function subline(id){const p=P(id);const a=[];if(p.nk)a.push('«'+p.nk+'»');const y=years(p);if(y)a.push(y);return a.join(' · ')}
 function parentName(id){const pp=epOf(id);return pp&&P(pp)?P(pp).n:''}
 const fullName=p=>p?tidy([p.n,p.ln].filter(Boolean).join(' ')):'';
@@ -343,12 +343,15 @@ function thBtn(){const tb=$('#thbtn');if(!tb||!window.TF_theme)return;const dk=d
 window.TF_onTheme=()=>thBtn();
 function popMenu(anchor,html,onClick){document.querySelectorAll('.pop').forEach(x=>x.remove());const el=document.createElement('div');el.className='pop';el.innerHTML=html;document.body.appendChild(el);
   /* Zurück schliesst zuerst das kleine Fenster, die Seite bleibt */
-  const rm=el.remove.bind(el);el.remove=()=>{rm();const d=el._done;el._done=null;if(d)d()};el._done=layerOpen('pop',()=>{el._done=null;rm()});
+  /* durchsichtige Fläche dahinter: ein Tipp daneben schliesst nur das Fenster */
+  document.querySelectorAll('.popbg').forEach(x=>x.remove());const bg=document.createElement('div');bg.className='popbg';document.body.insertBefore(bg,el);
+  const esck=e=>{if(e.key==='Escape'){e.preventDefault();e.stopPropagation();el.remove()}};document.addEventListener('keydown',esck,true);
+  const rm0=el.remove.bind(el),rm=()=>{rm0();bg.remove();document.removeEventListener('keydown',esck,true)};el.remove=()=>{rm();const d=el._done;el._done=null;if(d)d()};el._done=layerOpen('pop',()=>{el._done=null;rm()});
+  bg.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();el.remove()});
   const pos=()=>{const r=anchor.getBoundingClientRect(),zr=r.width/(anchor.offsetWidth||r.width)||1;const w=el.offsetWidth;el.style.top=(r.bottom/zr+8)+'px';el.style.left=Math.max(8,Math.min(innerWidth/zr-w-8,r.right/zr-w))+'px'};pos();el._pos=pos;
-  const off=e=>{if(!el.contains(e.target)&&e.target!==anchor&&!anchor.contains(e.target)){el.remove();document.removeEventListener('pointerdown',off,true)}};setTimeout(()=>document.addEventListener('pointerdown',off,true),0);
   el.addEventListener('click',e=>onClick&&onClick(e,el));el.addEventListener('input',e=>onClick&&onClick(e,el));return el}
-function sizeHTML(){const v=window.TF_size?TF_size.get():100;return `<div class="szw"><b>${esc(t('sz_title'))}</b><div class="szr"><button class="ib" data-sz="-5" aria-label="${esc(t('sz_smaller'))}">A−</button><span class="szv num">${v}%</span><button class="ib" data-sz="5" aria-label="${esc(t('sz_bigger'))}">A+</button></div><input type="range" min="80" max="130" step="5" value="${v}" data-szr="1" aria-label="${esc(t('sz_title'))}"><button class="btn sm line" data-sz="0">${esc(t('sz_reset'))}</button></div>`}
-function sizeAct(e,el){const b=e.target.closest('[data-sz]'),r=e.target.closest('[data-szr]');if(!b&&!r)return;let v=window.TF_size.get();
+function sizeHTML(inPop){const v=window.TF_size?TF_size.get():100;return `<div class="szw"><b>${esc(t('sz_title'))}</b><div class="szr"><button class="ib" data-sz="-5" aria-label="${esc(t('sz_smaller'))}">A−</button><span class="szv num">${v}%</span><button class="ib" data-sz="5" aria-label="${esc(t('sz_bigger'))}">A+</button></div><input type="range" min="80" max="130" step="5" value="${v}" data-szr="1" aria-label="${esc(t('sz_title'))}"><button class="btn sm line" data-sz="0">${esc(t('sz_reset'))}</button>${inPop?`<button class="btn" data-szx="1">${esc(L5('Mbyll','Schliessen','Close','Fermer','Chiudi'))}</button>`:''}</div>`}
+function sizeAct(e,el){if(el&&e.type==='click'&&e.target.closest('[data-szx]')){el.remove();return}const b=e.target.closest('[data-sz]'),r=e.target.closest('[data-szr]');if(!b&&!r)return;let v=window.TF_size.get();
   if(r)v=+r.value;else if(b.dataset.sz==='0')v=100;else v+= +b.dataset.sz;v=window.TF_size(v);
   (el||document).querySelectorAll('.szv').forEach(x=>x.textContent=v+'%');if(el&&el._pos)requestAnimationFrame(()=>el._pos());(el||document).querySelectorAll('[data-szr]').forEach(x=>{if(x!==r)x.value=v});
   if(S.view==='pema'){clearTimeout(sizeAct.tm);sizeAct.tm=setTimeout(()=>{S.tf=null;S.stf=null;renderView(false)},250)}}
@@ -395,9 +398,9 @@ function layerDone(L){const i=LAY.indexOf(L);if(i<0)return;LAY.splice(i,1);
   if(!L.pushed){L.cancel=true;return}  /* Eintrag wurde nie angelegt: nicht zurückgehen */
   if(!(history.state&&history.state.tfL))return;
   popSkip++;try{history.back()}catch(e){popSkip--;return}
-  setTimeout(()=>{if(popSkip>0){popSkip=0;while(popQ.length)popQ.shift()()}},900)}
+  setTimeout(()=>{if(popSkip>0){popSkip=0;if(!LAY.length&&'scrollRestoration' in history)history.scrollRestoration='auto';while(popQ.length)popQ.shift()()}},900)}
 addEventListener('popstate',e=>{
-  if(popSkip>0){popSkip--;e.tfH=1;if(!popSkip)while(popQ.length)popQ.shift()();return}
+  if(popSkip>0){popSkip--;e.tfH=1;if(!popSkip){if(!LAY.length&&'scrollRestoration' in history)history.scrollRestoration='auto';while(popQ.length)popQ.shift()()}return}
   if(!LAY.length)return;e.tfH=1;const L=LAY.pop();if(!LAY.length)setTimeout(()=>{if(!LAY.length&&'scrollRestoration' in history)history.scrollRestoration='auto'},60);let keep=false;try{keep=L.onBack()===false}catch(x){}
   if(keep){LAY.push(L);try{history.pushState({...(history.state||{}),tfL:LAY.length},'',location.href)}catch(x){}}});
 function go(v){if(!NAV.includes(v))v='ballina';pvHintOff();closeSheet();closeDlg();S.view=v;afterPop(()=>{if(location.hash.slice(1)!==v){try{history.pushState(null,'','#'+v)}catch(e){location.hash=v}}scrollTo(0,0)});renderChrome();renderView(true);renderChrome();scrollTo(0,0)}
@@ -407,7 +410,7 @@ document.addEventListener('click',e=>{
   const g=e.target.closest('[data-go]');if(g){e.preventDefault();go(g.dataset.go);return}
   const th=e.target.closest('#thbtn,[data-thm]');if(th&&window.TF_theme){const T=window.TF_theme;T.set(th.id==='thbtn'?(T.apply()==='dark'?'light':'dark'):th.dataset.thm);renderChrome();if(S.view==='cilesimet')renderView(false);return}
   if(e.target.closest('#lang2')){popMenu($('#lang2'),`<div class="lgm">${LSEL.map(l=>`<button data-lang="${l}" class="${lang===l?'on':''}"><b>${l.toUpperCase()}</b>${LNAME[l]}</button>`).join('')}</div>`);return}
-  if(e.target.closest('#szbtn')){popMenu($('#szbtn'),sizeHTML(),sizeAct);return}
+  if(e.target.closest('#szbtn')){popMenu($('#szbtn'),sizeHTML(true),sizeAct);return}
   const l=e.target.closest('[data-lang]');if(l){lang=l.dataset.lang;LS.set('lang',lang);kidRelabel();derive();document.querySelectorAll('.pop').forEach(x=>x.remove());renderChrome();renderView(false);if(S.open)renderSheet();return}
   const o=e.target.closest('[data-open]');if(o){openProfile(o.dataset.open);return}
   if(e.target.closest('#moreTab')){moreMenu();return}
@@ -476,7 +479,7 @@ function renderView(anim){
   const v=$('#view');const fn=RV[S.view]||RV.ballina;
   if(S.view!=='pema')S.tree=null;
   /* Einstellungen: angefangene Eingaben und die Schreibstelle bleiben, wenn die Seite neu gezeichnet wird */
-  let keepF=null;if(S.view==='cilesimet'&&v.dataset.v==='cilesimet'){const ae=document.activeElement;keepF={a:ae&&v.contains(ae)?ae.id:'',vals:{}};['c_fam','c_vil','c_aut','c_wa'].forEach(id=>{const e=v.querySelector('#'+id);if(e&&e.value!==e.defaultValue)keepF.vals[id]=e.value});
+  let keepF=null;if(S.view==='cilesimet'&&v.dataset.v==='cilesimet'){const ae=document.activeElement;keepF={a:ae&&v.contains(ae)?ae.id:'',vals:{}};['c_fam','c_vil','c_aut','c_wa','c_mail','c_link'].forEach(id=>{const e=v.querySelector('#'+id);if(e&&e.value!==e.defaultValue)keepF.vals[id]=e.value});
     if(keepF.a){const e=v.querySelector('#'+keepF.a);try{keepF.s=e.selectionStart;keepF.e=e.selectionEnd}catch(x){}}}
   v.innerHTML=fn();
   if(keepF){for(const [id,val] of Object.entries(keepF.vals)){const e=v.querySelector('#'+id);if(e)e.value=val}if(keepF.a){const e=v.querySelector('#'+keepF.a);if(e){e.focus({preventScroll:true});try{if(keepF.s!=null)e.setSelectionRange(keepF.s,keepF.e)}catch(x){}}}}
@@ -975,7 +978,7 @@ function peopleList(){const F=S.F,tk=qTok(F.q);
     a=a.map(p=>[rk(p),p]).sort((x,y)=>x[0]-y[0]).map(x=>x[1])}
   return a}
 function prow(p){const flags=[];if(p.unk)flags.push('???');const un=(p.um||0)+(p.uf||0);if(un)flags.push('+'+un);
-  return `<button class="prow" data-open="${esc(p.id)}">${av(p.id)}<span class="tx"><b>${esc(fullName(p))}${p.nk?` <span class="muted" style="font-weight:600">«${esc(p.nk)}»</span>`:''}</b><small>${esc(parentName(p.id)?t('child_of',parentName(p.id)):t('rootP'))}${esc(fatherTxt(p))} · ${esc(t('genS',D.gen.get(p.id)))}${p.by?' · '+esc(p.by):''}${!alive(p)?' · †':''}</small>${spouseOf(p)?`<small class="spx">${ico('rings')}${esc(spouseOf(p))}${spMember(p)?'':`<i class="inl"> · ${esc(inLaw(p))}</i>`}</small>`:''}</span>${flags.length?`<span class="badge">${esc(flags.join(' '))}</span>`:''}${p.id===S.me?`<span class="badge ink">${esc(t('me'))}</span>`:''}</button>`}
+  return `<button class="prow" data-open="${esc(p.id)}">${av(p.id)}<span class="tx"><b>${esc(fullName(p))}${p.nk?` <span class="muted" style="font-weight:600">«${esc(p.nk)}»</span>`:''}</b><small>${esc(parentName(p.id)?t('child_of',parentName(p.id)):t('rootP'))}${esc(fatherTxt(p))} · ${esc(t('genS',D.gen.get(p.id)))}${p.by?' · '+esc(p.by):''}${!alive(p)?' · '+esc(L5(p.g==='f'?'e ndjerë':'i ndjerë','verstorben','deceased','décédé(e)','defunto/a')):''}</small>${spouseOf(p)?`<small class="spx">${ico('rings')}${esc(spouseOf(p))}${spMember(p)?'':`<i class="inl"> · ${esc(inLaw(p))}</i>`}</small>`:''}</span>${flags.length?`<span class="badge">${esc(flags.join(' '))}</span>`:''}${p.id===S.me?`<span class="badge ink">${esc(t('me'))}</span>`:''}</button>`}
 function listHTML(){const a=peopleList();if(!a.length){const F=S.F;let nf=0;if(F.q&&(F.g||F.open||F.gen||(F.br!==''&&F.br!=null)||F.life)){const sv={g:F.g,open:F.open,gen:F.gen,br:F.br,life:F.life};Object.assign(F,{g:'',open:false,gen:'',br:'',life:''});nf=peopleList().length;Object.assign(F,sv)}
     return `<div class="empty"><h3>${esc(nf?L5('Me këtë filtër askush','Mit diesem Filter niemand','Nobody with this filter','Personne avec ce filtre','Nessuno con questo filtro'):t('none'))}</h3>${nf?`<p>${esc(L5(`Pa filtër: ${nf===1?'1 person':nf+' persona'}.`,`Ohne Filter: ${nf===1?'1 Person':nf+' Personen'}.`,`Without filter: ${nf===1?'1 person':nf+' people'}.`,`Sans filtre : ${nf===1?'1 personne':nf+' personnes'}.`,`Senza filtro: ${nf===1?'1 persona':nf+' persone'}.`))}</p><button class="btn" data-nofilter>${esc(L5('Hiq filtrat','Filter ausschalten','Turn off filters','Retirer les filtres','Togli i filtri'))}</button>`:F.q?`<div class="fz">${fuzzyHTML(F.q,'data-open')}</div>`:''}</div>`}
   if(qTok(S.F.q).length&&!['gen','new','age'].includes(S.F.sort))return a.map(prow).join('');
@@ -1196,7 +1199,7 @@ function kidLn(par){if(!par)return '';if(par.g!=='f')return par.ln||'';const g=(
   return last.length&&!w.slice(0,-1).every(x=>pl.has(norm(x)))?last.join('-'):''}
 function personForm({id,parent,setMe,draft,onSaved,title,info}){
   if(!S.canWrite){toast(t('readonly'));return}if(blocked())return;
-  const isNew=!id;const par0=P(parent||'');const base=id?{...P(id)}:{id:newId(),n:'',nk:'',ln:par0?kidLn(par0):'',mt:par0&&par0.g==='f'?fullName(par0):'',ft:par0&&par0.g==='f'?fatherOfKid(par0):'',res:'',job:'',cs:'',tel:'',c:Date.now(),g:'',p:parent||'',o:0,by:'',dy:'',bd:'',dd:'',pl:'',sp:'',nt:'',ph:'',um:0,uf:0,unk:false,nok:false,src:'app'};
+  const isNew=!id;const par0=P(parent||'');const base=id?{...P(id)}:{id:newId(),n:'',nk:'',ln:par0?kidLn(par0):'',mt:par0&&par0.g==='f'?fullName(par0):par0&&par0.g==='m'?(spouseOf(par0)||''):'',ft:par0&&par0.g==='f'?fatherOfKid(par0):'',res:'',job:'',cs:'',tel:'',c:Date.now(),g:'',p:parent||'',o:0,by:'',dy:'',bd:'',dd:'',pl:'',sp:'',nt:'',ph:'',um:0,uf:0,unk:false,nok:false,src:'app'};
   /* Entwurf auf dem Gerät: bleibt, bis gespeichert oder verworfen */
   const DKEY='pfDraft',dk=(id||'')+'|'+(parent||'');let restored=false;
   if(!draft){const sv=LS.get(DKEY,null);if(sv&&sv.k===dk&&Date.now()-(sv.at||0)<14*864e5&&sv.d){
@@ -1344,7 +1347,7 @@ function multiAdd(pid,opt={}){if(!S.canWrite){toast(t('readonly'));return}if(blo
   const p=P(pid);let rows=[];
   const draw=w=>{const box=w.querySelector('#m_rows');box.innerHTML=rows.map((r,i)=>`<div class="namerow${r.dup&&!r.ok?' dupr':''}"><span class="av ${r.g==='f'?'f':r.g==='m'?'':'u'}" style="--s:34px">${esc(initials(r.n))}</span><b style="flex:1">${esc(r.n)}${r.by?` <small class="muted">${esc(r.by)}</small>`:''}${r.bad?`<small class="dgwarn" style="display:block">${esc(r.bad)}</small>`:''}${r.odd&&!r.dup?`<small class="dgwarn" style="display:block">${esc(r.odd)} <button type="button" class="lnk" data-mok="${i}">${esc(r.ok?L5('Mos e shto','Nicht eintragen','Do not add','Ne pas ajouter','Non aggiungere'):L5('Shtoje prapë','Trotzdem eintragen','Add anyway','Ajouter quand même','Aggiungi comunque'))}</button></small>`:''}${r.dup?`<small class="dgwarn" style="display:block">${esc(r.twice?L5(`${r.n} është dy herë në listë.`,`${r.n} steht zweimal in der Liste.`,`${r.n} is in the list twice.`,`${r.n} figure deux fois dans la liste.`,`${r.n} è due volte nella lista.`):L5(`${r.n} ekziston tashmë.`,`${r.n} gibt es schon.`,`${r.n} already exists.`,`${r.n} existe déjà.`,`${r.n} esiste già.`))} <button type="button" class="lnk" data-mok="${i}">${esc(r.ok?L5('Mos e shto','Nicht eintragen','Do not add','Ne pas ajouter','Non aggiungere'):L5('Shtoje gjithsesi','Trotzdem eintragen','Add anyway','Ajouter quand même','Aggiungi comunque'))}</button></small>`:''}</b><div class="seg">${[['m','gM'],['f','gF'],['','gU']].map(([g,k])=>`<button type="button" data-mi="${i}" data-g="${g}" class="${r.g===g?'on':''}">${esc(t(k).slice(0,1))}</button>`).join('')}</div></div>`).join('');
     const use=r=>(!r.dup&&!r.odd)||r.ok;const n=rows.filter(use).length;const ab=w.querySelector('[data-a="1"]');if(ab){ab.textContent=t('mAdd',n);ab.disabled=!n}};
-  dialog({title:t('mFor',p.n),body:`<label class="f"><span>${esc(t('mNames'))}</span><textarea id="m_t" style="min-height:80px" placeholder="Ardit, Blerta, Driton"></textarea></label><div id="m_rows" style="display:grid;gap:8px"></div>${p.um||p.uf?`<p class="muted" style="font-size:14px">${esc(unnamedText(p))}. ${esc(t('mReduce'))}</p>`:''}`,
+  dialog({title:t('mFor',p.n),body:`<label class="f"><span>${esc(t('mNames'))}</span><textarea id="m_t" style="min-height:80px" placeholder="Ardit, Blerta, Driton"></textarea></label><div id="m_rows" style="display:grid;gap:8px"></div>${p.g==='m'?`<label class="f"><span>${esc(L5('Nëna','Mutter','Mother','Mère','Madre'))} <small class="muted">· ${esc(L5('ndryshoje nëse fëmijët janë nga një martesë tjetër','ändern, wenn die Kinder aus einer anderen Ehe sind','change it if the children are from another marriage','à changer si les enfants sont d’un autre mariage','cambiala se i figli sono di un altro matrimonio'))}</small></span><input type="text" id="m_mt" maxlength="80" value="${esc(spouseOf(p)||'')}" autocomplete="off"></label>`:''}${p.um||p.uf?`<p class="muted" style="font-size:14px">${esc(unnamedText(p))}. ${esc(t('mReduce'))}</p>`:''}`,
     guard:()=>rows.length>0,
     actions:[{label:t('cancel'),kind:'line'},{label:t('mAdd',0),fn:w=>{if(!rows.some(r=>(!r.dup&&!r.odd)||r.ok))return false;save(w);return false}}],
     onMount:w=>{const ta=w.querySelector('#m_t');const prevG=new Map();w._ta=ta;w._prevG=prevG;
@@ -1358,7 +1361,7 @@ function multiAdd(pid,opt={}){if(!S.canWrite){toast(t('readonly'));return}if(blo
   /* ehrlich zählen: nur Gespeichertes melden, der Rest bleibt im Fenster */
   const save=async w=>{const created=[],okRows=[],bad=[];let o=Math.max(0,...kidsOf(pid).map(x=>P(x).o||0));const before={...P(pid)};
     w.querySelectorAll('.df .btn').forEach(b=>b.disabled=true);
-    for(const r of rows){if((r.dup||r.odd)&&!r.ok)continue;const d0={by:r.by||''};const od=ordFor(pid,d0,'');const d={id:newId(),n:r.n,nk:'',ln:kidLn(P(pid)),mt:P(pid).g==='f'?fullName(P(pid)):'',ft:P(pid).g==='f'?fatherOfKid(P(pid)):'',c:Date.now(),g:r.g,p:pid,o:r.by?od:++o,by:r.by||'',dy:'',bd:'',dd:'',pl:'',sp:'',nt:'',ph:'',um:0,uf:0,unk:false,nok:false,src:'app'};if(await put(d,true)){created.push(d.id);okRows.push(r)}else bad.push(r)}
+    for(const r of rows){if((r.dup||r.odd)&&!r.ok)continue;const d0={by:r.by||''};const od=ordFor(pid,d0,'');const d={id:newId(),n:r.n,nk:'',ln:kidLn(P(pid)),mt:P(pid).g==='f'?fullName(P(pid)):String((w.querySelector('#m_mt')||{}).value||'').trim(),ft:P(pid).g==='f'?fatherOfKid(P(pid)):'',c:Date.now(),g:r.g,p:pid,o:r.by?od:++o,by:r.by||'',dy:'',bd:'',dd:'',pl:'',sp:'',nt:'',ph:'',um:0,uf:0,unk:false,nok:false,src:'app'};if(await put(d,true)){created.push(d.id);okRows.push(r)}else bad.push(r)}
     w.querySelectorAll('.df .btn').forEach(b=>b.disabled=false);
     let parOk=true;if(okRows.length){const pp={...P(pid)};const m=okRows.filter(r=>r.g==='m').length,f=okRows.filter(r=>r.g==='f').length;pp.um=Math.max(0,(pp.um||0)-m);pp.uf=Math.max(0,(pp.uf||0)-f);pp.unk=false;pp.nok=false;
       if(JSON.stringify([pp.um,pp.uf,pp.unk,pp.nok])!==JSON.stringify([before.um,before.uf,before.unk,before.nok]))parOk=await put(pp,true)}

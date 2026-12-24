@@ -238,6 +238,7 @@
 
 /* Datat */
 .months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin:10px 0 24px}
+@media(max-width:640px){.months{grid-template-columns:repeat(6,minmax(0,1fr))}}
 .mo{display:grid;justify-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
 .mo i{width:100%;height:64px;border-radius:10px;background:var(--soft);position:relative;overflow:hidden}
 .mo i s{position:absolute;left:0;right:0;bottom:0;background:var(--red);border-radius:10px}
