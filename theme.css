@@ -747,3 +747,5 @@ input[type="tel"]{border-radius:12px;-webkit-appearance:none;appearance:none}
 .chkmine .cm-w{flex:1;min-width:160px}.chkmine .cm-s{font-size:.85em;font-weight:700;padding:3px 10px;border-radius:99px;background:#eee;color:#555}
 .chkmine .cm-s.ok{background:#e2f3e6;color:#1f7a3a}.chkmine .cm-s.no{background:#f6e3e1;color:#9a3329}.chkmine .cm-s.wait{background:#f4ecd9;color:#7a5a1a}
 .chkmine .cm-r{flex-basis:100%;font-size:.9em;opacity:.85;font-style:italic}
+
+.qc-end .qc-thx{font-size:1.05em;line-height:1.5;max-width:34ch;margin:4px auto 12px}
