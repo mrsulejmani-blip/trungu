@@ -128,11 +128,22 @@ async function drawPage(ops,cv,scale){const W=Math.round(210*scale),H=Math.round
       const lines=Array.isArray(a[0])?a[0]:[a[0]];lines.forEach((l,i)=>c.fillText(String(l),a[1],a[2]+i*sz*0.3528*1.15))}
     else if(k==='addImage'){const im=await loadImg(typeof a[0]==='string'?a[0]:'');if(im)c.drawImage(im,a[2],a[3],a[4],a[5])}}
 }
+/* Buch für die Druckerei: Seiten 216 × 303 mm, Hintergrund bis an den neuen Rand, alles andere 3 mm verschoben, Schnitt als TrimBox */
+async function bleedBook(book){const lib=await window.TF_loadJsPDF();const d=new lib.jsPDF({unit:'mm',format:[216,303],compress:true});await addFonts(d);const k=72/25.4;
+  const full=(x,y,w,h)=>x<=0.5&&y<=0.5&&w>=209.5&&h>=296.5;
+  book.rec.forEach((ops,pi)=>{if(pi)d.addPage([216,303],'p');for(const [op,a0] of ops){const a=a0.slice();
+      if(op==='rect'){if(full(a[0],a[1],a[2],a[3])){a[0]=0;a[1]=0;a[2]=216;a[3]=303}else{a[0]+=3;a[1]+=3}}
+      else if(op==='addImage'){if(full(a[2],a[3],a[4],a[5])){a[2]=0;a[3]=0;a[4]=216;a[5]=303}else{a[2]+=3;a[3]+=3}}
+      else if(op==='line'){a[0]+=3;a[1]+=3;a[2]+=3;a[3]+=3}else if(op==='circle'){a[0]+=3;a[1]+=3}
+      else if(op==='triangle'){for(let j=0;j<6;j++)a[j]+=3}else if(op==='text'){a[1]+=3;a[2]+=3}
+      try{d[op](...a)}catch(e){}}
+    const pc=d.internal.getCurrentPageInfo().pageContext;pc.trimBox={bottomLeftX:3*k,bottomLeftY:3*k,topRightX:213*k,topRightY:300*k};pc.bleedBox={bottomLeftX:0,bottomLeftY:0,topRightX:216*k,topRightY:303*k}});
+  return d}
 let LAST=null;window.TF_bookLast=()=>LAST;
 function viewer(book,pdfName,at=0){const LB=BL();const role=TF.S.role||'';const canDl=window.TF_dlMode!=='none';
   const n=book.rec.length;let i=Math.max(0,Math.min(at|0,n-1));let zoom=1;const low=()=>innerWidth>innerHeight&&innerHeight<500;const wide=()=>innerWidth>=900&&!low();
   const el=document.createElement('div');el.className='bview';el.innerHTML=`<div class="bv-top"><button class="ib" data-bv="x" aria-label="${esc(LB.close)}">${ico('x')}</button><b class="bv-t">${esc(LB.bookOf)}</b><span class="bv-n num"></span>
-    <span class="bv-sp"></span>${book.tocPage?`<button class="btn line sm bv-toc" data-bv="toc">${ico('book')}<span>${esc(LB.toc)}</span></button>`:''}<button class="ib" data-bv="zo" aria-label="${esc(t('zout'))}">${ico('zout')}</button><button class="ib" data-bv="zi" aria-label="${esc(t('zin'))}">${ico('zin')}</button>${canDl?`<button class="btn sm" data-bv="dl">${ico('download')}<span>${esc(LB.download)}</span></button>`:''}</div>
+    <span class="bv-sp"></span>${book.tocPage?`<button class="btn line sm bv-toc" data-bv="toc">${ico('book')}<span>${esc(LB.toc)}</span></button>`:''}<button class="ib" data-bv="zo" aria-label="${esc(t('zout'))}">${ico('zout')}</button><button class="ib" data-bv="zi" aria-label="${esc(t('zin'))}">${ico('zin')}</button>${canDl?`<button class="btn line sm bv-dlp" data-bv="dlp" title="${esc(TF.L5('Me 3 mm skaj për prerje','Mit 3 mm Rand zum Schneiden','With 3 mm bleed for trimming'))}">${ico('download')}<span>${esc(TF.L5('PDF për shtypshkronjën','PDF für die Druckerei','PDF for the print shop'))}</span></button><button class="btn sm" data-bv="dl">${ico('download')}<span>${esc(LB.download)}</span></button>`:''}</div>
     <div class="bv-stage"><div class="bv-book"></div></div>
     <div class="bv-nav"><button class="btn line sm" data-bv="p">${ico('chevl')}<span>${esc(LB.prev)}</span></button><input type="range" min="0" max="${n-1}" value="0" class="bv-r" aria-label="${esc(LB.page)}"><button class="btn line sm" data-bv="n"><span>${esc(LB.next)}</span>${ico('chev')}</button></div>`;
   document.body.appendChild(el);document.documentElement.classList.add('bv-open');
@@ -156,7 +167,9 @@ function viewer(book,pdfName,at=0){const LB=BL();const role=TF.S.role||'';const 
     if(a==='x')close();if(a==='n')go(1);if(a==='p')go(-1);if(a==='toc'&&book.tocPage){i=book.tocPage-1;render(-1)}if(a==='zi'){zoom=Math.min(3,zoom+.5);render(0,true)}if(a==='zo'){zoom=Math.max(1,zoom-.5);render(0,true)}
     if(a==='dl'){const priv=async()=>{b.disabled=true;try{await TF.saveFile(TF.shareChoice&&TF.S.canWrite&&!window.TF_OFFLINE?TF.privName(pdfName):pdfName,book.doc.output('blob'));TF.confetti()}catch(x){TF.toast(t('dlFail'))}b.disabled=false};
       const share=async()=>{b.disabled=true;try{const bk2=await TF.withShare(()=>makeBook(()=>{}));await TF.saveFile(pdfName,bk2.doc.output('blob'));TF.confetti()}catch(x){TF.toast(t('dlFail'))}b.disabled=false};
-      if(TF.shareChoice)TF.shareChoice(share,priv);else priv()}});
+      if(TF.shareChoice)TF.shareChoice(share,priv);else priv()}
+    if(a==='dlp'){const nm=pdfName.replace(/\.pdf$/i,'')+' - '+TF.L5('shtypshkronja','Druckerei','print shop')+'.pdf';const run=async bk=>{b.disabled=true;try{const d=await bleedBook(bk);await TF.saveFile(nm,d.output('blob'));TF.confetti()}catch(x){TF.toast(t('dlFail'))}b.disabled=false};
+      const priv=()=>run(book),share=async()=>{const bk2=await TF.withShare(()=>makeBook(()=>{}));run(bk2)};if(TF.shareChoice&&TF.S.canWrite&&!window.TF_OFFLINE)TF.shareChoice(share,priv);else priv()}});
   el.querySelector('.bv-r').addEventListener('input',e=>{i=+e.target.value;render()});
   /* Zeile im Inhalt oder im Register getroffen: zur Seite springen und den Namen kurz zeigen */
   const flash=h=>{const cv=bk.querySelector(`canvas.bv-pg[data-k="${h.pg}"]`);if(!cv)return;const box=cv.parentElement;const f=document.createElement('i');f.className='bv-hl';const sx2=cv.clientWidth/210,sy2=cv.clientHeight/297;
@@ -253,6 +266,7 @@ async function makeBook(progress){
       y+=h+8;doc.setFont(F,'italic');doc.setFontSize(10);col(st.soft);T(LB.photoCap,PW/2,y,{align:'center'});y+=9}
     hps.forEach(pp=>{doc.setFont(F,'normal');col(st.ink);doc.setFontSize(11);const lines=doc.splitTextToSize(SAFE(pp),PW-2*M-12);lines.forEach(l=>{need(6);doc.text(l,M+6,y);y+=5.5});y+=2.8});
     doc.setFont(F,'italic');doc.setFontSize(9.5);col(st.soft);need(8);T(hsrc,PW-M-6,y+2,{align:'right'});y+=12;
+    if(BX().aboutAdd&&BX().aboutAdd.hal){doc.setFont(F,'normal');col(st.ink);doc.setFontSize(11);doc.splitTextToSize(SAFE(BX().aboutAdd.hal),PW-2*M-12).forEach(l=>{need(6);doc.text(l,M+6,y);y+=5.5});y+=6}
     wm(y)}
 
   /* Die Familien */
@@ -266,7 +280,8 @@ async function makeBook(progress){
   if(B.about){newPage('');toc.push([LB.about,pageNo]);let y=40;
     let JET=null;try{JET=await window.TF_toData((window.TF_AS||(x=>x))('art/jeton.jpg'))}catch(e){}
     if(JET){const w=40,x0=PW/2-w/2,y0=26;try{doc.addImage(JET,'JPEG',x0,y0,w,w);draw(st.gold);doc.setLineWidth(0.6);doc.rect(x0-1.6,y0-1.6,w+3.2,w+3.2);doc.setLineWidth(0.18);doc.rect(x0-3.2,y0-3.2,w+6.4,w+6.4);y=y0+w+14}catch(e){}}
-    BX().about.forEach(([h,ps])=>{if(y>PH-75){newPage(LB.about);y=34}doc.setFont(F,'bold');doc.setFontSize(15);col(st.ink);y=para(h,M+4,y,PW-2*M-8,15,7)+3;doc.setFont(F,'normal');col(st.ink);ps.forEach(pp=>{if(y>PH-40){newPage(LB.about);y=34}y=para(pp,M+4,y,PW-2*M-8,10.8,5.4)+3.2});y+=6})}
+    const AD=BX().aboutAdd;const famW=s=>AD?String(s).replace('{FAM}',window.TF_dlMode==='none'?AD.guest:AD.fam):String(s).replace(' {FAM}','');
+    BX().about.forEach(([h,ps],ai)=>{ps=ps.map(famW);if(y>PH-75||ai===1){newPage(LB.about);y=34}doc.setFont(F,'bold');doc.setFontSize(15);col(st.ink);y=para(h,M+4,y,PW-2*M-8,15,7)+3;doc.setFont(F,'normal');col(st.ink);ps.forEach(pp=>{if(y>PH-40){newPage(LB.about);y=34}y=para(pp,M+4,y,PW-2*M-8,10.8,5.4)+3.2});y+=6})}
 
   /* Baum als Bild: A4 hoch, Baum oben, Übersicht der Generationen unten */
   if(B.tree&&window.TF_poster){progress&&progress(t('bk_tree'));try{
@@ -389,18 +404,18 @@ TF.RV.libri=()=>{const g=TF.guard();if(g)return g;
     <div class="bcover tap ${st.frame==='filigree'?'fil':''}" id="bk_cov" role="button" tabindex="0" aria-label="${esc(BL().view)}" style="background:${cbg};color:${cink}"><div class="bc-in">${coverPhoto?`<img src="${coverPhoto}" alt="">`:`<img class="bc-art${st.plate?' plate':''}" src="${window.TF_artSrc?window.TF_artSrc(st.art):''}" alt="">`}
       <b>${esc(BL().bookOf)}</b><strong class="bc-fams">${esc(famsTitle())}</strong><svg class="orn" viewBox="0 0 240 24" style="color:${cink};margin:4px auto"><path d="M4 12H90M150 12H236"/><path d="M94 12c6-9 13-9 18 0 5 9 12 9 18 0 6-9 13-9 18 0M94 12c6 9 13 9 18 0 5-9 12-9 18 0 6 9 13 9 18 0"/><circle cx="121" cy="12" r="2"/></svg><i class="bc-fis">${esc(BL().fis+' '+fisName())}</i><small>${gens.length} ${esc(BL().gN)} · ${ids.length} ${esc(BL().mN)}</small><em>${esc(BL().archive+' · '+BL().village+' '+(S.meta.village||''))}</em>${B.author?`<small>${esc(BL().by+' '+B.author)}</small>`:''}${!B.author||B.author!==((S.meta||{}).author||'')?`<small class="bc-made">${esc(MADE())}</small>`:''}</div></div>
     <div class="ctl">
-      <section><h4>${esc(t('po_style'))}</h4><div class="seg bstyles">${Object.entries(STY).map(([k,v])=>`<button data-bs="${k}" class="${B.style===k?'on':''}">${esc(L(v))}</button>`).join('')}</div></section>
-      <section><h4>${esc(t('bk_content'))}</h4>
+      <section><h4>${esc(t('po_style'))}</h4><div class="bminis" role="group" aria-label="${esc(t('po_style'))}">${Object.entries(STY).map(([k,v])=>`<button data-bs="${k}" class="bmini${B.style===k?' on':''}" aria-pressed="${B.style===k}" style="background:rgb(${v.cover.join(',')});color:rgb(${v.coverInk.join(',')})"><b>${esc(BL().bookOf)}</b><span>${esc(L(v))}</span></button>`).join('')}</div><div class="seg bstyles">${Object.entries(STY).map(([k,v])=>`<button data-bs="${k}" class="${B.style===k?'on':''}">${esc(L(v))}</button>`).join('')}</div></section>
+      <details class="bksec"${innerWidth<=600?'':' open'}><summary><h4>${esc(TF.L5('Përmbajtja, emri dhe fotoja','Inhalt, Name und Foto','Content, name and photo','Contenu, nom et photo','Contenuto, nome e foto'))}</h4></summary><section>
         ${D().roots.length>1?`<div class="seg"><button data-bsc="family" class="${B.scope==='family'?'on':''}">${esc(t('po_all'))}</button><button data-bsc="village" class="${B.scope==='village'?'on':''}">${esc(t('po_village'))}</button></div>`:''}
         <div class="cks">${[['village','bk_c_village'],['about','bk_c_about'],['tree','bk_c_tree'],['index','bk_c_index'],['thanks','bk_c_thanks']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-bk="${k}"${B[k]?' checked':''}>${esc(t(l))}</label>`).join('')}</div>
         <label class="f"><span>${esc(t('bk_author'))}</span><input type="text" id="bk_author" value="${esc(B.author)}" maxlength="60"></label>
-        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="btn line sm" style="cursor:pointer">${ico('camera')}${esc(coverPhoto?t('po_photo2'):t('bk_photo'))}<input type="file" accept="image/*" id="bk_ph" hidden></label>${coverPhoto?`<button class="btn line sm" id="bk_phx">${ico('x')}${esc(t('po_none'))}</button>`:''}</div></section>
-      <section><h4>${esc(t('bk_toc'))}</h4><ol class="toc">${[B.village?BL().chron+' '+(S.meta.village||''):'',BL().trungu+' '+famsTitle(),B.about?BL().about:'',B.tree?BL().tree:'',...gens.map(G=>`${BL().gen} ${ROM(G.no)} · ${G.ids.length}`),B.index?BL().index:'',B.thanks?BL().thanks:''].filter(Boolean).map(x=>`<li>${esc(x.trim())}</li>`).join('')}</ol></section>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="btn line sm" style="cursor:pointer">${ico('camera')}${esc(coverPhoto?t('po_photo2'):t('bk_photo'))}<input type="file" accept="image/*" id="bk_ph" hidden></label>${coverPhoto?`<button class="btn line sm" id="bk_phx">${ico('x')}${esc(t('po_none'))}</button>`:''}</div></section></details>
+      <details class="bksec"${innerWidth<=600?'':' open'}><summary><h4>${esc(t('bk_toc'))}</h4></summary><section><ol class="toc">${[B.village?BL().chron+' '+(S.meta.village||''):'',BL().trungu+' '+famsTitle(),B.about?BL().about:'',B.tree?BL().tree:'',...gens.map(G=>`${BL().gen} ${ROM(G.no)} · ${G.ids.length}`),B.index?BL().index:'',B.thanks?BL().thanks:''].filter(Boolean).map(x=>`<li>${esc(x.trim())}</li>`).join('')}</ol></section></details>
       <button class="btn" id="bk_go" style="min-height:56px;font-size:16px">${ico('book')}${esc(BL().view)}</button><p class="muted" id="bk_st" style="font-size:14px;text-align:center"></p>
     </div>
   </div>`};
 TF.RV.libri_after=v=>{
-  const re=()=>{save();const y=scrollY;TF.renderView(false);scrollTo(0,y)};
+  const re=()=>{save();const y=scrollY;const sl=(v.querySelector('.bminis')||{}).scrollLeft||0;const op=[...v.querySelectorAll('details.bksec')].map(d=>d.open);TF.renderView(false);scrollTo(0,y);const v2=document.querySelector('.bminis');if(v2)v2.scrollLeft=sl;document.querySelectorAll('details.bksec').forEach((d,i)=>{if(op[i]!=null)d.open=op[i]})};
   v.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{B.style=b.dataset.bs;re()});
   v.querySelectorAll('[data-bsc]').forEach(b=>b.onclick=()=>{B.scope=b.dataset.bsc;re()});
   v.querySelectorAll('[data-bk]').forEach(c=>c.onchange=()=>{B[c.dataset.bk]=c.checked;re()});

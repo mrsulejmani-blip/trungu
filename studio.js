@@ -40,6 +40,8 @@ const FMT={
   a4p:{sq:'A4 për së gjati',de:'A4 hoch',w:2480,h:3508,mm:[210,297]}, a4l:{sq:'A4 për së gjeri',de:'A4 quer',w:3508,h:2480,mm:[297,210]},
   a3p:{sq:'A3 për së gjati',de:'A3 hoch',w:3508,h:4961,mm:[297,420]}, a3l:{sq:'A3 për së gjeri',de:'A3 quer',w:4961,h:3508,mm:[420,297]},
   a2p:{sq:'Poster A2',de:'Poster A2',w:4961,h:7016,mm:[420,594]}, a2l:{sq:'Poster A2 i gjerë',de:'Poster A2 quer',w:7016,h:4961,mm:[594,420]},
+  a1p:{sq:'Poster A1',de:'Poster A1',w:4961,h:7016,mm:[594,841]}, a1l:{sq:'Poster A1 i gjerë',de:'Poster A1 quer',w:7016,h:4961,mm:[841,594]},
+  a0p:{sq:'Poster A0',de:'Poster A0',w:4961,h:7016,mm:[841,1189]}, a0l:{sq:'Poster A0 i gjerë',de:'Poster A0 quer',w:7016,h:4961,mm:[1189,841]},
   sq:{sq:'Katror (WhatsApp, Instagram)',de:'Quadrat (WhatsApp, Instagram)',w:2160,h:2160,mm:[200,200]},
   st:{sq:'Story 9:16',de:'Story 9:16',w:2160,h:3840,mm:[180,320]}, wd:{sq:'E gjerë 16:9',de:'Breit 16:9',w:3840,h:2160,mm:[320,180]},
   auto:{sq:'Sa duhet (automatik)',de:'Automatisch passend',w:0,h:0,mm:null}
@@ -190,7 +192,7 @@ function crown(set,root,T,A){
   // Vorfahren mit nur einem Kind: am Stamm und in den Wurzeln, der älteste ganz unten
   const below=H*0.975-cyT;chainTop.slice().reverse().forEach((id,i,arr)=>{const gap=below/(arr.length+0.35);trunk.push({id,x:cx,y:cyT+gap*(i+1),fs:Math.min(base*(1.9-i*0.08),gap/(bk?2:1.62)),cls:'old '+meCls(id)})});
   {const top=trunk.find(x=>!TF.epOf(x.id));const sib=top&&TF.coGroup?TF.coGroup(top.id).filter(x=>x!==top.id&&set.has(x)):[];
-    const pw=(id,f)=>{const p=P(id);let t=label(p);if(T.roots&&yearsOf(p))t+='  '+yearsOf(p);return (tw(t,f,{family:T.font,weight:700})||t.length*f*0.56)+f*1.6};const w0=pw(top.id,top.fs);
+    const pw=(id,f)=>{const p=P(id);let t=label(p);if(T.roots&&yearsOf(p))t+='  '+yearsOf(p);return (tw(t,f,{family:T.font,weight:700})||t.length*f*0.56)+f*1.6};const w0=top?pw(top.id,top.fs):0;
     sib.slice(0,2).forEach((x,i)=>{const f=top.fs*0.78,off=Math.max(W*(bk?0.12:0.16),(w0+pw(x,f))/2+f*0.8);trunk.push({id:x,x:cx+(i%2?-1:1)*off,y:top.y,fs:f,cls:'old sib '+meCls(x)})})}
   const minFs=Math.min(...nodes.map(n=>n.fs),base);
   return {kind:'crown',w:W,h:H,A,nodes,edges,trunk,fs:minFs,cx,cy};
@@ -375,6 +377,14 @@ async function exportAs(kind,btn){if(TF.shareChoice&&TF.S.canWrite&&!window.TF_O
     else if(kind==='pdf'){const [{canvas,b},lib]=await Promise.all([raster(),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];
       const doc=new lib.jsPDF({orientation:mm[0]>mm[1]?'l':'p',unit:'mm',format:[mm[0],mm[1]]});doc.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,mm[0],mm[1]);
       await TF.saveFile(fnameX('pdf'),doc.output('blob'))}
+    else if(kind==='pdfp'){/* für die Druckerei: rundum 3 mm mehr Hintergrund (Randpixel gestreckt), Schnitt im PDF als TrimBox */
+      const [{canvas,b},lib]=await Promise.all([raster(),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];const W=canvas.width,H=canvas.height;
+      const px=Math.round(3*W/mm[0]),py=Math.round(3*H/mm[1]);const c2=document.createElement('canvas');c2.width=W+2*px;c2.height=H+2*py;const g=c2.getContext('2d');
+      g.drawImage(canvas,px,py);g.drawImage(canvas,0,0,W,1,px,0,W,py);g.drawImage(canvas,0,H-1,W,1,px,H+py,W,py);g.drawImage(canvas,0,0,1,H,0,py,px,H);g.drawImage(canvas,W-1,0,1,H,W+px,py,px,H);
+      g.drawImage(canvas,0,0,1,1,0,0,px,py);g.drawImage(canvas,W-1,0,1,1,W+px,0,px,py);g.drawImage(canvas,0,H-1,1,1,0,H+py,px,py);g.drawImage(canvas,W-1,H-1,1,1,W+px,H+py,px,py);
+      const pw=mm[0]+6,ph=mm[1]+6;const doc=new lib.jsPDF({orientation:pw>ph?'l':'p',unit:'mm',format:[pw,ph]});doc.addImage(c2.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,ph);
+      const k=72/25.4,pc=doc.internal.getCurrentPageInfo().pageContext;pc.trimBox={bottomLeftX:3*k,bottomLeftY:3*k,topRightX:(pw-3)*k,topRightY:(ph-3)*k};pc.bleedBox={bottomLeftX:0,bottomLeftY:0,topRightX:pw*k,topRightY:ph*k};
+      await TF.saveFile(fnameX('pdf').replace(/\.pdf$/i,' - '+TF.L5('shtypshkronja','Druckerei','print shop')+'.pdf'),doc.output('blob'))}
     TF.confetti();
   }catch(e){TF.toast(t('dlFail'))}
   btn.disabled=false;btn.innerHTML=old};
@@ -398,7 +408,7 @@ function ctl(){
   <div class="studio">
     <button type="button" id="pvmini" class="pvmini" hidden aria-label="${esc(TF.L5('Shiko foton të zmadhuar','Bild gross ansehen','View the picture large','Voir l’image en grand','Vedi l’immagine in grande'))}"></button>
     <div class="pv card"><div id="pvbox"></div><div class="pvinfo"><span id="pvinfo"></span></div>
-      <div class="dl"${window.TF_dlMode==='none'?' hidden':''}><span class="pvread" id="pvread" hidden></span><button class="btn line sm" id="pvbig" hidden>${ico('zin')}${esc(TF.L5('Format më i madh','Grösseres Format','Larger format','Format plus grand','Formato più grande'))}</button>${['png','jpg','pdf','svg'].map((k,i)=>`<button class="btn ${i?'line':''} sm" data-ex="${k}">${ico('download')}${k.toUpperCase()}</button>`).join('')}</div></div>
+      <div class="dl"${window.TF_dlMode==='none'?' hidden':''}><span class="pvread" id="pvread" hidden></span><button class="btn line sm" id="pvbig" hidden>${ico('zin')}${esc(TF.L5('Format më i madh','Grösseres Format','Larger format','Format plus grand','Formato più grande'))}</button>${['png','jpg','pdf','svg'].map((k,i)=>`<button class="btn ${i?'line':''} sm" data-ex="${k}">${ico('download')}${k.toUpperCase()}</button>`).join('')}${FMT[O.fmt]&&FMT[O.fmt].mm&&/^a\d/.test(O.fmt)?`<button class="btn line sm" data-ex="pdfp" title="${esc(TF.L5('Me 3 mm skaj për prerje','Mit 3 mm Rand zum Schneiden','With 3 mm bleed for trimming'))}">${ico('download')}${esc(TF.L5('PDF për shtypshkronjën','PDF für die Druckerei','PDF for the print shop'))}</button>`:''}</div></div>
     <div class="ctl">
       <section class="startsec"><h4>${esc(t('po_start'))}</h4><p class="muted" style="font-size:13.5px;margin:0 0 10px">${esc(t('po_startT'))}</p>
         ${(()=>{const sid=(O.scope==='from'||O.scope==='line')&&P(O.from)?O.from:'';const d=D();const r=P(d.root);
@@ -433,7 +443,7 @@ function ctl(){
     </div>
   </div>`;
 }
-let pvT=0;const BIG={a4p:'a3p',a3p:'a2p',a4l:'a3l',a3l:'a2l'};
+let pvT=0;const BIG={a4p:'a3p',a3p:'a2p',a4l:'a3l',a3l:'a2l',a2p:'a1p',a1p:'a0p',a2l:'a1l',a1l:'a0l'};
 const SWV={crown:['spouses','nick','unnamed'],fan:['spouses','nick','unnamed'],sun:['spouses','nick','unnamed'],ring:['spouses'],gens:['spouses','years','nick'],list:['spouses','years','nick'],h:['spouses','years','nick','unnamed','photos','node','edge'],v:['spouses','years','nick','unnamed','vert','node','edge'],u:['spouses','years','nick','unnamed','vert','node','edge']};
 function stVis(v){v=v||document;const ok=new Set([...(SWV[O.lay]||SWV.crown),'showDate']);v.querySelectorAll('[data-ck]').forEach(c=>{const l=c.closest('label');if(l)l.hidden=!ok.has(c.dataset.ck)});
   const nd=v.querySelector('#po_node'),ed=v.querySelector('#po_edge');if(nd)nd.closest('label').hidden=!ok.has('node');if(ed)ed.closest('label').hidden=!ok.has('edge');
