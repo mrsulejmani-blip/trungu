@@ -844,3 +844,5 @@ details.bksec>summary{list-style:none;cursor:default}details.bksec>summary::-web
 .pf-avw{position:relative;display:inline-block}.pf-avpen{position:absolute;right:-4px;bottom:-4px;width:44px;height:44px;border-radius:50%;border:2px solid var(--bg,#fff);background:var(--red);color:#fff;display:grid;place-items:center;cursor:pointer;box-shadow:0 4px 10px -4px #0006}.pf-avpen svg{width:20px;height:20px}
 .avseg{margin-bottom:12px}.avfaces{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}.avf{padding:0;border:3px solid transparent;border-radius:50%;overflow:hidden;aspect-ratio:1;background:none;cursor:pointer;min-height:44px}.avf img{width:100%;height:100%;object-fit:cover;display:block}.avf.on{border-color:var(--red);box-shadow:0 0 0 3px var(--gold,#c9a457)}.avl{display:grid;place-items:center;padding:10px}
 .w3me>.av,.w3hit>.av{flex:none;width:var(--s);height:var(--s)}
+:root[data-role=check] .h-tree{display:none}
+:root[data-role=check] #view [data-go="pema"]{display:none!important}
