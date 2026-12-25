@@ -88,7 +88,10 @@ function entry(id){const p=P(id);const par=P(p.p);const fat=par&&par.g==='m'?par
   const kAll=TF.kidsOf(id).map(k=>P(k));const named=kAll.filter(k=>!k.hid).map(k=>k.n);const hidN=kAll.length-named.length;const un=TF.unnamedText(p);const tot=kAll.length+(+p.um||0)+(+p.uf||0);
   const one=kAll.length===1?kAll[0]:null;const kid1=TF.L5(one&&one.g==='f'?'Bija: ':one&&one.g==='m'?'Djali: ':'Fëmija: ',one&&one.g==='f'?'Tochter: ':one&&one.g==='m'?'Sohn: ':'Kind: ',one&&one.g==='f'?'Daughter: ':one&&one.g==='m'?'Son: ':'Child: ',one&&one.g==='f'?'Fille : ':one&&one.g==='m'?'Fils : ':'Enfant : ',one&&one.g==='f'?'Figlia: ':'Figlio: ');
   const cnt=n=>TF.L5(`${n} fëmijë`,n===1?'1 Kind':`${n} Kinder`,n===1?'1 child':`${n} children`,n===1?'1 enfant':`${n} enfants`,n===1?'1 figlio':`${n} figli`);
-  if(tot){if(!named.length&&!un)lines.push(cnt(hidN));else lines.push((tot===1&&named.length===1?kid1:BL().kids)+[named.join(', '),hidN?cnt(hidN):'',un].filter(Boolean).join(TF.lang==='fr'?' ; ':'; '))}
+  /* weitere Kinder ohne Namen klar sagen: «Labinot und 1 weiteres Kind» */
+  const more=n=>TF.L5(n===1?' dhe 1 fëmijë tjetër':` dhe ${n} fëmijë të tjerë`,n===1?' und 1 weiteres Kind':` und ${n} weitere Kinder`,n===1?' and 1 more child':` and ${n} more children`,n===1?' et 1 autre enfant':` et ${n} autres enfants`,n===1?' e un altro figlio':` e altri ${n} figli`);
+  const plus=TF.L5(', si dhe ',', dazu ',', plus ',', ainsi que ',', inoltre ');
+  if(tot){if(!named.length&&!un)lines.push(cnt(hidN));else if(!named.length)lines.push(hidN?cnt(hidN)+plus+un:BL().kids+un);else lines.push((tot===1&&named.length===1?kid1:BL().kids)+named.join(', ')+(hidN?more(hidN):'')+(un?(TF.lang==='fr'?' ; ':'; ')+un:''))}
   if(p.res)lines.push(BL().res+TF.place(p.res));if(p.job)lines.push(BL().job+(TF.trText?TF.trText(p.job):p.job));
   if(p.dy||p.dd)lines.push(gl(DF,p,BL().died)+(p.dd?dateL(+p.dd.slice(8),+p.dd.slice(5,7),p.dd.slice(0,4)):p.dy));
   else if(p.dec||(TF.alive&&!TF.alive(p))){const dt=TF.L5(p.g==='f'?'E ndjerë, viti nuk dihet':p.g==='m'?'I ndjerë, viti nuk dihet':'I/e ndjerë, viti nuk dihet','Verstorben, Jahr unbekannt','Deceased, year unknown',p.g==='f'?'Décédée, année inconnue':'Décédé, année inconnue',p.g==='f'?'Defunta, anno sconosciuto':'Defunto, anno sconosciuto');if(!p.dec&&bl&&lines[0]===bl)lines[0]=bl+' · '+dt;else lines.push(dt)}
@@ -126,8 +129,8 @@ async function drawPage(ops,cv,scale){const W=Math.round(210*scale),H=Math.round
     else if(k==='addImage'){const im=await loadImg(typeof a[0]==='string'?a[0]:'');if(im)c.drawImage(im,a[2],a[3],a[4],a[5])}}
 }
 let LAST=null;window.TF_bookLast=()=>LAST;
-function viewer(book,pdfName){const LB=BL();const role=TF.S.role||'';const canDl=window.TF_dlMode!=='none';
-  const n=book.rec.length;let i=0;let zoom=1;const low=()=>innerWidth>innerHeight&&innerHeight<500;const wide=()=>innerWidth>=900&&!low();
+function viewer(book,pdfName,at=0){const LB=BL();const role=TF.S.role||'';const canDl=window.TF_dlMode!=='none';
+  const n=book.rec.length;let i=Math.max(0,Math.min(at|0,n-1));let zoom=1;const low=()=>innerWidth>innerHeight&&innerHeight<500;const wide=()=>innerWidth>=900&&!low();
   const el=document.createElement('div');el.className='bview';el.innerHTML=`<div class="bv-top"><button class="ib" data-bv="x" aria-label="${esc(LB.close)}">${ico('x')}</button><b class="bv-t">${esc(LB.bookOf)}</b><span class="bv-n num"></span>
     <span class="bv-sp"></span>${book.tocPage?`<button class="btn line sm bv-toc" data-bv="toc">${ico('book')}<span>${esc(LB.toc)}</span></button>`:''}<button class="ib" data-bv="zo" aria-label="${esc(t('zout'))}">${ico('zout')}</button><button class="ib" data-bv="zi" aria-label="${esc(t('zin'))}">${ico('zin')}</button>${canDl?`<button class="btn sm" data-bv="dl">${ico('download')}<span>${esc(LB.download)}</span></button>`:''}</div>
     <div class="bv-stage"><div class="bv-book"></div></div>
@@ -418,7 +421,7 @@ TF.RV.libri_after=v=>{
       stl.textContent=`${book.pages} ${t('bk_pages')} · ${book.count} ${BL().mN}`;
       /* inzwischen eine andere Seite gewählt: das Buch nicht mehr öffnen */
       if(TF.S.view!=='libri'){btn.disabled=false;b2.disabled=false;return}
-      const nm=(BL().bookOf+' '+famsTitle()).replace(/[^\p{L}\p{N} _.-]/gu,'');viewer(book,nm+'.pdf')}
+      const nm=(BL().bookOf+' '+famsTitle()).replace(/[^\p{L}\p{N} _.-]/gu,'');const at=window.TF_bookAt==='chron'&&book.tocPage?book.tocPage:0;window.TF_bookAt='';viewer(book,nm+'.pdf',at)}
     catch(x){stl.textContent=t('dlFail');console.error(x)}btn.disabled=false;b2.disabled=false};
 };
 }

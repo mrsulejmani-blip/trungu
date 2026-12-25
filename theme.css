@@ -760,10 +760,10 @@ input[type="tel"]{border-radius:12px;-webkit-appearance:none;appearance:none}
 
 .av.drw{background:none;padding:0}.av.drw .avsvg{position:absolute;inset:0;width:100%;height:100%;display:block}
 .pfport{width:100%;margin-top:8px}
-.portr{position:relative;padding:22px 16px 18px;border-radius:18px;background:linear-gradient(160deg,var(--card),var(--bg));box-shadow:inset 0 0 0 3px #c9a457,inset 0 0 0 7px var(--card),inset 0 0 0 8px #c9a457;display:grid;gap:14px;justify-items:center;text-align:center}
+.portr{position:relative;padding:24px 18px 20px;border-radius:18px;background:var(--bg);box-shadow:inset 0 0 0 3px #c9a457,inset 0 0 0 7px var(--bg),inset 0 0 0 8px #c9a457;display:grid;gap:14px;justify-items:center;text-align:center}
 .portr h3{font-family:var(--fd);font-size:24px;margin:0;color:var(--red)}.portr .prow2{display:flex;flex-wrap:wrap;justify-content:center;gap:12px 14px}
-.portr figure{margin:0;display:grid;gap:4px;justify-items:center;width:92px}.portr figcaption{font-size:13px;line-height:1.2;font-weight:600}.portr figcaption small{display:block;font-weight:400;color:var(--muted);font-size:12px}
-.portr .pmain figure{width:120px}.portr .hint{font-size:12px;color:var(--muted)}
+.portr figure{margin:0;display:grid;gap:4px;justify-items:center;width:92px}.portr figcaption{font-size:13px;line-height:1.2;font-weight:600}.portr figcaption small{display:block;font-weight:400;color:var(--muted);font-size:13px}
+.portr .pmain figure{width:120px}.portr .phint{font-size:13px;line-height:1.45;color:var(--ink2,var(--muted));margin:0;max-width:44ch}
 .qz{display:grid;gap:14px;max-width:640px;margin:0 auto}.qz .qzq{font-family:var(--fd);font-size:26px;line-height:1.2}.qz .qzo{display:grid;gap:10px}.qz .qzo button{text-align:left;min-height:56px;font-size:17px;justify-content:flex-start}
 .qz .qzo button.ok{background:#e3f2e7;border-color:#2e8b57;color:#1f6b3a}.qz .qzo button.no{background:#f6e3e1;border-color:#c23b3b;color:#9a3329}
 .qzbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.qzbar i{display:block;height:100%;background:var(--red);transition:width .3s}
@@ -773,4 +773,31 @@ html[data-tf=dark] .udmap{background:linear-gradient(180deg,#1b2428,#20171a)}
 .udgen{display:flex;gap:6px;flex-wrap:wrap}.udgen button{min-height:44px}.udgen button.on{background:var(--red);border-color:var(--red);color:#fff}
 .udlist{display:grid;gap:6px}.udlist div{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;align-items:center}.udlist i{display:block;height:10px;border-radius:5px;background:var(--red);opacity:.75}
 .av.pnt{background:#efe3cf;overflow:hidden}.av.pnt img{object-fit:cover;object-position:50% 30%}
-.av.pnt .pntb{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font:600 10px/1 Inter,sans-serif;font-style:normal;letter-spacing:.02em;padding:3px 7px;border-radius:9px;background:rgba(42,26,18,.62);color:#fff;white-space:nowrap;pointer-events:none}
+.av.pnt .pntb{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font:600 11px/1 Inter,sans-serif;font-style:normal;letter-spacing:.02em;padding:3px 7px;border-radius:9px;background:rgba(42,26,18,.62);color:#fff;white-space:nowrap;pointer-events:none}
+.qz .qzres{font-size:17px;font-weight:700;margin:4px 0 2px}.qz .qzres.ok{color:#1f6b3a}.qz .qzres.no{color:#a32a3d}
+[data-theme=dark] .qz .qzres.ok,[data-tf=dark] .qz .qzres.ok{color:#86d29c}[data-theme=dark] .qz .qzres.no,[data-tf=dark] .qz .qzres.no{color:#f09aa8}
+.udfilm{display:grid;gap:10px}.udfilm canvas{width:100%;height:min(520px,70vh);border-radius:16px;display:block;background:#120a0c;box-shadow:0 8px 24px -12px #0008}
+@media(min-width:700px){.udfilm canvas{height:min(560px,62vh)}}
+.udcap{min-height:2.9em;margin:0;font-family:var(--fd);font-size:clamp(19px,2.2vw,24px);line-height:1.25;color:var(--red)}
+.udgen button.on,.udgen button.on:hover{background:var(--red);border-color:var(--red);color:#fff}
+.udlist{align-content:start}.udmap.udlupe{max-width:520px;justify-self:center}
+.udland{vector-effect:non-scaling-stroke}
+/* Runde 11: Pfeil bleibt neben dem Titel; Seite steht beim Suchen still */
+.cz-h{flex-wrap:nowrap}.cz-h>:first-child{flex:1 1 0;min-width:0}
+html:has(#q:focus),html:has(#srch.open){scroll-padding-top:0}
+/* langsames Netz: nach 4 Sekunden ein feiner Balken mit kurzem Satz */
+.sp-load{display:grid;gap:10px;justify-items:center;opacity:0;animation:spIn .6s 4s forwards;font-size:15px;color:var(--muted)}
+.sp-load i{display:block;width:180px;height:4px;border-radius:2px;background:linear-gradient(90deg,transparent,#c9a457,transparent) 0 0/60% 100% no-repeat,rgba(201,164,87,.2);animation:spBar 1.6s linear infinite}
+@keyframes spIn{to{opacity:1}}@keyframes spBar{from{background-position:-120% 0,0 0}to{background-position:220% 0,0 0}}
+@media (prefers-reduced-motion:reduce){.sp-load{animation:none;opacity:1}.sp-load i{display:none}}
+/* Eigene Farbe der App (nur auf diesem Gerät); Warnungen und Löschen bleiben rot */
+:root[data-acc=green]{--red:#1F5A3C;--red2:#154329;--red3:#2E7D55;--red-soft:#DFEFE5;--red-soft2:#CDE5D6}
+:root[data-acc=green][data-tf=dark]{--red:#6FC394;--red2:#8DD3AC;--red3:#2F7A52;--red-soft:#142A1E;--red-soft2:#1B3A29}
+:root[data-acc=blue]{--red:#1F3F73;--red2:#152E56;--red3:#33589A;--red-soft:#DFE7F3;--red-soft2:#CCD9EE}
+:root[data-acc=blue][data-tf=dark]{--red:#8FB1E8;--red2:#A9C4EE;--red3:#3A5E9B;--red-soft:#141E2E;--red-soft2:#1A2840}
+:root[data-acc=violet]{--red:#5B2A66;--red2:#431E4C;--red3:#7A4588;--red-soft:#EEE1F1;--red-soft2:#E2CDE7}
+:root[data-acc=violet][data-tf=dark]{--red:#C99AD6;--red2:#D8B3E2;--red3:#7A4588;--red-soft:#251729;--red-soft2:#321E37}
+:root[data-acc] .danger,:root[data-acc] .dgwarn,:root[data-acc] .qc-err,:root[data-acc] .warn,:root[data-acc] .pferr{--red:#A3202F}
+:root[data-acc][data-tf=dark] .danger,:root[data-acc][data-tf=dark] .dgwarn,:root[data-acc][data-tf=dark] .qc-err,:root[data-acc][data-tf=dark] .warn,:root[data-acc][data-tf=dark] .pferr{--red:#E06A7A}
+.accw{display:grid;gap:8px;margin-top:6px}.accr{display:flex;gap:10px}.accr button{width:44px;height:44px;border-radius:50%;border:3px solid transparent;cursor:pointer;box-shadow:inset 0 0 0 3px var(--bg)}.accr button[aria-pressed=true]{border-color:var(--ink)}
+.miq .mql{display:grid;gap:8px;margin-top:10px}.mqi{border:1px solid var(--line);border-radius:14px;background:var(--card,var(--bg));padding:0 14px}.mqi summary{min-height:48px;display:flex;align-items:center;justify-content:space-between;gap:10px;cursor:pointer;list-style:none}.mqi summary::-webkit-details-marker{display:none}.mqp{display:flex;flex-wrap:wrap;gap:8px;padding:0 0 12px}

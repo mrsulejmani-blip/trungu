@@ -62,11 +62,11 @@ const L=(o)=>{if(o[TF.lang])return o[TF.lang];if(TF.lang==='sq')return o.sq;cons
 const O=Object.assign({ringTpl:'sonnenrad',colorBy:'br',fam:'all',alive:false,spouses:true,tpl:'pema',lay:'crown',fmt:'a2l',names:'first',years:true,nick:false,unnamed:true,vert:true,photos:false,scope:'all',from:'',depth:0,
   title:'',sub:'',foot:'',showDate:true,photoPos:'head',edge:'auto',node:'box'},TF.LS.get('poster',{}));
 if(!TPL[O.tpl]){O.tpl='pema';O.lay='crown'}if(!LAY[O.lay])O.lay=TPL[O.tpl].lay;
-let famPhoto=null,famHead=null; // Familienfoto (und Ausschnitt für den Kreis), nur im Speicher
+let famPhoto=null,famHead=null,famShape='round',famAR=1; // Familienfoto (und Ausschnitt für den Kreis), nur im Speicher
 function cropDlg(src,done){const img=new Image();img.onload=()=>{const Dz=260,w=img.width,h=img.height,s0=Dz/Math.min(w,h);let z=1,ox=(Dz-w*s0)/2,oy=h>w?Math.max(Dz-h*s0,-(h*s0-Dz)*.12):(Dz-h*s0)/2;const sc=()=>s0*z;const clamp=()=>{const S2=sc();ox=Math.min(0,Math.max(Dz-w*S2,ox));oy=Math.min(0,Math.max(Dz-h*S2,oy))};clamp();
-  TF.dialog({title:TF.L5('Zgjidh pjesën e fotos','Ausschnitt wählen','Choose the crop','Choisir le cadrage','Scegli il ritaglio'),body:`<p class="muted" style="margin:0 0 10px;font-size:14px">${esc(TF.L5('Tërhiq foton dhe zmadhoje, që fytyrat të jenë brenda rrethit.','Foto schieben und vergrössern, bis die Gesichter im Kreis sind.','Drag and zoom the photo until the faces are inside the circle.','Déplacez et agrandissez la photo jusqu’à ce que les visages soient dans le cercle.','Sposta e ingrandisci la foto finché i volti sono nel cerchio.'))}</p><div class="phcrop"><canvas id="fc_c" width="${Dz*2}" height="${Dz*2}" style="width:${Dz}px;height:${Dz}px"></canvas></div><label class="f" style="margin-top:12px"><span>${esc(TF.L5('Madhësia','Grösse','Size','Taille','Dimensione'))}</span><input type="range" id="fc_z" min="1" max="4" step="0.01" value="1"></label>`,
+  TF.dialog({title:TF.L5('Zgjidh pjesën e fotos','Ausschnitt wählen','Choose the crop','Choisir le cadrage','Scegli il ritaglio'),body:`<div class="seg2" role="group" style="display:flex;gap:8px;margin:0 0 12px"><button class="btn line sm" data-fcshape="full">${esc(TF.L5('E gjithë fotoja','Ganzes Foto','Whole photo','Photo entière','Foto intera'))}</button><button class="btn sm" data-fcshape="round" aria-pressed="true">${esc(TF.L5('Rreth','Kreis','Circle','Cercle','Cerchio'))}</button></div><p class="muted" style="margin:0 0 10px;font-size:14px">${esc(TF.L5('Tërhiq foton dhe zmadhoje, që fytyrat të jenë brenda rrethit.','Foto schieben und vergrössern, bis die Gesichter im Kreis sind.','Drag and zoom the photo until the faces are inside the circle.','Déplacez et agrandissez la photo jusqu’à ce que les visages soient dans le cercle.','Sposta e ingrandisci la foto finché i volti sono nel cerchio.'))}</p><div class="phcrop"><canvas id="fc_c" width="${Dz*2}" height="${Dz*2}" style="width:${Dz}px;height:${Dz}px"></canvas></div><label class="f" style="margin-top:12px"><span>${esc(TF.L5('Madhësia','Grösse','Size','Taille','Dimensione'))}</span><input type="range" id="fc_z" min="1" max="4" step="0.01" value="1"></label>`,
     actions:[{label:t('cancel'),kind:'line'},{label:TF.L5('Merre','Übernehmen','Apply','Appliquer','Applica'),fn:()=>{const o=document.createElement('canvas');o.width=o.height=700;const S2=sc();o.getContext('2d').drawImage(img,-ox/S2,-oy/S2,Dz/S2,Dz/S2,0,0,700,700);done(o.toDataURL('image/jpeg',0.9));return true}}],
-    onMount:w2=>{const cv=w2.querySelector('#fc_c'),cx=cv.getContext('2d'),zr=w2.querySelector('#fc_z');const draw=()=>{clamp();cx.setTransform(2,0,0,2,0,0);cx.clearRect(0,0,Dz,Dz);cx.drawImage(img,ox,oy,w*sc(),h*sc())};draw();
+    onMount:w2=>{w2.querySelector('[data-fcshape="full"]').onclick=()=>{TF.closeDlg();done('full')};const cv=w2.querySelector('#fc_c'),cx=cv.getContext('2d'),zr=w2.querySelector('#fc_z');const draw=()=>{clamp();cx.setTransform(2,0,0,2,0,0);cx.clearRect(0,0,Dz,Dz);cx.drawImage(img,ox,oy,w*sc(),h*sc())};draw();
       const zoomTo=(nz,px,py)=>{nz=Math.max(1,Math.min(4,nz));const S1=sc();const ix=(px-ox)/S1,iy=(py-oy)/S1;z=nz;const S2=sc();ox=px-ix*S2;oy=py-iy*S2;draw();zr.value=z};zr.addEventListener('input',()=>zoomTo(+zr.value,Dz/2,Dz/2));
       let st=null;cv.style.touchAction='none';cv.addEventListener('pointerdown',e=>{cv.setPointerCapture(e.pointerId);st={x:e.clientX,y:e.clientY,ox,oy}});cv.addEventListener('pointermove',e=>{if(!st)return;ox=st.ox+(e.clientX-st.x);oy=st.oy+(e.clientY-st.y);draw()});['pointerup','pointercancel'].forEach(k=>cv.addEventListener(k,()=>{st=null}));
       cv.addEventListener('wheel',e=>{e.preventDefault();const r=cv.getBoundingClientRect();zoomTo(z*(e.deltaY<0?1.1:0.9),e.clientX-r.left,e.clientY-r.top)},{passive:false})}})};img.src=src}
@@ -154,7 +154,8 @@ function fan(set,root,T,full){
     ks.forEach(k=>{const span=(e-s)*lv.get(k)/tot;const r0=R0+dd*RW,r1=r0+RW-6;const bi=d.br.get(k);const col=T.byDepth?T.br[dd%T.br.length]:T.br[(bi==null?0:bi)%T.br.length];
       const op=T.byDepth?1:Math.max(.5,1-dd*.1);arcs.push({d:arcP(r0,r1,a+0.003,a+span-0.003),fill:col,op});
       const mid=a+span/2,rm=(r0+r1)/2,len=span*rm;const p=P(k);
-      if(len>22){let deg=mid*180/Math.PI;const flip=Math.cos(mid)<0;const fs=Math.min(30,Math.max(14,len*0.55));const max=Math.max(3,Math.floor((RW-20)/(fs*0.56)));let nm=fitLab(label(p),labelNoSp(p),max);
+      if(len>22){let deg=mid*180/Math.PI;const flip=Math.cos(mid)<0;let fs=Math.min(30,Math.max(14,len*0.55));const room=RW-20,mw=(t,f)=>tw(t,f,{family:T.font,weight:700})||t.length*f*0.56;
+        /* ganze Namen: Schrift verkleinern, bevor gekürzt wird (höchstens auf 70%) */let nm=label(p);const w1=mw(nm,fs);if(w1>room){const f1=fs*room/w1;if(f1>=fs*0.7)fs=f1;else{const n2=labelNoSp(p),w2=mw(n2,fs);if(w2<=room)nm=n2;else{const f2=fs*room/w2;if(f2>=fs*0.7){fs=f2;nm=n2}else{fs=fs*0.7;nm=fitLab(n2,n2,Math.max(3,Math.floor(room/(fs*0.56))))}}}}
         labels.push({t:nm,tr:`rotate(${deg.toFixed(2)}) translate(${rm.toFixed(1)} 0)${flip?' rotate(180)':''}`,fs,light:op<0.75})}
       rec(k,a,a+span,dd+1);a+=span});};
   if(roots.length===1)rec(roots[0],a0,a1,0);else{const tot=roots.reduce((x,r)=>x+lv.get(r),0);let a=a0;roots.forEach(r=>{const sp=(a1-a0)*lv.get(r)/tot;rec(r,a,a+sp,0);a+=sp})}
@@ -177,7 +178,7 @@ function crown(set,root,T,A){
   const place=(id,s,e,dd,par)=>{const a=(s+e)/2,r=rr(dd);const [x,y]=pt(a,r);const p=P(id);const nm=lab(p);
     const tl=(e-s)*r*AR;let fs=Math.max(base*0.62,Math.min(base*1.75,base*(1.75-dd*0.17)));
     const wH=nm.length*fs*0.5+fs*1.3;let mode='h',deg=0,anchor='middle',txt=nm;
-    if(wH>tl*0.94){mode='r';fs=Math.max(base*0.5,Math.min(fs,tl*0.78,base*1.15));const room=(dd===depth?AR*0.3:(1-A.r0)/Math.max(1,depth-1)*AR*1.15);let max=Math.max(3,Math.floor(room/(fs*0.6)));if(nm.length>max){const fs2=room/(nm.length*0.6);if(fs2>=Math.max(base*0.6,fs*0.72)){fs=fs2;max=Math.max(3,Math.floor(room/(fs*0.6)))}}txt=fitLab(nm,lab(p,true),max);
+    if(wH>tl*0.94){mode='r';fs=Math.max(base*0.5,Math.min(fs,tl*0.78,base*1.15));const room=(dd===depth?AR*0.3:(1-A.r0)/Math.max(1,depth-1)*AR*1.15);let max=Math.max(3,Math.floor(room/(fs*0.6)));if(nm.length>max){const fs2=room/(nm.length*0.6);if(fs2>=Math.max(base*0.5,fs*0.62)){fs=fs2;max=Math.max(3,Math.floor(room/(fs*0.6)))}}txt=fitLab(nm,lab(p,true),max);
       deg=a*180/Math.PI;if(Math.cos(a)<0){deg+=180;anchor='end'}else anchor='start'}
     nodes.push({id,x,y,fs,mode,deg,anchor,t:txt,cls:meCls(id)});
     if(par){const [px,py]=par;const [qx,qy]=pt(a,Math.max(A.r0*0.4,rr(Math.max(1,dd-1))*(dd===1?0.4:1)));edges.push(`M${px.toFixed(1)} ${py.toFixed(1)}Q${qx.toFixed(1)} ${qy.toFixed(1)} ${x.toFixed(1)} ${y.toFixed(1)}`)}
@@ -189,7 +190,8 @@ function crown(set,root,T,A){
   // Vorfahren mit nur einem Kind: am Stamm und in den Wurzeln, der älteste ganz unten
   const below=H*0.975-cyT;chainTop.slice().reverse().forEach((id,i,arr)=>{const gap=below/(arr.length+0.35);trunk.push({id,x:cx,y:cyT+gap*(i+1),fs:Math.min(base*(1.9-i*0.08),gap/(bk?2:1.62)),cls:'old '+meCls(id)})});
   {const top=trunk.find(x=>!TF.epOf(x.id));const sib=top&&TF.coGroup?TF.coGroup(top.id).filter(x=>x!==top.id&&set.has(x)):[];
-    sib.slice(0,2).forEach((x,i)=>trunk.push({id:x,x:cx+(i%2?-1:1)*W*(bk?0.12:0.16),y:top.y,fs:top.fs*0.78,cls:'old sib '+meCls(x)}))}
+    const pw=(id,f)=>{const p=P(id);let t=label(p);if(T.roots&&yearsOf(p))t+='  '+yearsOf(p);return (tw(t,f,{family:T.font,weight:700})||t.length*f*0.56)+f*1.6};const w0=pw(top.id,top.fs);
+    sib.slice(0,2).forEach((x,i)=>{const f=top.fs*0.78,off=Math.max(W*(bk?0.12:0.16),(w0+pw(x,f))/2+f*0.8);trunk.push({id:x,x:cx+(i%2?-1:1)*off,y:top.y,fs:f,cls:'old sib '+meCls(x)})})}
   const minFs=Math.min(...nodes.map(n=>n.fs),base);
   return {kind:'crown',w:W,h:H,A,nodes,edges,trunk,fs:minFs,cx,cy};
 }
@@ -269,11 +271,19 @@ function contentSVG(C,T,photos){
   }else if(C.kind==='fan'){
     o+=`<g transform="translate(${C.cx} ${C.cy})">`+C.arcs.map(a=>`<path d="${a.d}" fill="${a.fill}" fill-opacity="${a.op}" stroke="${T.bg}" stroke-width="3"/>`).join('');
     o+=C.labels.map(l=>`<text transform="${l.tr}" text-anchor="middle" dominant-baseline="central" font-size="${l.fs.toFixed(1)}" font-weight="700" fill="${l.light&&T.bg!=='#141414'&&T.bg!=='#0F0F10'&&T.bg!=='#26211D'&&T.bg!=='#10291F'?T.ink:T.lbl}">${esc(l.t)}</text>`).join('');
-    let chainTxt='';if(C.chainTop.length){const top=C.chainTop[0],co=TF.coGroup&&!TF.epOf(top)?TF.coGroup(top).filter(x=>x!==top&&P(x)):[];const ct=[[top,...co].map(id=>label(P(id))).join(' · '),...C.chainTop.slice(1).map(id=>label(P(id)))].join('  ›  ');chainTxt=`<text y="${C.full?C.R0*0.55:-C.R0*0.62}" text-anchor="middle" font-size="${Math.min(30,C.R0*0.13)}" fill="${T.bg}" opacity="0.9">${esc(ct.length>48?ct.slice(-48):ct)}</text>`}
-    const rn=C.root==='*'?(TF.S.meta.village||''):label(P(C.root));
+    let chainTxt='';if(C.chainTop.length){const top=C.chainTop[0],co=TF.coGroup&&!TF.epOf(top)?TF.coGroup(top).filter(x=>x!==top&&P(x)):[];
+      /* nur Vornamen, auf bis zu drei Zeilen, immer ganz im Kreis */
+      const toks=[[top,...co].map(id=>(P(id)||{}).n||'').join(' · '),...C.chainTop.slice(1).map(id=>(P(id)||{}).n||'')];const Rr=C.R0-12,mw=(t,f)=>tw(t,f,{family:T.font,weight:600})||t.length*f*0.55;
+      const y0=C.full?C.R0*0.5:-C.R0*0.66,dir=C.full?1:-1;let fs=Math.min(30,C.R0*0.13),lines=[];
+      for(;fs>=11;fs-=1){lines=[];let cur='';let ok=true;const lh=fs*1.2;
+        const widthAt=k=>{const y=Math.abs(y0+dir*(C.full?k:2)*lh)+fs*0.6;return y>=Rr?0:2*Math.sqrt(Rr*Rr-y*y)*0.88};
+        for(const t of toks){const nx=cur?cur+'  ›  '+t:t;if(mw(nx,fs)<=widthAt(lines.length))cur=nx;else{if(cur)lines.push(cur);cur=t;if(mw(cur,fs)>widthAt(lines.length)){ok=false;break}}}
+        if(cur)lines.push(cur);if(ok&&lines.length<=3)break}
+      chainTxt=lines.map((l,k)=>`<text y="${(y0+dir*(C.full?k:lines.length-1-k)*fs*1.2).toFixed(1)}" text-anchor="middle" font-size="${fs.toFixed(1)}" font-weight="600" fill="${T.bg}" opacity="0.92">${esc(l)}</text>`).join('')}
+    const rn=C.root==='*'?(TF.S.meta.village||''):label(P(C.root));const rnF=(f,w)=>{const m=tw(rn,f,{family:T.tfont||T.font,weight:700})||rn.length*f*0.55;return m>w?f*w/m:f};
     if(C.full&&T.ring){const R=C.R+C.R*0.035,R2=C.R+C.R*0.07;o+=`<circle r="${R}" fill="none" stroke="#B8923A" stroke-width="${C.R*0.004}"/><circle r="${R2}" fill="none" stroke="#B8923A" stroke-width="${C.R*0.012}" stroke-dasharray="0 ${(C.R*0.03).toFixed(1)}" stroke-linecap="round"/>`;for(let k=0;k<24;k++){const an=k*Math.PI/12;const x=(R+R2)/2*Math.cos(an),y=(R+R2)/2*Math.sin(an),z=C.R*0.012;o+=`<path d="M${(x-z).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y-z).toFixed(1)}L${(x+z).toFixed(1)} ${y.toFixed(1)}L${x.toFixed(1)} ${(y+z).toFixed(1)}Z" fill="#7A1424" transform="rotate(${k*15} ${x.toFixed(1)} ${y.toFixed(1)})"/>`}}
-    o+=C.full?`<circle r="${C.R0-12}" fill="${T.acc}"/><text text-anchor="middle" dominant-baseline="central" font-size="${Math.min(56,C.R0*0.32)}" font-weight="700" fill="${T.bg}" font-family='${T.tfont}'>${esc(rn)}</text>`
-      :`<path d="M${-(C.R0-12)} 0A${C.R0-12} ${C.R0-12} 0 0 1 ${C.R0-12} 0Z" fill="${T.acc}"/><text y="${-C.R0*0.32}" text-anchor="middle" dominant-baseline="central" font-size="${Math.min(52,C.R0*0.26)}" font-weight="700" fill="${T.bg}" font-family='${T.tfont}'>${esc(rn)}</text>`;
+    o+=C.full?`<circle r="${C.R0-12}" fill="${T.acc}"/><text text-anchor="middle" dominant-baseline="central" font-size="${rnF(Math.min(56,C.R0*0.32),(C.R0-12)*1.7).toFixed(1)}" font-weight="700" fill="${T.bg}" font-family='${T.tfont}'>${esc(rn)}</text>`
+      :`<path d="M${-(C.R0-12)} 0A${C.R0-12} ${C.R0-12} 0 0 1 ${C.R0-12} 0Z" fill="${T.acc}"/><text y="${-C.R0*0.32}" text-anchor="middle" dominant-baseline="central" font-size="${rnF(Math.min(52,C.R0*0.26),(C.R0-12)*1.6).toFixed(1)}" font-weight="700" fill="${T.bg}" font-family='${T.tfont}'>${esc(rn)}</text>`;
     o+=chainTxt;
     o+='</g>';
   }else if(C.kind==='gens'){
@@ -298,7 +308,7 @@ function build(photos={}){FANCAP=null;
     const fss=[...R.svg.matchAll(/font-size:([\d.]+)px/g)].map(m=>+m[1]).filter(x=>x>0);
     ringIds=R.ids||[];if(!rr&&R.root){const up=TF.chain(R.root).slice(1).reverse();if(up.length){const top=up[0];const co=TF.coGroup?TF.coGroup(top).filter(x=>x!==top&&P(x)):[];elders=[top,...co,...up.slice(1)];const nm=x=>(P(x)||{}).n||'';
       const line=[[top,...co].map(nm).join(' · '),...up.slice(1).map(nm),nm(R.root)].join(' → ');var eldTxt=line}}
-    C={kind:'ring',w:R.vb[2],h:R.vb[3]+(elders.length?70:0),fs:fss.length?Math.min(...fss):6,raw:`<g transform="translate(${-R.vb[0]} ${-R.vb[1]})">${R.svg}</g>`+(elders.length?`<text x="${R.vb[2]/2}" y="${R.vb[3]+46}" text-anchor="middle" font-size="26" font-weight="700" fill="${R.ink||T.ink||'#2A1A12'}">${TF.esc(eldTxt)}</text>`:'')}}
+    C={kind:'ring',w:R.vb[2],h:R.vb[3]+(elders.length?70:0),fs:fss.length?Math.min(...fss):6,raw:`<g transform="translate(${-R.vb[0]} ${-R.vb[1]})">${R.svg}</g>`+(elders.length?`<text x="${R.vb[2]/2}" y="${R.vb[3]+46}" text-anchor="middle" font-size="26" font-weight="700" fill="${T.ink||R.ink||'#2A1A12'}">${TF.esc(eldTxt)}</text>`:'')}}
   else if(O.lay==='crown')C=crown(set,root,T,ART[T.art]||ART.oak);else if(O.lay==='h'||O.lay==='v'||O.lay==='u')C=tidy(O.lay,set,roots,T);else if(O.lay==='fan')C=fan(set,root,T,false);else if(O.lay==='sun')C=fan(set,root,T,true);else if(O.lay==='gens')C=gens(set,T);else C=listL(set,root,T,ratio);
   if(O.bare){const bw=Math.round(C.w),bh=Math.round(C.h);let sv=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${bw}" height="${bh}" viewBox="0 0 ${bw} ${bh}" font-family='${T.font}'>`;if(EMB&&FONTCSS)sv+=`<defs><style>${FONTCSS}</style></defs>`;
     sv+=`<rect width="${bw}" height="${bh}" fill="${T.bg}"/>${contentSVG(C,T,photos)}</svg>`;return {svg:sv,W:bw,H:bh,s:1,pt:(C.fs||26)*0.75,n:set.size}}
@@ -308,14 +318,14 @@ function build(photos={}){FANCAP=null;
   const drawn=ringIds?[...new Set([...ringIds,...elders])]:[...set];const counted=drawn.filter(id=>P(id)&&okF(id));
   const n=counted.length;const genCount=new Set(counted.map(id=>d.gen.get(id))).size;
   const sp=(O.scope==='from'||O.scope==='line')&&P(O.from)?P(O.from):null;
-  const sub=O.sub||`${sp?TF.L5('Nga ','Ab ','From ','À partir de ','Da ')+TF.fullName(sp)+' · ':TF.S.meta.village?(fam?fam+' · ':'')+TF.L5('Fshati ','Dorf ','Village of ','Village de ','Villaggio di ')+TF.S.meta.village+' · ':''}${TF.t('n_people',n).replace(/^(\d+) /,n+' ')} · ${genCount} ${TF.L5('breza','Generationen','generations','générations','generazioni')}`;
+  const sub=O.sub||`${sp?TF.L5('Nga ','Ab ','From ','À partir de ','Da ')+TF.fullName(sp)+' · ':TF.S.meta.village?(fam?fam+' · ':'')+TF.L5('Fshati ','Dorf ','Village of ','Village de ','Villaggio di ')+TF.S.meta.village+' · ':''}${TF.t('n_people',n).replace(/^(\d+) /,n+' ')} · ${genCount} ${genCount===1?TF.L5('brez','Generation','generation','génération','generazione'):TF.L5('breza','Generationen','generations','générations','generazioni')}`;
   const dt=new Date();const months=t('months');const foot=(O.foot||'')+(O.showDate?((O.foot?'  ·  ':'')+dt.getDate()+'. '+months[dt.getMonth()]+' '+dt.getFullYear()):'');
   if(!W){const pad=Math.max(C.w,C.h)*0.08+200;W=Math.round(C.w+pad*2);H=Math.round(C.h+pad*2+Math.max(W*0.12,360))}
   const m=Math.round(Math.min(W,H)*0.06);const hasHead=O.photoPos==='head'&&famPhoto;
   let headH=Math.round(Math.min(W,H)*(hasHead?0.2:0.13));
   /* Titel einpassen: erst auf zwei Zeilen umbrechen, dann kleiner; immer mit Abstand zum Rahmen */
   const tsz0=Math.round(Math.min(W,H)*0.052);const ttl0=T.caps?title.toUpperCase():title;const tSz0=T.caps?Math.round(tsz0*0.78):tsz0;const tLS=T.caps?tsz0*0.08:0;
-  const side=m*1.15+W*0.025;const tMax0=hasHead?W-(m*1.15+headH*0.84+10+W*0.03)-side:W-2*side;
+  const side=m*1.15+W*0.025;const fullPh=hasHead&&famShape==='full'&&!famHead,phH=headH*0.84,phW=fullPh?Math.min(W*0.4,phH*famAR):phH;const tMax0=hasHead?W-(m*1.15+phW+10+W*0.03)-side:W-2*side;
   const TF_=fitLines(ttl0,tMax0,tSz0,{family:T.tfont,weight:700,italic:!!T.italic,ls:tLS,ratio:tLS/tSz0});
   if(TF_.lines.length>1)headH+=Math.round(TF_.size*1.08);const footH=Math.round(Math.min(W,H)*0.045);
   const ax=m*1.15,ay=m*1.1+headH,aw=W-ax*2,ah=H-ay-m*1.1-footH;
@@ -328,7 +338,8 @@ function build(photos={}){FANCAP=null;
   if(famPhoto&&O.photoPos==='bg')svg+=`<image href="${famPhoto}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" opacity="0.14"/>`;
   svg+=frameSVG(T,W,H,m);
   let tx=W/2,anchor='middle';
-  if(hasHead){const r=headH*0.42;const cx=ax+r+10,cy=m*1.1+headH*0.45;svg+=`<clipPath id="fp"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${famHead||famPhoto}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}" clip-path="url(#fp)" preserveAspectRatio="xMidYMid slice"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.acc}" stroke-width="${W*0.003}"/>`;tx=cx+r+W*0.03;anchor='start'}
+  if(hasHead&&fullPh){const x0=ax+10,y0=m*1.1+headH*0.45-phH/2,rr=phH*0.12;svg+=`<clipPath id="fp"><rect x="${x0}" y="${y0}" width="${phW}" height="${phH}" rx="${rr}"/></clipPath><image href="${famPhoto}" x="${x0}" y="${y0}" width="${phW}" height="${phH}" clip-path="url(#fp)" preserveAspectRatio="xMidYMid slice"/><rect x="${x0}" y="${y0}" width="${phW}" height="${phH}" rx="${rr}" fill="none" stroke="${T.acc}" stroke-width="${W*0.003}"/>`;tx=x0+phW+W*0.03;anchor='start'}
+  else if(hasHead){const r=headH*0.42;const cx=ax+r+10,cy=m*1.1+headH*0.45;svg+=`<clipPath id="fp"><circle cx="${cx}" cy="${cy}" r="${r}"/></clipPath><image href="${famHead||famPhoto}" x="${cx-r}" y="${cy-r}" width="${r*2}" height="${r*2}" clip-path="url(#fp)" preserveAspectRatio="xMidYMid slice"/><circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${T.acc}" stroke-width="${W*0.003}"/>`;tx=cx+r+W*0.03;anchor='start'}
   const tl=TF_.lines,tS=TF_.size,tLH=tS*1.08;const base=hasHead?m*1.1+headH*0.42:m*1.1+(headH-(tl.length-1)*tLH)*0.42;
   tl.forEach((l,i)=>{svg+=`<text x="${tx}" y="${(base+i*tLH).toFixed(1)}" text-anchor="${anchor}" font-size="${tS}" font-weight="700"${T.caps?` letter-spacing="${(tS*TF_.ratio).toFixed(1)}"`:''}${T.italic?' font-style="italic"':''} fill="${T.ink}" font-family='${T.tfont}'>${esc(l)}</text>`});
   const tEnd=base+(tl.length-1)*tLH;const k=tS/(T.caps?Math.round(tsz*0.78):tsz);
@@ -368,7 +379,7 @@ async function exportAs(kind,btn){if(TF.shareChoice&&TF.S.canWrite&&!window.TF_O
   }catch(e){TF.toast(t('dlFail'))}
   btn.disabled=false;btn.innerHTML=old};
   return mode==='share'&&TF.withShare?TF.withShare(run):run()}
-window.TF_poster={build,raster,O,TPL,FMT,LAY,setPhoto:p=>{famPhoto=p;famHead=null}};
+window.TF_poster={build,raster,O,TPL,FMT,LAY,setPhoto:p=>{famPhoto=p;famHead=null;try{const i=new Image();i.onload=()=>{famAR=i.width/i.height||1;famShape=famAR>1.15?'full':'round'};i.src=p}catch(x){}}};
 
 /* ---------- Seite ---------- */
 const save=()=>TF.LS.set('poster',{...O});
@@ -437,7 +448,7 @@ function preview(){clearTimeout(pvT);stVis();pvT=setTimeout(()=>{const box=$('#p
   const rd=$('#pvread'),bg=$('#pvbig');if(rd){const lv=digital?'':b.pt>=7?'ok':b.pt>=5?'mid':'bad';rd.hidden=!lv;rd.className='pvread '+lv;
     rd.textContent=lv==='ok'?TF.L5('Emrat lexohen mirë','Gut lesbar','Easy to read','Bien lisible','Ben leggibile'):lv==='mid'?TF.L5('Emrat lexohen me vështirësi','Knapp lesbar','Barely readable','Tout juste lisible','Appena leggibile'):TF.L5('Emrat janë shumë të vegjël','Zu klein','Too small','Trop petit','Troppo piccolo');
     const nx=BIG[O.fmt];if(bg){bg.hidden=!(lv&&lv!=='ok'&&nx);bg.onclick=()=>{O.fmt=nx;save();document.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x.dataset.fmt===nx));preview()}}}
-  $('#pvinfo').innerHTML=`${esc(b.n)} ${esc(TF.L5('anëtarë','Personen','people','personnes','persone'))} · ${(()=>{const sc=Math.min(1,Math.sqrt(rasterMax()/(b.W*b.H)));return Math.round(b.W*sc)+'×'+Math.round(b.H*sc)})()} px`+(digital?` · ${esc(t('po_screen'))}`:` · ${esc(t('po_font'))}: <b class="${small?'warn':''}">${b.pt.toFixed(1)} pt</b>${small?' · '+esc(t('po_small')):''}`)+(FANCAP&&FANCAP.hidden?`<br><span class="warn">${esc(TF.L5(`Vetëm ${FANCAP.cap} brezat e para, që çdo emër të ketë vend (${FANCAP.hidden} nuk duken).`,`Nur die ersten ${FANCAP.cap} Generationen, damit jeder Name Platz hat (${FANCAP.hidden} nicht sichtbar).`,`Only the first ${FANCAP.cap} generations, so every name fits (${FANCAP.hidden} not shown).`))}</span> <button type="button" class="btn line sm" id="pv_list">${esc(TF.L5('Të gjithë emrat si listë','Alle Namen als Liste','All names as a list'))}</button>`:'');const pl=$('#pv_list');if(pl)pl.onclick=()=>{O.lay='list';try{save()}catch(e){}TF.renderView(false)}},60)}
+  $('#pvinfo').innerHTML=`${esc(b.n)} ${esc(b.n===1?TF.L5('anëtar','Person','person','personne','persona'):TF.L5('anëtarë','Personen','people','personnes','persone'))} · ${(()=>{const sc=Math.min(1,Math.sqrt(rasterMax()/(b.W*b.H)));return Math.round(b.W*sc)+'×'+Math.round(b.H*sc)})()} px`+(digital?` · ${esc(t('po_screen'))}`:` · ${esc(t('po_font'))}: <b class="${small?'warn':''}">${b.pt.toFixed(1)} pt</b>${small?' · '+esc(t('po_small')):''}`)+(FANCAP&&FANCAP.hidden?`<br><span class="warn">${esc(TF.L5(`Vetëm ${FANCAP.cap} brezat e para, që çdo emër të ketë vend (${FANCAP.hidden} nuk duken).`,`Nur die ersten ${FANCAP.cap} Generationen, damit jeder Name Platz hat (${FANCAP.hidden} nicht sichtbar).`,`Only the first ${FANCAP.cap} generations, so every name fits (${FANCAP.hidden} not shown).`))}</span> <button type="button" class="btn line sm" id="pv_list">${esc(TF.L5('Të gjithë emrat si listë','Alle Namen als Liste','All names as a list'))}</button>`:'');const pl=$('#pv_list');if(pl)pl.onclick=()=>{O.lay='list';try{save()}catch(e){}TF.renderView(false)}},60)}
 const $=s=>document.querySelector(s);
 TF.RV.posteri=()=>{const g=TF.guard();if(g)return g;return ctl()};
 TF.RV.posteri_after=v=>{
@@ -465,8 +476,9 @@ TF.RV.posteri_after=v=>{
   v.querySelector('#po_edge').onchange=e=>{O.edge=e.target.value;save();preview()};
   [['po_ttl','title'],['po_sub','sub'],['po_foot','foot']].forEach(([id,k])=>v.querySelector('#'+id).addEventListener('input',e=>{O[k]=e.target.value;save();preview()}));
   v.querySelector('#po_pick')?.addEventListener('click',()=>TF.pickPerson({title:t('po_start'),onPick:id=>{O.from=id;if(O.scope!=='line')O.scope='from';re()}}));
-  v.querySelector('#po_ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=async()=>{try{const img=await createImageBitmap(f);const m=1600,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);famPhoto=c.toDataURL('image/jpeg',0.88)}catch(x){famPhoto=fr.result}famHead=null;if(O.photoPos==='none')O.photoPos='head';re();if(O.photoPos==='head')setTimeout(()=>cropDlg(famPhoto,d=>{famHead=d;re()}),80)};fr.readAsDataURL(f)};
-  v.querySelector('#po_crop')?.addEventListener('click',()=>{if(famPhoto)cropDlg(famPhoto,d=>{famHead=d;re()})});
+  const setHead=d=>{if(d==='full'){famShape='full';famHead=null}else{famShape='round';famHead=d}re()};
+  v.querySelector('#po_ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=async()=>{try{const img=await createImageBitmap(f);const m=1600,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);famPhoto=c.toDataURL('image/jpeg',0.88)}catch(x){famPhoto=fr.result}famHead=null;try{const im2=new Image();im2.onload=()=>{famAR=im2.width/im2.height||1;famShape=famAR>1.15?'full':'round';if(O.photoPos==='none')O.photoPos='head';re();if(O.photoPos==='head'&&famShape==='round')setTimeout(()=>cropDlg(famPhoto,setHead),80)};im2.src=famPhoto}catch(x){re()}};fr.readAsDataURL(f)};
+  v.querySelector('#po_crop')?.addEventListener('click',()=>{if(famPhoto)cropDlg(famPhoto,setHead)});
   v.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>exportAs(b.dataset.ex,b));
   if(!TF.S.dl)v.querySelectorAll('[data-ex]').forEach(b=>b.title=t('dlFail'));
   preview();

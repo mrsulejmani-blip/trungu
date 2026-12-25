@@ -29,8 +29,12 @@ function famStats(){const all=[...S.P.values()];const live=all.filter(p=>TF.aliv
   const cnt=f=>{const m=new Map(),adult=new Set();all.forEach(p=>{const v=String(p[f]||'').trim();if(!v)return;m.set(v,(m.get(v)||0)+1);if(!isKid(p))adult.add(v)});
     let other=0;const out=[];for(const [k,n] of m){if(adult.has(k))out.push([k,n]);else other+=n}out.sort((a,b)=>b[1]-a[1]);return {list:out,other}};
   const pl=cnt('pl'),res=cnt('res');
+  /* Geburtsorte pro Generation, nur Summen; Orte, die nur bei Kindern vorkommen, zählen als «andere» */
+  const plA=new Set();all.forEach(p=>{const v=String(p.pl||'').replace(/\s*\(.*?\)\s*/g,'').trim();if(v&&!isKid(p))plA.add(v)});const pg=new Map();
+  all.forEach(p=>{const v=String(p.pl||'').replace(/\s*\(.*?\)\s*/g,'').trim();if(!v)return;const g=TF.D.gen.get(p.id)||1;const k=plA.has(v)?v:'__other';if(!pg.has(g))pg.set(g,new Map());const m=pg.get(g);m.set(k,(m.get(k)||0)+1)});
+  const plGen=[...pg.entries()].sort((a,b)=>a[0]-b[0]).map(([g,m])=>[g,[...m.entries()]]);
   return {groups:G,avg:ages.length?Math.round(ages.reduce((a,b)=>a+b,0)/ages.length):0,nAges:ages.length,kids:all.filter(isKid).length,
-    pl:pl.list,plOther:pl.other,res:res.list,resOther:res.other,plMiss:all.filter(p=>!String(p.pl||'').trim()).length,resMiss:all.filter(p=>!String(p.res||'').trim()).length,living:live.length}}
+    pl:pl.list,plOther:pl.other,plGen,res:res.list,resOther:res.other,plMiss:all.filter(p=>!String(p.pl||'').trim()).length,resMiss:all.filter(p=>!String(p.res||'').trim()).length,living:live.length}}
 function familyData(full){
   const persons=[...S.P.values()].map(p=>{const q={...p};delete q.tel;delete q.ph;delete q.hid;delete q.src;
     if(!full&&isKid(p)){const k={hid:true,n:'Fëmijë'};KEEP.forEach(f=>{if(q[f]!==undefined&&q[f]!=='')k[f]=q[f]});return k}
