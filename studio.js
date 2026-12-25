@@ -357,10 +357,12 @@ function build(photos={}){FANCAP=null;
 }
 
 /* ---------- Export ---------- */
-async function raster(type){const ph=await blobPhotos();await prepEmbed();EMB=true;let b;try{b=build(ph)}finally{EMB=false}const img=new Image();const url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
+async function raster(type){const ph=await blobPhotos();await prepEmbed();EMB=true;let b;try{b=build(ph)}finally{EMB=false}const img=new Image();let url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));
+  const load=u=>new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('svg'));img.src=u});
+  try{await load(url)}catch(e){/* manche Handys laden das Bild mit eingebetteten Schriften nicht: ohne Schriften nochmals */URL.revokeObjectURL(url);b=build(ph);url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));await load(url)}
   const draw=max=>{const sc=Math.min(1,Math.sqrt(max/(b.W*b.H)));const c=document.createElement('canvas');c.width=Math.round(b.W*sc);c.height=Math.round(b.H*sc);const x=c.getContext('2d');if(!x)return null;x.fillStyle=(TPL[O.tpl]||TPL.pema).bg;x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
     /* leeres Bild? (Gerät zu schwach): Mitte prüfen */try{const d=x.getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;if(d[3]===0)return null}catch(e){}return c};
-  let c=rasterMax()>16e6?draw(rasterMax()):null;if(!c)c=draw(16e6);URL.revokeObjectURL(url);if(!c)throw new Error('canvas');
+  let c=rasterMax()>16e6?draw(rasterMax()):null;if(!c)c=draw(16e6);if(!c)c=draw(8e6);if(!c)c=draw(4e6);URL.revokeObjectURL(url);if(!c)throw new Error('canvas');
   return {canvas:c,b}}
 const rasterMax=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?16e6:4e7;
 let jsPDFp=null;
@@ -373,7 +375,7 @@ async function exportAs(kind,btn){if(TF.shareChoice&&TF.S.canWrite&&!window.TF_O
   const old=btn.innerHTML;btn.disabled=true;btn.textContent=t('po_wait');
   try{
     if(kind==='svg'){const ph=await blobPhotos();await prepEmbed();EMB=true;let sv;try{sv=build(ph).svg}finally{EMB=false}await TF.saveFile(fnameX('svg'),sv)}
-    else if(kind==='png'||kind==='jpg'){const {canvas}=await raster();const blob=await new Promise(r=>canvas.toBlob(r,kind==='png'?'image/png':'image/jpeg',0.92));if(!blob)throw new Error('blob');await TF.saveFile(fnameX(kind),blob)}
+    else if(kind==='png'||kind==='jpg'){const {canvas}=await raster();const ty=kind==='png'?'image/png':'image/jpeg';let blob=await new Promise(r=>canvas.toBlob(r,ty,0.92));if(!blob){const d=canvas.toDataURL(ty,0.92);if(d.length>30)blob=await (await fetch(d)).blob()}if(!blob)throw new Error('blob');await TF.saveFile(fnameX(kind),blob)}
     else if(kind==='pdf'){const [{canvas,b},lib]=await Promise.all([raster(),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];
       const doc=new lib.jsPDF({orientation:mm[0]>mm[1]?'l':'p',unit:'mm',format:[mm[0],mm[1]]});doc.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,mm[0],mm[1]);
       await TF.saveFile(fnameX('pdf'),doc.output('blob'))}
@@ -386,7 +388,7 @@ async function exportAs(kind,btn){if(TF.shareChoice&&TF.S.canWrite&&!window.TF_O
       const k=72/25.4,pc=doc.internal.getCurrentPageInfo().pageContext;pc.trimBox={bottomLeftX:3*k,bottomLeftY:3*k,topRightX:(pw-3)*k,topRightY:(ph-3)*k};pc.bleedBox={bottomLeftX:0,bottomLeftY:0,topRightX:pw*k,topRightY:ph*k};
       await TF.saveFile(fnameX('pdf').replace(/\.pdf$/i,' - '+TF.L5('shtypshkronja','Druckerei','print shop')+'.pdf'),doc.output('blob'))}
     TF.confetti();
-  }catch(e){TF.toast(t('dlFail'))}
+  }catch(e){console.error('export',e);TF.toast(t('dlFail')+(e&&e.message?' ('+String(e.message).slice(0,24)+')':''))}
   btn.disabled=false;btn.innerHTML=old};
   return mode==='share'&&TF.withShare?TF.withShare(run):run()}
 window.TF_poster={build,raster,O,TPL,FMT,LAY,setPhoto:p=>{famPhoto=p;famHead=null;try{const i=new Image();i.onload=()=>{famAR=i.width/i.height||1;famShape=famAR>1.15?'full':'round'};i.src=p}catch(x){}}};
