@@ -5,7 +5,7 @@
 const TF=window.TF;const {S,P,t,esc,ico}=TF;
 const TXT=['fonts.css','app.css','views.css','theme.css','i18n.js','i18n_x.js','convert.js','app.js','studio.js','booktext.js','book.js','extra.js','fixes.js','send.js','offline.js'];
 const BIN=['art/poster_oak.jpg','art/tree_gold_hero.jpg','art/poster_gold.jpg','art/poster_ink.jpg','art/poster_aquarel.jpg','art/thumb_oak.jpg','art/thumb_gold.jpg','art/thumb_ink.jpg','art/thumb_aquarel.jpg','art/wm_ink.png','art/cover_oak.jpg','art/cover_gold.jpg','art/halil_color.jpg','art/halil_sepia.jpg','art/jeton.jpg',
-  'fonts/CormorantGaramond_500Medium.sub.ttf','fonts/CormorantGaramond_700Bold.sub.ttf','fonts/CormorantGaramond_500Medium_Italic.sub.ttf','fonts/Inter_400Regular.sub.ttf','fonts/Inter_600SemiBold.sub.ttf','vendor/jspdf.umd.min.js'];
+  'fonts/CormorantGaramond_500Medium.sub.ttf','fonts/CormorantGaramond_700Bold.sub.ttf','fonts/CormorantGaramond_500Medium_Italic.sub.ttf','fonts/Inter_400Regular.sub.ttf','fonts/Inter_600SemiBold.sub.ttf','vendor/jspdf.umd.min.js','vendor/three.min.js','art/map_world.jpg','art/map_eu.jpg','art/map_loc.jpg'];
 const toData=async u=>{let r=null;for(let i=0;i<3;i++){try{r=await fetch(u);if(r.ok||r.status<500)break}catch(e){r=null}await new Promise(ok=>setTimeout(ok,400*(i+1)))}if(!r||r.status>=500)throw new Error('net:'+u);if(!r.ok)throw new Error(u);const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})};
 const dstr=()=>{const d=new Date();return `${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`};
 
@@ -34,7 +34,7 @@ function famStats(){const all=[...S.P.values()];const live=all.filter(p=>TF.aliv
   all.forEach(p=>{const v=String(p.pl||'').replace(/\s*\(.*?\)\s*/g,'').trim();if(!v)return;const g=TF.D.gen.get(p.id)||1;const k=plA.has(v)?v:'__other';if(!pg.has(g))pg.set(g,new Map());const m=pg.get(g);m.set(k,(m.get(k)||0)+1)});
   const plGen=[...pg.entries()].sort((a,b)=>a[0]-b[0]).map(([g,m])=>[g,[...m.entries()]]);
   return {groups:G,avg:ages.length?Math.round(ages.reduce((a,b)=>a+b,0)/ages.length):0,nAges:ages.length,kids:all.filter(isKid).length,
-    pl:pl.list,plOther:pl.other,plGen,res:res.list,resOther:res.other,plMiss:all.filter(p=>!String(p.pl||'').trim()).length,resMiss:all.filter(p=>!String(p.res||'').trim()).length,living:live.length}}
+    pl:pl.list,plOther:pl.other,plGen,film:TF.filmStats?TF.filmStats(isKid):null,res:res.list,resOther:res.other,plMiss:all.filter(p=>!String(p.pl||'').trim()).length,resMiss:all.filter(p=>!String(p.res||'').trim()).length,living:live.length}}
 function familyData(full){
   const persons=[...S.P.values()].map(p=>{const q={...p};delete q.tel;delete q.ph;delete q.hid;delete q.src;
     if(!full&&isKid(p)){const k={hid:true,n:'Fëmijë'};KEEP.forEach(f=>{if(q[f]!==undefined&&q[f]!=='')k[f]=q[f]});return k}

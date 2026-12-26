@@ -951,82 +951,201 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
     const main=`<svg class="udmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L3('Harta e udhëtimit të familjes','Karte der Reise der Familie','Map of the family journey'))}">${st}<rect width="${W}" height="${H}" fill="#dce8ec" opacity=".55"/>${outline()}${cl}${arcs}${dots}${labels(lab,F.n)}<rect x="${bx-10}" y="${by-10}" width="20" height="20" fill="none" stroke="#c9a457" stroke-width="2"/>
       ${mob?'':`<line x1="${bx+10}" y1="${by-10}" x2="590" y2="366" stroke="#c9a457" stroke-width="1.5" stroke-dasharray="4 4"/>${lupe(400,350,590,16)}`}</svg>`;
     return main+(mob?`<svg class="udmap udlupe" viewBox="0 0 400 380" role="img" aria-label="${esc(L3('Lupa: rreth Kumanovës','Lupe: um Kumanovo','Zoom: around Kumanovo'))}">${st}${lupe(400,380,0,0).replace('rx="14"','rx="0"')}</svg>`:'')}
-  /* ---------- kleiner Film (Canvas) ---------- */
-  const DISP={};
-  function makeFilm(d){const gs=[...d.gens.keys()].sort((a,b)=>a-b);const shots=[];
-    for(const g of gs){const m=d.gens.get(g);const pts=[];let tot=0;for(const [k,n] of m){tot+=n;let gkey=gk(k);if(!gkey)continue;const al=FILM_ALIAS[gkey];if(al){gkey=al;DISP[gkey]=DISP[gkey]||'Zvicër'}else DISP[gkey]=DISP[gkey]||k;pts.push([gkey,n])}
-      const cs=pts.map(([k])=>GEO[k]).concat([GEO._home]);const la=cs.map(c=>c[0]),lo=cs.map(c=>c[1]);const span=Math.max(Math.max(...lo)-Math.min(...lo),(Math.max(...la)-Math.min(...la))*1.6);
-      const top=[...m.entries()].sort((a,b)=>b[1]-a[1])[0];
-      shots.push({g,pts,tot,all:[...TF.D.gen.entries()].filter(([id,gg])=>gg===g&&P(id)&&!P(id).hid).length||tot,places:m.size,cam:{la:(Math.max(...la)+Math.min(...la))/2,lo:(Math.max(...lo)+Math.min(...lo))/2,w:Math.max(1.1,span*1.5)},top:top?top[0]:''})}
-    return {gs,shots,t0:0,pause:0,tp:0,i:0,lights:[],cnt:new Map(),cam:{la:42.19,lo:21.62,w:1},raf:0,end:false}}
-  const SEG=3600;
-  /* Personen der Generation und bekannte Geburtsorte getrennt nennen, damit die Zahl zum Buch passt */
-  function filmSentence(sh){const k=sh.tot,a=Math.max(sh.all||0,k),t=sh.top?show(sh.top):'',g=sh.g;
-    const pa=L3(a===1?'1 person':a+' persona',a===1?'1 Person':a+' Personen',a===1?'1 person':a+' people');
-    if(t&&k===a&&sh.places===1)return L3(`Brezi ${g}: ${pa}, ${a===1?'i lindur':'të lindur'} në ${t}.`,`Generation ${g}: ${pa}, geboren in ${t}.`,`Generation ${g}: ${pa}, born in ${t}.`);
-    if(!k||!t)return L3(`Brezi ${g}: ${pa}.`,`Generation ${g}: ${pa}.`,`Generation ${g}: ${pa}.`);
-    const where=k===1?L3(', në ',', in ',', in '):sh.places===1?L3(', të gjitha në ',', alle in ',', all in '):L3(', shumica në ',', die meisten in ',', most in ');
-    return L3(`Brezi ${g}: ${pa}. ${k} ${k===1?'vendlindje e njohur':'vendlindje të njohura'}${where}${t}.`,`Generation ${g}: ${pa}. ${k} ${k===1?'Geburtsort':'Geburtsorte'} bekannt${where}${t}.`,`Generation ${g}: ${pa}. ${k} ${k===1?'birthplace':'birthplaces'} known${where}${t}.`)}
-  /* Karte so hoch, dass Satz, Karte, «Pause» und «Film schliessen» zusammen zu sehen sind */
-  function filmFit(){const cv=document.getElementById('udcv');if(!cv)return;const tb=document.getElementById('tabs');const tr=tb&&getComputedStyle(tb).display!=='none'?tb.getBoundingClientRect():null;
-    let bot=tr&&tr.height&&tr.top>innerHeight*.5?tr.top:innerHeight;const fx=document.getElementById('fxg');if(fx&&fx.offsetParent&&getComputedStyle(fx).display!=='none'){const fr=fx.getBoundingClientRect();if(fr.height&&fr.top>innerHeight*.5)bot=Math.min(bot,fr.top)}const hd=document.querySelector('header.top');const top=hd?Math.max(0,hd.getBoundingClientRect().bottom):0;
-    const cap=document.getElementById('udcap'),pb=document.querySelector('[data-udpause]');const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
-    const h=(bot-top)/z-(cap?cap.offsetHeight:60)-(pb?pb.offsetHeight:44)-44;cv.style.height=Math.round(Math.max(180,Math.min(520,h)))+'px'}
-  function filmStart(d){filmStop();film=makeFilm(d);if(RM()){filmEnd();return}film.t0=performance.now();film.raf=requestAnimationFrame(filmTick)}
+  /* ---------- Film in 3D: echte Erdkugel, nahe Kamera über dem Dorf, Lichtbögen zu jedem Ort (Geburts-, Wohn- und Heiratsort).
+     three.js liegt in vendor/, die Karten in art/, darum läuft der Film auch ohne Internet. Keine Namen im Programm: Texte für besondere
+     Momente kommen aus den Daten (Feld fm bei der Person). ---------- */
+  Object.assign(GEO,{'kumanovë':[42.132,21.714],'sllupçan':[42.17,21.627],'llojan':[42.233,21.665],'vaksincë':[42.206,21.663],'miratoc':[42.258,21.665],'bushtran':[42.345,21.7],
+    'ramanli':[42.16,21.58],'rramanli':[42.16,21.58],'runicë':[42.215,21.555],'llopat':[42.158,21.676],'tërnavë':[42.276,21.656],'stanciq':[42.455,21.735],'hotel':[42.045,21.79],'orkoc':[42.075,21.845],
+    'likovë':[42.17,21.566],'sopot':[42.215,21.745],'kukajt':[42.11,21.6],'lubishtë':[42.355,21.42],'buhiç':[42.33,21.64],'izvor':[42.204,21.578],'somolic':[42.47,21.77],'dobrosin':[42.47,21.69],
+    'glazhnjan':[42.265,21.565],'bukuroc':[42.385,21.625],'zlakuçan':[42.24,21.6],'zhunicë':[42.255,21.735],'bellanoc':[42.42,21.8],'konçul':[42.512,21.715],'gushinc':[42.228,21.533],
+    'nakushtak':[42.115,21.685],'orizare':[42.205,21.556],'zhabiç':[42.17,21.85],'relanoc':[42.3,21.7],'bugarin':[42.38,21.66],'gerali':[42.3,21.6],'koreç':[42.4,21.72],'kokte':[42.42,21.65],
+    'preshevë':[42.309,21.649],'gjilan':[42.463,21.469],'turqi':[41.01,28.98],'stamboll':[41.01,28.98],'inegjol':[40.078,29.513],'çikmerhe':[41.02,28.58],'çekmexhe':[41.02,28.58],'bursa':[40.19,29.06],'izmit':[40.77,29.92],
+    'zvicër':[46.948,7.447],'zvicerr':[46.948,7.447],'zürich':[47.377,8.54],'cyrih':[47.377,8.54],'dübendorf':[47.397,8.618],'glarus':[47.04,9.068],'chur':[46.85,9.532],'domatems':[46.835,9.451],
+    'basel':[47.56,7.59],'gjermani':[50.11,8.68],'vjenë':[48.208,16.373],'wien':[48.208,16.373],'austri':[48.208,16.373],'milano':[45.464,9.19],'itali':[45.464,9.19],'sllovenia':[46.056,14.506],'micigan':[42.73,-84.55]});
+  /* Orte, die die Familie kennt, auch wenn sie noch bei keiner Person stehen (ohne Zahl) */
+  const EXTRA=[['gjilan','Gjilan'],['bursa','Bursa'],['izmit','İzmit'],['milano','Milano'],['sllovenia',()=>L3('Slloveni','Slowenien','Slovenia')],['micigan',()=>L3('Miçigan (SHBA)','Michigan (USA)','Michigan (USA)')]];
+  const TRK=new Set(['turqi','stamboll','inegjol','çikmerhe','çekmexhe','bursa','izmit']);
+  const D3=Math.PI/180,ROM=['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII'];
+  const gd=(a,b)=>{const p1=a[0]*D3,p2=b[0]*D3,dl=(b[1]-a[1])*D3;return Math.acos(Math.min(1,Math.sin(p1)*Math.sin(p2)+Math.cos(p1)*Math.cos(p2)*Math.cos(dl)))};
+  const isLoc=k=>gd(GEO[k],GEO._home)<0.03;
+  const parts=s=>String(s||'').replace(/\(.*?\)/g,'').split(',').map(x=>x.trim()).filter(Boolean);
+  /* pro Generation: Personen und Orte (jede Person zählt pro Ort einmal); kid(p) = Person nur als «Fëmijë» zeigen */
+  function filmGens(kid){const gens=new Map(),adult=new Set(),nm={};
+    for(const p of S.P.values()){if(p.hid)continue;const g=TF.D.gen.get(p.id)||1;if(!gens.has(g))gens.set(g,new Map([['__n',0]]));const m=gens.get(g);m.set('__n',m.get('__n')+1);
+      const skip=p.fm&&p.fm.to?gk(p.fm.to):'';const ks=new Set();for(const f of ['pl','res','vm'])parts(p[f]).forEach(x=>{const k=gk(x);if(k&&k!=='_home'&&k!==skip){ks.add(k);nm[k]=nm[k]||x}});
+      ks.forEach(k=>{m.set(k,(m.get(k)||0)+1);if(!kid||!kid(p))adult.add(k)})}
+    if(kid)for(const [,m] of gens)for(const k of [...m.keys()])if(k!=='__n'&&!adult.has(k))m.delete(k);
+    return {gens,nm}}
+  /* für die Familien-Version: nur Summen */
+  TF.filmStats=kid=>{const {gens,nm}=filmGens(kid);return {gens:[...gens.entries()].sort((a,b)=>a[0]-b[0]).map(([g,m])=>[g,[...m.entries()]]),nm}};
+  function fdata(){const st=window.TF_DATA&&window.TF_DATA.stats;let gens,nm;
+    if(st&&st.film&&Array.isArray(st.film.gens)){gens=new Map(st.film.gens.map(([g,l])=>[+g,new Map(l)]));nm=st.film.nm||{}}else ({gens,nm}=filmGens(null));
+    const mom=[];for(const p of S.P.values())if(p.fm&&p.fm.to&&gk(p.fm.to))mom.push({g:TF.D.gen.get(p.id)||1,fm:p.fm,k:gk(p.fm.to)});
+    const yr=new Map();for(const p of S.P.values()){const y=+(p.by||(p.bd?String(p.bd).slice(0,4):0));if(!y)continue;const g=TF.D.gen.get(p.id)||1;const r=yr.get(g)||[y,y];yr.set(g,[Math.min(r[0],y),Math.max(r[1],y)])}
+    return {gens,nm,mom,yr}}
+  const dname=(k,nm)=>{if(k==='_home')return (S.meta&&S.meta.village)||'';if(k==='turqi'||k==='stamboll')return L3('Stamboll','Istanbul','Istanbul');const e=EXTRA.find(x=>x[0]===k);if(e)return typeof e[1]==='function'?e[1]():e[1];return show(nm[k]||k)};
+  function chapters(d){const gs=[...d.gens.keys()].sort((a,b)=>a-b),out=[];
+    for(const g of gs){const m=d.gens.get(g),n=m.get('__n')||0,dest=[...m.entries()].filter(([k])=>k!=='__n').sort((a,b)=>b[1]-a[1]),mom=d.mom.filter(x=>x.g===g);
+      const last=out[out.length-1];if(last&&!last.d.length&&!last.mom.length&&!dest.length&&!mom.length){last.g1=g;last.n+=n;continue}
+      out.push({g0:g,g1:g,n,d:dest,mom})}
+    /* bekannte Orte ohne Eintrag: Türkei dort, wo die Türkei zum ersten Mal vorkommt, sonst am Schluss */
+    const have=new Set();out.forEach(c=>c.d.forEach(([k])=>have.add(k)));const firstTr=out.find(c=>c.d.some(([k])=>TRK.has(k)))||out[out.length-1];
+    for(const [k] of EXTRA)if(!have.has(k)&&GEO[k]&&out.length)(TRK.has(k)?firstTr:out[out.length-1]).d.push([k,0]);
+    out.forEach(c=>{const ys=[];for(let g=c.g0;g<=c.g1;g++)if(d.yr.get(g))ys.push(...d.yr.get(g));c.y=ys.length?Math.min(...ys)+' – '+(c===out[out.length-1]?L3('sot','heute','today'):Math.max(...ys)):'';
+      c.t=L3('Brezi','Generation','Generation')+' '+(c.g0===c.g1?ROM[c.g0]||c.g0:(ROM[c.g0]||c.g0)+' – '+(ROM[c.g1]||c.g1))});
+    return out}
+  function chSentence(c,i,all){const v=(S.meta&&S.meta.village)||L3('fshati','das Dorf','the village');const far=c.d.filter(([k])=>!isLoc(k)),loc=c.d.filter(([k])=>isLoc(k));
+    if(!c.d.length)return L3(`Gjithë familja jeton në ${v}.`,`Die ganze Familie lebt in ${v}.`,`The whole family lives in ${v}.`);
+    if(i===all.length-1)return L3('Fëmijët rriten larg, rrënjët mbeten.','Die Kinder wachsen in der Ferne auf, die Wurzeln bleiben.','The children grow up far away, the roots remain.');
+    if(far.length){const cs=[];far.forEach(([k])=>{const c2=TRK.has(k)?L3('Turqi','die Türkei','Turkey'):['zvicër','zvicerr','zürich','cyrih','dübendorf','glarus','chur','domatems','basel'].includes(k)?L3('Zvicër','die Schweiz','Switzerland'):dname(k,film.nm);if(!cs.includes(c2))cs.push(c2)});
+      const l=cs.slice(0,4),s=l.length>1?l.slice(0,-1).join(', ')+L3(' e ',' und ',' and ')+l[l.length-1]:l[0];return L3(`Rruga çon deri në ${s}.`,`Der Weg führt bis nach ${s}.`,`The path leads as far as ${s}.`)}
+    return loc.length?L3('Vajzat martohen dhe familja shtrihet në fshatrat përreth.','Die Töchter heiraten, die Familie breitet sich in den Dörfern aus.','Daughters marry and the family spreads to the villages around.'):''}
+  /* ---- Bühne (einmal gebaut, für jede Leinwand ein eigener Renderer) ---- */
+  let E3=null,E3p=null;
+  const loadScript=src=>new Promise((ok,no)=>{const s=document.createElement('script');s.src=src;s.onload=ok;s.onerror=no;document.head.appendChild(s)});
+  const loadImg=src=>new Promise((ok,no)=>{const i=new Image();i.onload=()=>ok(i);i.onerror=no;i.src=src});
+  function stage(){if(E3)return Promise.resolve(E3);if(E3p)return E3p;const AS=window.TF_AS||(x=>x);
+    E3p=(async()=>{if(!window.THREE)await loadScript(AS('vendor/three.min.js'));const T=window.THREE;
+      const [iw,ie,il]=await Promise.all(['art/map_world.jpg','art/map_eu.jpg','art/map_loc.jpg'].map(u=>loadImg(AS(u))));
+      const scene=new T.Scene();
+      const tex=(img,fade)=>{let src=img;if(fade){const c=document.createElement('canvas');c.width=img.width;c.height=img.height;const g=c.getContext('2d');g.drawImage(img,0,0);g.globalCompositeOperation='destination-in';
+          for(const hz of [1,0]){const W=c.width,H=c.height,gr=hz?g.createLinearGradient(0,0,W,0):g.createLinearGradient(0,0,0,H);gr.addColorStop(0,'rgba(0,0,0,0)');gr.addColorStop(fade,'#000');gr.addColorStop(1-fade,'#000');gr.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=gr;g.fillRect(0,0,W,H)}src=c}
+        const t=new T.Texture(src);t.needsUpdate=true;if('colorSpace' in t)t.colorSpace='srgb';else t.encoding=T.sRGBEncoding;t.anisotropy=8;return t};
+      const patch=(t,lo0,lo1,la0,la1,r,ord)=>{const g=new T.SphereGeometry(r,Math.max(12,Math.round((lo1-lo0)*3)),Math.max(12,Math.round((la1-la0)*3)),(lo0+180)*D3,(lo1-lo0)*D3,(90-la1)*D3,(la1-la0)*D3);
+        const m=new T.Mesh(g,new T.MeshStandardMaterial({map:t,roughness:.92,metalness:0,transparent:ord>0,depthWrite:ord===0}));m.renderOrder=ord;scene.add(m)};
+      patch(tex(iw,0),-180,180,-90,90,1,0);patch(tex(ie,.03),-10,42,34,58,1.00002,1);patch(tex(il,.06),20.6,22.8,41.6,43.2,1.00004,2);
+      scene.add(new T.HemisphereLight(0xeef4ff,0x3a4a30,.5));const sun=new T.DirectionalLight(0xfff1d8,.62);scene.add(sun);
+      const atm=new T.Mesh(new T.SphereGeometry(1.06,64,48),new T.ShaderMaterial({uniforms:{a:{value:0}},vertexShader:'varying vec3 n;void main(){n=normalize(normalMatrix*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+        fragmentShader:'uniform float a;varying vec3 n;void main(){float i=pow(max(0.,.72-dot(n,vec3(0,0,1.))),2.2);gl_FragColor=vec4(.35,.62,1.,1.)*i*a;}',side:T.BackSide,blending:T.AdditiveBlending,transparent:true,depthWrite:false}));scene.add(atm);
+      {const n=1800,p=new Float32Array(n*3);let s=3;const r=()=>(s=(s*16807)%2147483647)/2147483647;for(let i=0;i<n;i++){const u=r()*2-1,tt=r()*6.283,q=Math.sqrt(1-u*u);p.set([q*Math.cos(tt)*120,u*120,q*Math.sin(tt)*120],i*3)}
+        const g=new T.BufferGeometry();g.setAttribute('position',new T.BufferAttribute(p,3));scene.add(new T.Points(g,new T.PointsMaterial({color:0xffffff,size:1.3,sizeAttenuation:false,transparent:true,opacity:.75})))}
+      const glow=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),gr=g.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,'rgba(255,255,255,1)');gr.addColorStop(.25,'rgba(255,240,200,.85)');gr.addColorStop(1,'rgba(255,200,100,0)');g.fillStyle=gr;g.fillRect(0,0,64,64);const t=new T.Texture(c);t.needsUpdate=true;return t})();
+      const cam=new T.PerspectiveCamera(40,1,.001,300);
+      return E3={T,scene,sun,atm,glow,cam,ren:null,cv:null,dyn:new T.Group()}})();
+    E3p.catch(()=>{E3p=null});return E3p}
+  const v3=(T,la,lo,r)=>{const ph=(lo+180)*D3,th=(90-la)*D3;return new T.Vector3(-r*Math.cos(ph)*Math.sin(th),r*Math.cos(th),r*Math.sin(ph)*Math.sin(th))};
+  function label(T,txt,col){const c=document.createElement('canvas'),g=c.getContext('2d'),fs=54,f=`600 ${fs}px Inter,system-ui,sans-serif`;g.font=f;const W=Math.ceil(g.measureText(txt).width)+36;c.width=W;c.height=Math.round(fs*1.5);
+    g.font=f;g.textBaseline='middle';g.lineJoin='round';g.lineWidth=11;g.strokeStyle='rgba(2,8,18,.88)';g.strokeText(txt,18,c.height/2);g.fillStyle=col;g.fillText(txt,18,c.height/2);const t=new T.Texture(c);t.needsUpdate=true;return {t,a:W/c.height}}
+  /* Ablauf eines Films: Kamera-Punkte, Bögen, Orte. Alles hängt nur von der Zeit ab, darum gehen Springen und Pause ohne Fehler */
+  function build(d){const {T,scene,glow}=E3;scene.remove(E3.dyn);E3.dyn.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map&&o.material.map!==glow)o.material.map.dispose();o.material.dispose()}});
+    const dyn=E3.dyn=new T.Group();scene.add(dyn);const H=GEO._home,CH=chapters(d);
+    const LOCAL={la:H[0]+.075,lo:H[1]+.04,d:.026,ti:46,he:0},INTRO={la:H[0],lo:H[1],d:.010,ti:62,he:-35};
+    const frame=(keys,ti)=>{const pts=keys.map(k=>GEO[k]).concat([H]);let la=0,lo=0;pts.forEach(p=>{la+=p[0];lo+=p[1]});la/=pts.length;lo/=pts.length;let sp=0;pts.forEach(p=>sp=Math.max(sp,gd(p,[la,lo])));return {la:la-sp*12/(1+sp*8),lo,d:Math.min(3.2,sp*2.7+.05),ti,he:0}};
+    const KEYS=[{t:0,...INTRO}],EV=[],MOM=[];let t=5200;KEYS.push({t,...LOCAL});
+    CH.forEach((c,i)=>{c.t0=t;
+      for(const m of c.mom){const F=frame([m.k],24);KEYS.push({t:t+400,...LOCAL});KEYS.push({t:t+2600,...F});MOM.push({k:m.k,fm:m.fm,t0:t+1500,dur:4200,ch:i});KEYS.push({t:t+8600,...F});KEYS.push({t:t+10400,...LOCAL});t+=10400}
+      const loc=c.d.filter(x=>isLoc(x[0])),far=c.d.filter(x=>!isLoc(x[0]));let e;
+      if(!c.d.length)e=t+3400;else{const st=Math.min(240,2400/Math.max(1,loc.length));loc.forEach((x,j)=>EV.push({k:x[0],n:x[1],t0:t+600+j*st,dur:1300,ch:i}));e=t+600+loc.length*st+1400}
+      KEYS.push({t:e,...LOCAL});
+      if(far.length){const lastC=i===CH.length-1,F=frame(far.map(x=>x[0]),26);KEYS.push({t:e+2000,...F});far.forEach((x,j)=>EV.push({k:x[0],n:x[1],t0:e+900+j*330,dur:2300,ch:i}));e+=900+far.length*330+2700;KEYS.push({t:e,...F});if(!lastC){KEYS.push({t:e+1800,...LOCAL});e+=1800}}
+      c.t1=e;t=e});
+    const farAll=Object.keys(GEO).filter(k=>EV.some(e=>e.k===k)&&!isLoc(k));const ALL=frame(farAll.length?farAll:['_home'],20);KEYS.push({t:t+2600,...ALL});
+    /* Orte: Säule, Ring, Punkt, Name */
+    const FIN={};EV.forEach(e=>FIN[e.k]=(FIN[e.k]||0)+e.n);const N={},UP=new T.Vector3(0,1,0);
+    const node=k=>{if(N[k])return N[k];const P=GEO[k],home=k==='_home',loc=home||isLoc(k),sc=loc?1:11,pos=v3(T,P[0],P[1],1.00006),col=home?0xff5a5a:0xffc96e;
+      const grp=new T.Group();grp.position.copy(pos);grp.quaternion.setFromUnitVectors(UP,pos.clone().normalize());dyn.add(grp);const add=m=>{m.depthWrite=false;m.transparent=true;return m};
+      const pil=new T.Mesh(new T.CylinderGeometry(.00009*sc,.00009*sc,1,10,1,true).translate(0,.5,0),add(new T.MeshBasicMaterial({color:col,opacity:0,blending:T.AdditiveBlending})));pil.scale.y=1e-6;grp.add(pil);
+      const ring=new T.Mesh(new T.RingGeometry(.82,1,48).rotateX(-Math.PI/2),add(new T.MeshBasicMaterial({color:col,opacity:0,blending:T.AdditiveBlending,side:T.DoubleSide})));grp.add(ring);
+      const dot=new T.Sprite(add(new T.SpriteMaterial({map:glow,color:col,opacity:0,depthTest:false,blending:T.AdditiveBlending,sizeAttenuation:false})));dot.renderOrder=9;dot.position.copy(pos);dyn.add(dot);
+      const lab=new T.Sprite(add(new T.SpriteMaterial({opacity:0,depthTest:false,sizeAttenuation:false})));lab.renderOrder=10;lab.center.set(-.07,-.05);lab.position.copy(pos);dyn.add(lab);
+      let near=false;if(!loc)for(const j in FIN)if(j!==k&&!isLoc(j)&&gd(GEO[j],P)<.012&&FIN[j]>(FIN[k]||0))near=true;
+      return N[k]={k,loc,pil,ring,dot,lab,home,shown:null,asp:1,h:0,near,arr:Infinity}};
+    const arc=(k,pale)=>{const A=H,B=GEO[k],a=gd(A,B),Hh=a*.3+.0007,pts=[];for(let i=0;i<=64;i++){const s=i/64,p1=A[0]*D3,l1=A[1]*D3,p2=B[0]*D3,l2=B[1]*D3;
+        /* Grosskreis */const x1=Math.cos(p1)*Math.cos(l1),y1=Math.cos(p1)*Math.sin(l1),z1=Math.sin(p1),x2=Math.cos(p2)*Math.cos(l2),y2=Math.cos(p2)*Math.sin(l2),z2=Math.sin(p2);
+        const sa=Math.sin(a)||1e-9,f1=a?Math.sin((1-s)*a)/sa:1-s,f2=a?Math.sin(s*a)/sa:s,x=f1*x1+f2*x2,y=f1*y1+f2*y2,z=f1*z1+f2*z2;
+        pts.push(v3(T,Math.atan2(z,Math.hypot(x,y))/D3,Math.atan2(y,x)/D3,1.00006+Math.sin(Math.PI*s)*Hh))}
+      const cu=new T.CatmullRomCurve3(pts),rr=.0001+a*.0035,col=pale?0xcfe4ff:0xffc66b,mk=(r,o)=>{const m=new T.Mesh(new T.TubeGeometry(cu,120,r,6),new T.MeshBasicMaterial({color:col,transparent:true,opacity:o,blending:T.AdditiveBlending,depthWrite:false}));m.renderOrder=5;m.visible=false;dyn.add(m);return m};
+      const head=new T.Sprite(new T.SpriteMaterial({map:glow,color:pale?0xe8f2ff:0xfff0c8,transparent:true,depthTest:false,blending:T.AdditiveBlending,sizeAttenuation:false}));head.renderOrder=8;head.visible=false;dyn.add(head);
+      return {cu,core:mk(rr,.95),glow:mk(rr*(a<.03?2:2.6),.2),head}};
+    EV.forEach(e=>{e.a=arc(e.k);const n=node(e.k);n.arr=Math.min(n.arr,e.t0+e.dur)});MOM.forEach(m=>m.a=arc(m.k,true));
+    const HN=node('_home');HN.arr=0;
+    return {CH,KEYS,EV,MOM,N,HN,TEND:t,TOTAL:t+5200,nm:d.nm}}
+  const ease3=s=>.5-.5*Math.cos(Math.PI*s);
+  function camAt(f,t){const {T,cam,sun}=E3,K=f.KEYS;let k=0;while(k<K.length-2&&t>K[k+1].t)k++;const A=K[k],B=K[k+1],s=ease3(Math.min(1,Math.max(0,(t-A.t)/Math.max(1,B.t-A.t)))),L=(x,y)=>x+(y-x)*s;
+    const d=Math.exp(L(Math.log(A.d),Math.log(B.d)))*(1+.025*Math.sin(t/5200)),ti=L(A.ti,B.ti),he=L(A.he,B.he)+Math.sin(t/7000)*7,Tg=v3(T,L(A.la,B.la),L(A.lo,B.lo),1),up=Tg.clone().normalize();
+    const no=new T.Vector3(0,1,0).sub(up.clone().multiplyScalar(up.y)).normalize(),ea=new T.Vector3().crossVectors(no,up),fw=no.clone().multiplyScalar(Math.cos(he*D3)).addScaledVector(ea,Math.sin(he*D3));
+    cam.position.copy(Tg).addScaledVector(up,d*Math.cos(ti*D3)).addScaledVector(fw,-d*Math.sin(ti*D3));cam.up.copy(fw);cam.lookAt(Tg);
+    cam.near=Math.max((cam.position.length()-1)*.25,2e-5);cam.updateProjectionMatrix();sun.position.copy(cam.position).addScaledVector(up,.5).addScaledVector(ea,-.4);return d}
+  function setLab(n,txt){if(n.shown===txt)return;n.shown=txt;const L=label(E3.T,txt,n.home?'#ffffff':'#fff1cf');if(n.lab.material.map)n.lab.material.map.dispose();n.lab.material.map=L.t;n.lab.material.needsUpdate=true;n.asp=L.a}
+  /* ein Bild zum Zeitpunkt t */
+  function render3(f,t){const {ren,cv,cam,scene,atm}=E3;if(!ren||!cv)return;const w=cv.clientWidth,h=cv.clientHeight;if(!w||!h)return;const sz=ren.getSize(new E3.T.Vector2());if(sz.x!==w||sz.y!==h){ren.setSize(w,h,false);cam.aspect=w/h}
+    const vd=camAt(f,t);atm.material.uniforms.a.value=Math.min(1,Math.max(0,(vd-.15)/.5));const pulse=(t%1500)/1500,cnt={};
+    const arcAt=(a,p,act,base)=>{if(p<=0){a.core.visible=a.glow.visible=a.head.visible=false;return}const q=Math.min(1,p),k=Math.floor(ease3(q)*120)*36;a.core.visible=a.glow.visible=true;a.core.geometry.setDrawRange(0,k);a.glow.geometry.setDrawRange(0,k);
+      a.core.material.opacity=act?.8*base:.28*base;a.glow.material.opacity=act?.15*base:.05*base;if(q<1){a.head.visible=true;a.head.position.copy(a.cu.getPoint(ease3(q)));a.head.scale.setScalar(.026)}else a.head.visible=false};
+    f.EV.forEach(e=>{const p=(t-e.t0)/e.dur;arcAt(e.a,p,t<f.CH[e.ch].t1,1);if(p>=1)cnt[e.k]=(cnt[e.k]||0)+e.n});
+    /* der Weg ohne Rückkehr: ein blasses Licht, das vor dem Ziel verlischt */
+    f.MOM.forEach(m=>{const p=(t-m.t0)/m.dur;if(p<=0){arcAt(m.a,0);return}const q=Math.min(.82,p),fade=p<1?1:Math.max(0,1-(p-1)*1.2);arcAt(m.a,q,true,fade*(.55+.45*Math.max(0,1-p/.82)));if(fade<=0)m.a.core.visible=m.a.glow.visible=false;m.a.head.visible=p<.82;m.a.head.material.opacity=Math.max(0,1-p/.82)});
+    for(const k in f.N){const n=f.N[k];if(n.home)continue;const c=cnt[k]||0,on=t>=n.arr;
+      if(!on){n.dot.material.opacity=n.lab.material.opacity=n.pil.material.opacity=n.ring.material.opacity=0;continue}
+      setLab(n,dname(k,f.nm)+(c?'  '+c:''));const since=t-n.arr,hT=(n.loc?.0011:.011)+(n.loc?.0008:.006)*Math.sqrt(c);n.h+=(hT-n.h)*.08;n.pil.scale.y=Math.max(n.h,1e-6);n.pil.material.opacity=.55;
+      n.ring.scale.setScalar((n.loc?.0016:.018)*(.4+pulse*1.6));n.ring.material.opacity=.55*(1-pulse);n.dot.material.opacity=1;n.dot.scale.setScalar(.016+(since<600?.02*(1-since/600):0));
+      const persist=n.loc?c>=4:!n.near,tr=Math.max(0,1-Math.max(0,since-1300)/500),far=n.loc?1-Math.min(1,Math.max(0,(vd-.1)/.08)):Math.min(1,Math.max(0,(vd-.08)/.1));
+      n.lab.material.opacity=Math.min(1,since/350)*(persist?1:tr)*far;const ls=Math.min(.034,.03*Math.max(.8,520/h));n.lab.scale.set(ls*n.asp,ls,1)}
+    const HN=f.HN;setLab(HN,dname('_home',f.nm));HN.dot.material.opacity=1;HN.dot.scale.setScalar(.022+(.5+.5*Math.sin(t/330))*.008);HN.pil.material.opacity=.7;HN.pil.scale.y=.0035;HN.ring.material.opacity=.6*(1-pulse);HN.ring.scale.setScalar(.0022*(.4+pulse*1.6));
+    HN.lab.material.opacity=1-Math.min(1,Math.max(0,(vd-.25)/.2))*.6;const hs=Math.min(.038,.034*Math.max(.8,520/h));HN.lab.scale.set(hs*HN.asp,hs,1);
+    /* Namen dürfen sich nicht überdecken: zuerst das Dorf, dann die grössten Orte, dann die neuesten */
+    const box=[],ph=h*1.374,list=Object.values(f.N).filter(n=>n.lab.material.opacity>.02).sort((a,b)=>(b.home-a.home)||((cnt[b.k]||0)-(cnt[a.k]||0))||(b.arr-a.arr)),v=new E3.T.Vector3();
+    for(const n of list){v.copy(n.lab.position).project(cam);if(v.z>1){n.lab.material.opacity=0;continue}const x=(v.x+1)/2*w,y=(1-v.y)/2*h,hh=n.lab.scale.y*ph,ww=hh*n.asp,x0=x+ww*.07,y0=y-hh*1.05;
+      if(box.some(b=>x0<b[2]&&x0+ww>b[0]&&y0<b[3]&&y0+hh>b[1]))n.lab.material.opacity=0;else box.push([x0,y0,x0+ww,y0+hh])}
+    ren.render(scene,cam)}
+  /* Text über dem Bild: Titel, Jahre, Zähler, besonderer Moment */
+  function overlay(f,t){const q=id=>document.getElementById(id),op=(el,v)=>{if(el)el.style.opacity=Math.max(0,Math.min(1,v)).toFixed(3)};
+    const it=q('udi'),tt=q('udt'),nb=q('udnb'),mo=q('udm');if(!tt)return;
+    op(it,t<5200?Math.min(1,t/900)*Math.min(1,(4800-t)/700):0);
+    const ci=f.CH.findIndex(c=>t>=c.t0&&t<c.t1);
+    if(ci>=0){const c=f.CH[ci],a=Math.min(1,(t-c.t0)/500)*Math.min(1,(c.t1-t)/400),base=f.CH.slice(0,ci).reduce((s,x)=>s+x.n,0);
+      tt.firstChild.textContent=c.t;tt.lastChild.textContent=c.y;op(tt,a);q('udn').firstChild.textContent=Math.round(base+c.n*Math.min(1,(t-c.t0)/((c.t1-c.t0)*.7)));
+      q('udn').lastChild.textContent=L3('persona deri tani','Personen bis jetzt','people so far');op(nb,1)}
+    else if(t>=f.TEND){op(tt,0);const tot=f.CH.reduce((s,x)=>s+x.n,0),pl=new Set(f.EV.map(e=>e.k)).size+1;q('udn').firstChild.textContent=tot;
+      q('udn').lastChild.textContent=L3(`persona · ${f.CH[f.CH.length-1].g1} breza · ${pl} vende`,`Personen · ${f.CH[f.CH.length-1].g1} Generationen · ${pl} Orte`,`people · ${f.CH[f.CH.length-1].g1} generations · ${pl} places`);op(nb,1)}
+    else op(nb,0);
+    const m=f.MOM.find(x=>t>=x.t0-300&&t<x.t0+x.dur+3600);
+    if(m&&mo){const lang=(TF.lang||'sq'),txt=m.fm[lang]||m.fm.sq||'';if(mo.dataset.k!==m.k+txt){mo.dataset.k=m.k+txt;mo.innerHTML=(m.fm.y?`<b>${esc(m.fm.y)}</b>`:'')+`<span>${esc(txt)}</span>`}
+      op(mo,Math.min(1,(t-m.t0+300)/1200)*Math.min(1,(m.t0+m.dur+3600-t)/900))}else op(mo,0)}
+  /* Satz unter dem Titel (im Kopf über dem Film) */
+  function curCh(){if(!film||!film.f)return -1;return film.f.CH.findIndex(c=>film.t>=c.t0&&film.t<c.t1)}
+  function filmStart(){filmStop();const d=fdata();film={f:null,t0:performance.now(),t:0,pause:0,raf:0,end:false,nm:d.nm,loading:true};filmUi();
+    stage().then(()=>{if(!film)return;film.f=build(d);film.nm=d.nm;film.loading=false;bind();filmUi();film.t0=performance.now();if(RM()){film.t=film.f.TOTAL;film.end=true;frame3();filmUi();return}film.raf=requestAnimationFrame(tick)})
+      .catch(()=>{if(film){film.loading=false;film.err=true;filmUi()}})}
+  function bind(){const cv=document.getElementById('udcv');if(!cv||!E3)return false;if(E3.cv!==cv){if(E3.ren){try{E3.ren.dispose()}catch(e){}}const T=E3.T;
+      try{E3.ren=new T.WebGLRenderer({canvas:cv,antialias:true});}catch(e){E3.ren=null;if(film){film.err=true;filmUi()}return false}
+      E3.ren.setPixelRatio(Math.min(devicePixelRatio||1,2));if('outputColorSpace' in E3.ren)E3.ren.outputColorSpace='srgb';else E3.ren.outputEncoding=T.sRGBEncoding;E3.ren.toneMapping=T.NoToneMapping;E3.cv=cv}return true}
+  function frame3(){if(!film||!film.f)return;if(!bind())return;render3(film.f,film.t);overlay(film.f,film.t)}
+  function tick(now){if(!film)return;if(S.view!=='udhetimi'||!document.getElementById('udcv')){filmStop();film=null;return}
+    if(!film.pause){const prev=curCh();film.t=now-film.t0;if(film.t>=film.f.TOTAL){film.t=film.f.TOTAL;film.end=true;frame3();filmStop();filmUi();return}if(curCh()!==prev)filmUi()}
+    frame3();film.raf=requestAnimationFrame(tick)}
   function filmStop(){if(film&&film.raf)cancelAnimationFrame(film.raf);if(film)film.raf=0}
-  function filmEnd(){if(!film)return;film.end=true;film.cnt=new Map();for(const sh of film.shots)for(const [k,n] of sh.pts)film.cnt.set(k,(film.cnt.get(k)||0)+n);film.cam={la:44.2,lo:18.5,w:27};film.lights=[];filmStop();filmDraw();filmUi()}
-  function filmJump(i){if(!film)return;film.cnt=new Map();for(const sh of film.shots.slice(0,i))for(const [k,n] of sh.pts)film.cnt.set(k,(film.cnt.get(k)||0)+n);film.lights=[];film.end=false;film.i=i;film.started=0;film.camFrom=null;film.t0=performance.now()-i*SEG;film.pause=0;film.cam={...film.shots[i].cam};if(!film.raf&&!RM())film.raf=requestAnimationFrame(filmTick);if(RM()){for(const [k,n] of film.shots[i].pts)film.cnt.set(k,(film.cnt.get(k)||0)+n);filmDraw()}filmUi()}
-  function filmTick(now){if(!film)return;if(S.view!=='udhetimi'||!document.getElementById('udcv')){filmStop();film=null;return}
-    if(film.pause){film.raf=requestAnimationFrame(filmTick);return}
-    const t=Math.max(film.i*SEG,now-film.t0),i=Math.min(film.shots.length,Math.floor(t/SEG));
-    if(i>=film.shots.length){const e=t-film.shots.length*SEG;const k=Math.min(1,e/1600);const a=film.camFrom||(film.camFrom={...film.cam});film.cam=lerpCam(a,{la:44.2,lo:18.5,w:27},ease(k));filmStep(now);filmDraw();if(k>=1&&!film.lights.length){film.end=true;filmStop();filmUi();return}film.raf=requestAnimationFrame(filmTick);return}
-    if(i!==film.i||!film.started){film.started=1;if(i!==film.i){film.i=i;filmUi()}else filmUi();film.camFrom={...film.cam};const sh=film.shots[i];
-      /* pro Geburt ein Licht, gestaffelt; sehr viele werden zusammengefasst */
-      const tot=sh.pts.reduce((a,[,n])=>a+n,0),per=tot>90?Math.ceil(tot/90):1;let j=0;for(const [k,n] of sh.pts){for(let q=0;q<n;q+=per){film.lights.push({k,w:Math.min(per,n-q),t:now+700+((j++)/Math.max(1,Math.ceil(tot/per)))*1900,d:950})}}}
-    const sh=film.shots[i],e=t-i*SEG;film.cam=lerpCam(film.camFrom,sh.cam,ease(Math.min(1,e/800)));filmStep(now);filmDraw();film.raf=requestAnimationFrame(filmTick)}
-  const ease=k=>k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2;
-  const lerpCam=(a,b,k)=>({la:a.la+(b.la-a.la)*k,lo:a.lo+(b.lo-a.lo)*k,w:Math.exp(Math.log(a.w)+(Math.log(b.w)-Math.log(a.w))*k)});
-  function filmStep(now){film.lights=film.lights.filter(l=>{if(now>=l.t+l.d){film.cnt.set(l.k,(film.cnt.get(l.k)||0)+l.w);return false}return true});film.now=now}
-  function filmDraw(){const cv=document.getElementById('udcv');if(!cv||!film)return;const dpr=Math.min(2,devicePixelRatio||1),cw=cv.clientWidth,ch=cv.clientHeight;if(cv.width!==Math.round(cw*dpr)||cv.height!==Math.round(ch*dpr)){cv.width=Math.round(cw*dpr);cv.height=Math.round(ch*dpr)}
-    const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);const cam=film.cam,co=Math.cos(cam.la*Math.PI/180),k=cw/(cam.w*co);
-    const pr=([la,lo])=>[cw/2+(lo-cam.lo)*k*co,ch/2-(la-cam.la)*k];
-    const g=c.createLinearGradient(0,0,0,ch);g.addColorStop(0,'#1a1014');g.addColorStop(1,'#120a0c');c.fillStyle=g;c.fillRect(0,0,cw,ch);
-    c.lineJoin='round';for(const o of RINGS){c.beginPath();for(const r of o.r){r.forEach((p,j)=>{const [x,y]=pr(p);j?c.lineTo(x,y):c.moveTo(x,y)});c.closePath()}c.fillStyle=o.c==='mk'?'#3a2224':o.c==='ch'||o.c==='tr'||o.c==='de'?'#33201f':'#28181a';c.fill();c.strokeStyle='rgba(201,164,87,.35)';c.lineWidth=1;c.stroke()}
-    const home=pr(GEO._home),now=film.now||performance.now();
-    /* Lichter im Bogen */
-    for(const l of film.lights){const p=(now-l.t)/l.d;if(p<0)continue;const [x1,y1]=pr(GEO[l.k]);const mx=(home[0]+x1)/2,my=Math.min(home[1],y1)-Math.max(30,Math.hypot(x1-home[0],y1-home[1])*.35);const u=ease(Math.min(1,p));
-      const x=(1-u)*(1-u)*home[0]+2*(1-u)*u*mx+u*u*x1,y=(1-u)*(1-u)*home[1]+2*(1-u)*u*my+u*u*y1;const r=3+Math.min(4,l.w);
-      const gl=c.createRadialGradient(x,y,0,x,y,r*4);gl.addColorStop(0,'rgba(255,226,150,.95)');gl.addColorStop(1,'rgba(255,200,90,0)');c.fillStyle=gl;c.beginPath();c.arc(x,y,r*4,0,7);c.fill()}
-    /* Orte mit Zahlen */
-    c.textAlign='center';const fs=Math.max(13,Math.min(16,cw/30));c.font=`700 ${fs}px Inter,sans-serif`;const placed=[];
-    const ks=[...film.cnt.entries()].sort((a,b)=>b[1]-a[1]);
-    for(const [kk,n] of ks){const [x,y]=pr(GEO[kk]);if(x<-40||x>cw+40||y<-40||y>ch+40)continue;const r=Math.min(26,4+Math.sqrt(n)*2.4);
-      const gl=c.createRadialGradient(x,y,0,x,y,r*2.2);gl.addColorStop(0,'rgba(240,200,110,.9)');gl.addColorStop(.5,'rgba(201,164,87,.35)');gl.addColorStop(1,'rgba(201,164,87,0)');c.fillStyle=gl;c.beginPath();c.arc(x,y,r*2.2,0,7);c.fill();
-      c.fillStyle='#f6d98e';c.beginPath();c.arc(x,y,Math.max(3,r*.45),0,7);c.fill();
-      const t=(kk==='_home'?String((S.meta&&S.meta.village)||''):show(DISP[kk]||kk))+' · '+n;const w=c.measureText(t).width;let ly=y-r-8;
-      const hit=()=>placed.some(b=>Math.abs(b[0]-x)<(b[2]+w)/2+6&&Math.abs(b[1]-ly)<fs*1.15);if(hit()){ly=y+r+fs+4;if(hit())continue}placed.push([x,ly,w]);
-      const lx=Math.min(cw-w/2-6,Math.max(w/2+6,x));c.lineWidth=4;c.strokeStyle='rgba(18,10,12,.85)';c.strokeText(t,lx,ly);c.fillStyle='#fbefd5';c.fillText(t,lx,ly)}}
-  function filmUi(){const cap=document.getElementById('udcap');const sh=film&&film.shots[Math.min(film.i,film.shots.length-1)];
-    if(cap)cap.textContent=!film?'':film.end?L3('Kjo është rruga jonë: nga një fshat në shumë vende.','Das ist unser Weg: von einem Dorf an viele Orte.','This is our path: from one village to many places.'):sh?filmSentence(sh):'';
-    document.querySelectorAll('[data-udf]').forEach(b=>{const v=+b.dataset.udf;b.classList.toggle('on',!!film&&!film.end&&film.shots[film.i]&&film.shots[film.i].g===v)});
+  function filmJump(i){if(!film||!film.f)return;const c=film.f.CH[i];if(!c)return;film.t=c.t0;film.t0=performance.now()-c.t0;film.end=false;if(film.pause)film.pause=performance.now();if(!film.raf&&!RM())film.raf=requestAnimationFrame(tick);frame3();filmUi()}
+  /* Karte so hoch, dass Satz, Film und Knöpfe zusammen zu sehen sind */
+  function filmFit(){const cv=document.getElementById('udcv');if(!cv)return;const tb=document.getElementById('tabs');const tr=tb&&getComputedStyle(tb).display!=='none'?tb.getBoundingClientRect():null;
+    let bot=tr&&tr.height&&tr.top>innerHeight*.5?tr.top:innerHeight;const fx=document.getElementById('fxg');if(fx&&fx.offsetParent&&getComputedStyle(fx).display!=='none'){const fr=fx.getBoundingClientRect();if(fr.height&&fr.top>innerHeight*.5)bot=Math.min(bot,fr.top)}
+    const hd=document.querySelector('header.top');const top=hd?Math.max(0,hd.getBoundingClientRect().bottom):0;const cap=document.getElementById('udcap'),pb=document.querySelector('[data-udpause]');const z=parseFloat(getComputedStyle(document.documentElement).zoom)||1;
+    const h=(bot-top)/z-(cap?cap.offsetHeight:60)-(pb?pb.offsetHeight:44)-44;cv.style.height=Math.round(Math.max(260,Math.min(680,h)))+'px'}
+  function filmUi(){const cap=document.getElementById('udcap');const f=film&&film.f,ci=curCh();
+    if(cap)cap.textContent=!film?'':film.err?L3('Filmi nuk mund të hapet në këtë pajisje.','Der Film kann auf diesem Gerät nicht geöffnet werden.','The film cannot be opened on this device.'):film.loading?L3('Filmi po hapet …','Der Film wird geöffnet …','The film is opening …'):film.end?L3('Kjo është rruga jonë: nga një fshat në shumë vende.','Das ist unser Weg: von einem Dorf an viele Orte.','This is our path: from one village to many places.'):ci>=0?chSentence(f.CH[ci],ci,f.CH):f&&film.t>=f.TEND?L3('Një rrënjë, shumë degë.','Eine Wurzel, viele Äste.','One root, many branches.'):L3('Udhëtimi i familjes fillon …','Die Reise der Familie beginnt …','The family journey begins …');
+    document.querySelectorAll('[data-udfi]').forEach(b=>b.classList.toggle('on',!!f&&!film.end&&+b.dataset.udfi===ci));
+    const gb=document.querySelector('.udgen.udch');if(gb&&f&&!gb.dataset.ok){gb.dataset.ok=1;gb.insertAdjacentHTML('beforeend',f.CH.map((c,i)=>`<button class="btn line sm" data-udfi="${i}">${esc(TF.t('genS',c.t.split(' ').slice(1).join(' ')))}</button>`).join(''))}
     const pb=document.querySelector('[data-udpause]');if(pb)pb.textContent=film&&film.end?L3('Luaj përsëri','Nochmals abspielen','Play again'):film&&film.pause?L3('Vazhdo','Weiter','Continue'):L3('Pauzë','Pause','Pause')}
   TF.RV.udhetimi=()=>{const d=data();if(G>d.max)G=0;const cur=sumUpTo(d,G);
     const list=[...cur.entries()].sort((a,b)=>a[0]==='__other'?1:b[0]==='__other'?-1:b[1]-a[1]);const mx=Math.max(1,...list.map(x=>x[1]));
     const v=(S.meta&&S.meta.village)||L3('fshati','dem Dorf','the village');const playing=!!film;
     return `<section class="sec ud"><h2>${esc(L3('Udhëtimi ynë','Unsere Reise','Our journey'))}</h2><p class="muted">${esc(L3(`Ku kanë lindur anëtarët, brez pas brezi: nga ${v} në Kumanovë, Zvicër dhe Turqi.`,`Wo die Mitglieder geboren sind, Generation für Generation: von ${v} nach Kumanovo, in die Schweiz und die Türkei.`,`Where members were born, generation by generation: from ${v} to Kumanovo, Switzerland and Turkey.`))}</p>
-      ${playing?`<div class="udfilm"><p id="udcap" class="udcap" aria-live="polite"></p><canvas id="udcv" role="img" aria-label="${esc(L3('Film i udhëtimit të familjes','Film der Reise der Familie','Film of the family journey'))}"></canvas>
-        <div class="udgen"><button class="btn sm" data-udpause>${esc(L3('Pauzë','Pause','Pause'))}</button><button class="btn line sm" data-udclose>${esc(L3('Mbylle filmin','Film schliessen','Close film'))}</button>${film.shots.map((sh,i)=>`<button class="btn line sm" data-udf="${sh.g}" data-udfi="${i}">${esc(TF.t('genS',sh.g))}</button>`).join('')}</div></div>`
+      ${playing?`<div class="udfilm"><p id="udcap" class="udcap" aria-live="polite"></p><div class="udstage"><canvas id="udcv" role="img" aria-label="${esc(L3('Film i udhëtimit të familjes në 3D','Film der Reise der Familie in 3D','3D film of the family journey'))}"></canvas>
+        <div class="udov udi" id="udi"><b>${esc(L3('Udhëtimi i familjes','Die Reise der Familie','The family journey'))}</b><span>${esc(L3(`Nga ${v} në botë`,`Von ${v} in die Welt`,`From ${v} into the world`))}</span></div>
+        <div class="udov udt" id="udt"><b></b><span></span></div><div class="udov udm" id="udm"></div>
+        <div class="udov udnb" id="udnb"><div id="udn">0<small></small></div></div></div>
+        <div class="udgen udch"><button class="btn sm" data-udpause>${esc(L3('Pauzë','Pause','Pause'))}</button><button class="btn line sm" data-udclose>${esc(L3('Mbylle filmin','Film schliessen','Close film'))}</button></div></div>`
       :`<div class="udgen"><button class="btn line sm ${G===0?'on':''}" data-udg="0">${esc(L3('Të gjithë','Alle','All'))}</button>${Array.from({length:d.max},(_,i)=>i+1).filter(g=>d.gens.has(g)).map(g=>`<button class="btn line sm ${G===g?'on':''}" data-udg="${g}">${esc(TF.t('genS',g))}</button>`).join('')}<button class="btn sm" data-udplay>${ico('udhetimi')}${esc(L3('Luaj filmin','Film abspielen','Play the film'))}</button></div>${svgs(d,G)}`}
       ${(()=>{const nm=[...cur.keys()].filter(k=>k!=='__other'&&!gk(k));return nm.length&&!playing?`<p class="muted" style="font-size:14px;margin:4px 0 0">${esc(L3('Ende jo në hartë: ','Noch nicht auf der Karte: ','Not on the map yet: ')+nm.map(show).join(', '))}</p>`:''})()}
       <div class="udlist" style="min-height:${d.places*41}px">${list.map(([k,n])=>`<div><span>${esc(show(k))}<i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join('')}</div>
       <p class="muted" style="font-size:14px">${esc(L3(`Te ${d.miss} persona vendi i lindjes mungon. Na e dërgo dhe harta plotësohet.`,`Bei ${d.miss} Personen fehlt der Geburtsort. Schick ihn uns, dann wird die Karte vollständiger.`,`For ${d.miss} people the birthplace is missing. Send it to us and the map gets more complete.`))}</p></section>`};
-  const afterRender=()=>{if(film){filmFit();filmDraw();filmUi();if(!film.raf&&!film.end&&!film.pause&&!RM())film.raf=requestAnimationFrame(filmTick)}};
-  addEventListener('resize',()=>{if(S.view==='udhetimi'&&film){filmFit();filmDraw()}});
+  const afterRender=()=>{if(film){filmFit();frame3();filmUi();if(film.f&&!film.raf&&!film.end&&!RM())film.raf=requestAnimationFrame(tick)}};
+  addEventListener('resize',()=>{if(S.view==='udhetimi'&&film){filmFit();frame3()}});
   document.addEventListener('click',e=>{if(S.view!=='udhetimi')return;const b=e.target.closest('[data-udg],[data-udplay],[data-udpause],[data-udfi],[data-udclose]');if(!b)return;
     if(b.dataset.udg!=null){G=+b.dataset.udg;TF.renderView(false);return}
-    if(b.hasAttribute('data-udplay')){const d=data();film=makeFilm(d);TF.renderView(false);setTimeout(()=>{filmFit();filmStart(d);document.querySelector('.udfilm')?.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})},30);return}
+    if(b.hasAttribute('data-udplay')){film={loading:true};TF.renderView(false);setTimeout(()=>{filmFit();filmStart();document.querySelector('.udfilm')?.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})},30);return}
     if(b.hasAttribute('data-udclose')){filmStop();film=null;TF.renderView(false);return}
-    if(b.hasAttribute('data-udpause')){if(!film)return;if(film.end){filmStart(data());return}if(film.pause){film.t0+=performance.now()-film.pause;film.lights.forEach(l=>l.t+=performance.now()-film.pause);film.pause=0}else film.pause=performance.now();filmUi();return}
+    if(b.hasAttribute('data-udpause')){if(!film||!film.f)return;if(film.end){filmStart();return}if(film.pause){film.t0+=performance.now()-film.pause;film.pause=0}else film.pause=performance.now();filmUi();return}
     if(b.dataset.udfi!=null){filmJump(+b.dataset.udfi)}});
   /* nach jedem Zeichnen der Seite den Film weiterführen */
   let lastCv=null;const mo=new MutationObserver(()=>{if(S.view!=='udhetimi'||!film)return;const cv=document.getElementById('udcv');if(cv&&cv!==lastCv){lastCv=cv;afterRender()}});

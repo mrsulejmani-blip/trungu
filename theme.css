@@ -777,8 +777,13 @@ html[data-tf=dark] .udmap{background:linear-gradient(180deg,#1b2428,#20171a)}
 .av.pnt .pntb{position:absolute;left:50%;bottom:6%;transform:translateX(-50%);font:600 11px/1 Inter,sans-serif;font-style:normal;letter-spacing:.02em;padding:3px 7px;border-radius:9px;background:rgba(42,26,18,.62);color:#fff;white-space:nowrap;pointer-events:none}
 .qz .qzres{font-size:17px;font-weight:700;margin:4px 0 2px}.qz .qzres.ok{color:#1f6b3a}.qz .qzres.no{color:#a32a3d}
 [data-theme=dark] .qz .qzres.ok,[data-tf=dark] .qz .qzres.ok{color:#86d29c}[data-theme=dark] .qz .qzres.no,[data-tf=dark] .qz .qzres.no{color:#f09aa8}
-.udfilm{display:grid;gap:10px}.udfilm canvas{width:100%;height:min(520px,70vh);border-radius:16px;display:block;background:#120a0c;box-shadow:0 8px 24px -12px #0008}
-@media(min-width:700px){.udfilm canvas{height:min(560px,62vh)}}
+.udfilm{display:grid;gap:10px}.udstage{position:relative;border-radius:16px;overflow:hidden;background:#02060d;box-shadow:0 8px 24px -12px #0008}.udfilm canvas{width:100%;height:min(620px,72vh);display:block;background:#02060d}
+@media(min-width:700px){.udfilm canvas{height:min(640px,66vh)}}
+.udov{position:absolute;pointer-events:none;color:#fff;opacity:0}
+.udi{left:0;right:0;top:20%;text-align:center}.udi b{display:block;font:500 clamp(28px,5vw,42px)/1.1 var(--fd,Georgia),serif;color:#f6e7c1;text-shadow:0 3px 14px #000}.udi span{font:400 16px Inter,sans-serif;color:rgba(255,255,255,.88);text-shadow:0 2px 8px #000}
+.udt{left:16px;top:12px}.udt b{display:block;font:500 clamp(22px,3.4vw,30px)/1.1 var(--fd,Georgia),serif;color:#f6e7c1;text-shadow:0 2px 8px #000}.udt span{font:400 14px Inter,sans-serif;color:rgba(255,255,255,.82);text-shadow:0 1px 4px #000}
+.udnb{left:0;right:0;bottom:0;padding:34px 16px 12px;background:linear-gradient(transparent,rgba(2,6,13,.86))}#udn{font:600 clamp(28px,4.4vw,40px)/1 Inter,sans-serif;color:#ffd98a}#udn small{display:block;font:400 12px Inter,sans-serif;color:rgba(255,255,255,.78);margin-top:4px}
+.udm{left:8%;right:8%;top:24%;text-align:center;padding:16px 18px;border-radius:14px;background:rgba(2,8,18,.62);backdrop-filter:blur(3px)}.udm b{display:block;font:600 15px Inter,sans-serif;letter-spacing:.12em;color:#cfe4ff;margin-bottom:8px}.udm span{font:italic 400 clamp(17px,2.6vw,22px)/1.4 var(--fd,Georgia),serif;color:#fff}
 .udcap{min-height:2.9em;margin:0;font-family:var(--fd);font-size:clamp(19px,2.2vw,24px);line-height:1.25;color:var(--red)}
 .udgen button.on,.udgen button.on:hover{background:var(--red);border-color:var(--red);color:#fff}
 .udlist{align-content:start}.udmap.udlupe{max-width:520px;justify-self:center}
