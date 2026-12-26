@@ -155,4 +155,5 @@ window.TF_TR={
 "{#} Nachkomme":"{#} torun",
 "Jetzt auf «Senden» tippen, damit Admin sie bekommt.":"Şimdi «Gönder»e dokun, yönetici alsın.",
 "Admin sagen, dass alles stimmt":"Yöneticiye her şeyin doğru olduğunu bildir",
+"Verheiratet oder ledig?":"Evli mi, bekâr mı?",
 };

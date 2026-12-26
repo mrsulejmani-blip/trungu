@@ -972,3 +972,9 @@ html[data-tf=dark] .uddk{background:#0B1626}
 /* Verwaltung im Menü: rote Zahl am Zeichen, gleich wie bei der Glocke */
 .nvi{position:relative;display:inline-grid;font-style:normal;flex:none}.nvb{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px Inter,system-ui,sans-serif;text-align:center;padding:0 4px;box-shadow:0 0 0 2px var(--bg)}
 .rail .nvb{background:#C4162F;box-shadow:0 0 0 2px #FBF6EA}
+
+/* Fragen: Verwandte fragen */
+.qz-wa{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:16px;flex-wrap:wrap}.qz-wa h3{margin:0}.qz-wa p{margin:4px 0 0}.qz-wa>div{flex:1;min-width:220px}
+#tfLogin .q-later{margin-top:12px;width:100%}
+#qa_b>.f{display:grid;gap:8px;justify-items:start}#qa_b>.f>span{font-weight:600}#qa_b .aqlist{width:100%}
+#tfLogin .q-done .lg-hint{margin:12px 0 0}

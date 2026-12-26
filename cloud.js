@@ -279,7 +279,7 @@ box.addEventListener('submit',async e=>{e.preventDefault();const v=id=>((box.que
     if(id==='lg_help'){const f=v('lh_first'),fa=v('lh_father');Object.assign(LG,{first:f,last:v('lh_last'),father:fa});if(!f||!fa){render(L('e_name'));return}
       await rpc('tf_help_add',{p_first:f,p_last:v('lh_last'),p_father:fa,p_note:v('lh_note')});mode='main';render(L('helpOk'),true);return}
     if(id==='lg_rescue'){r=await rpc('tf_admin_rescue',{p_name:v('lr2_name'),p_code:v('lr2_code'),p_new:(box.querySelector('#lr2_pass')||{}).value||''});if(new URLSearchParams(location.search).get('neu'))history.replaceState(null,'',location.pathname);signedIn(r);return}
-    if(id==='q_send'){Q.name=v('q_name');qKeep();await rpc('tf_q_answer',{p_link:Q.link,p_answers:Q.ans.filter(a=>a.v),p_name:Q.name});Q.sent=true;put(qKey(),null);render();return}
+    if(id==='q_send'){Q.name=v('q_name');qKeep();await rpc('tf_q_answer',{p_link:Q.link,p_answers:qNew(),p_name:Q.name});Q.old=Q.ans.map(a=>a.v?JSON.stringify(a):'');Q.sent=true;put(qKey(),null);render();return}
     if(id==='lg_admin')r=await rpc('tf_admin_login',{p_name:v('la_name'),p_pass:(box.querySelector('#la_pass')||{}).value||''});
     else if(id==='lg_inv')r=await rpc('tf_admin_join',{p_name:v('li_name'),p_invite:v('li_code'),p_pass:(box.querySelector('#li_pass')||{}).value||''});
     else r=await rpc('tf_setup',{p_key:new URLSearchParams(location.search).get('setup'),p_name:v('ls_name'),p_pass:(box.querySelector('#ls_pass')||{}).value||'',p_code:v('ls_code')});
@@ -401,7 +401,7 @@ const QXT={
  spF:['Si quhet bashkëshorti i saj?','Wie heisst ihr Ehemann?','What is her husband’s name?','Comment s’appelle son mari ?','Come si chiama suo marito?'],
  spM:['Si quhet bashkëshortja e tij?','Wie heisst seine Ehefrau?','What is his wife’s name?','Comment s’appelle sa femme ?','Come si chiama sua moglie?'],
  sp:['Si quhet bashkëshorti ose bashkëshortja?','Wie heisst der Ehepartner oder die Ehepartnerin?','What is the name of the husband or wife?','Comment s’appelle le conjoint ?','Come si chiama il coniuge?'],
- cs:['Cila është gjendja civile?','Wie ist der Zivilstand?','What is the marital status?','Quelle est la situation familiale ?','Qual è lo stato civile?'],
+  cs:['I/e martuar apo beqar/e?','Verheiratet oder ledig?','Married or single?','Marié(e) ou célibataire ?','Qual è lo stato civile?'],
  pl:['Ku ka lindur?','Wo ist diese Person geboren?','Where was this person born?','Où cette personne est-elle née ?','Dove è nata questa persona?'],
  res:['Ku jeton sot?','Wo wohnt diese Person heute?','Where does this person live today?','Où vit cette personne aujourd’hui ?','Dove vive oggi questa persona?'],
  job:['Çfarë pune bën?','Welchen Beruf hat diese Person?','What is this person’s job?','Quel est son métier ?','Che lavoro fa?']};
@@ -431,16 +431,25 @@ async function linkLogin(k,sure){const clean=()=>history.replaceState(null,'',lo
   try{const r=await rpc('tf_link_login',{p_link:k});clean();if(tok())wipeMe();signedIn(r);put('tf.lk',k)}
   catch(e){if(e.code==='net'){netPage(L3('Lidhja jote mbetet e vlefshme.','Dein Link bleibt gültig.','Your link stays valid.'),()=>linkLogin(k,sure));return}clean();mode='main';render(e.code==='link'?L('e_link'):errText(e))}}
 /* Fragen-Seite für Verwandte: ohne Anmeldung, nur die nötigen Namen */
-const Q={link:'',d:null,i:-1,ans:[],name:'',no:false,sent:false};
+const Q={link:'',d:null,i:-1,ans:[],name:'',no:false,sent:false,old:[]};
+/* Der Rest geht nie verloren: man kann jederzeit senden und später dort weitermachen, wo man war */
+const qOpenI=()=>Q.ans.findIndex(a=>!a.v),qRest=()=>Q.ans.filter(a=>!a.v).length,qNew=()=>Q.ans.filter((a,i)=>a.v&&JSON.stringify(a)!==Q.old[i]);
+Object.assign(QW,{qLater:['Dërgo tani, vazhdo më vonë','Jetzt senden, später weitermachen','Send now, continue later'],qSkipB:['Kalo →','Überspringen →','Skip →'],
+ qSome:['Ke përgjigjur {0} nga {1}. {2} pyetje presin ende.','Du hast {0} von {1} beantwortet. {2} Fragen warten noch.','You answered {0} of {1}. {2} questions are still waiting.'],
+ qGoOn:['Vazhdo me të tjerat ({0})','Weiter mit dem Rest ({0})','Continue with the rest ({0})'],
+ qKeepT:['Lidhja mbetet e hapur. Mund të vazhdosh edhe nesër.','Der Link bleibt offen. Du kannst auch morgen weitermachen.','The link stays open. You can also continue tomorrow.'],
+ qNone:['Ende s’ke përgjigjur asnjë pyetje.','Du hast noch keine Frage beantwortet.','You have not answered any question yet.']});
 async function qStart(link){Q.link=link;mode='q';box.innerHTML=`<div class="lg-wait"><div class="lg-wm">Trungu <b>Familjar</b></div><p>${esc(L('loading'))}</p></div>`;
   try{Q.d=await rpc('tf_q_get',{p_link:link});if(LSEL.includes(Q.d.lang)&&!get('tf.lang'))lang=Q.d.lang;
-    Q.ans=(Q.d.items||[]).map((it,i)=>{const a=(Q.d.answers||[]).find(x=>x.i===i);return a?{...a}:{i,v:'',txt:''}});Q.name=Q.d.name||'';Q.i=-1;const sv=get(qKey());if(sv&&Array.isArray(sv.a)&&sv.n===Q.ans.length&&Q.d.status!=='done'){Q.ans=sv.a;Q.name=sv.name||Q.name;Q.i=Math.min(sv.n,+sv.i||0)}render()}
+    Q.ans=(Q.d.items||[]).map((it,i)=>{const a=(Q.d.answers||[]).find(x=>x.i===i);return a?{...a}:{i,v:'',txt:''}});Q.old=Q.ans.map(a=>a.v?JSON.stringify(a):'');Q.name=Q.d.name||'';Q.i=-1;const sv=get(qKey());if(sv&&Array.isArray(sv.a)&&sv.n===Q.ans.length&&Q.d.status!=='done'){Q.ans=sv.a;Q.name=sv.name||Q.name;Q.i=Math.min(sv.n,+sv.i||0)}render()}
   catch(e){Q.d=null;box.innerHTML=shell(`<h1>${esc(QL(lang,'qTitle'))}</h1><p class="lg-err" role="alert">${esc(e.code==='qlink'?L('e_qlink'):errText(e))}</p><a class="lg-btn" href="${esc(location.pathname)}">${esc(QL(lang,'qOpen'))}</a>`)}}
 function qHTML(msg){const d=Q.d;if(!d)return shell('');const it=d.items||[],n=it.length,lg=lang;
-  if(Q.sent)return shell(`<div class="q-done"><div class="q-ok">✓</div><h1>${esc(QL(lg,'qThanks'))}</h1><p class="lg-lead">${esc(QL(lg,'qThanksT'))}</p><a class="lg-btn" href="${esc(location.pathname)}">${esc(QL(lg,'qOpen'))}</a></div>`);
+  if(Q.sent)return shell(`<div class="q-done"><div class="q-ok">✓</div><h1>${esc(QL(lg,'qThanks'))}</h1><p class="lg-lead">${esc(QL(lg,'qThanksT'))}</p>${qRest()?`<p class="lg-ok">${esc(QL(lg,'qSome',n-qRest(),n,qRest()))}</p><button class="lg-btn" data-q="more">${esc(QL(lg,'qGoOn',qRest()))}</button><p class="lg-hint">${esc(QL(lg,'qKeepT'))}</p>`:''}<a class="${qRest()?'lg-link':'lg-btn'}" href="${esc(location.pathname)}">${esc(QL(lg,'qOpen'))}</a></div>`);
   if(d.status==='done')return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1><p class="lg-lead">${esc(QL(lg,'qClosed'))}</p><a class="lg-btn" href="${esc(location.pathname)}">${esc(QL(lg,'qOpen'))}</a>`);
-  if(Q.i<0)return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1>${d.title?`<p class="q-fis">${esc(d.title)}</p>`:''}<p class="lg-lead">${esc(QL(lg,n===1?'qLead1':'qLead',d.from||'',n))}</p>${d.status==='answered'?`<p class="lg-ok">${esc(QL(lg,'qAgain'))}</p>`:''}<button class="lg-btn" data-q="start">${esc(QL(lg,'qStart'))}</button>`);
-  if(Q.i>=n)return shell(`<h1>${esc(QL(lg,'qSend'))}</h1>${msg?`<p class="lg-err" role="alert"><b>${esc(msg)}</b><br>${esc(L3('Përgjigjet e tua mbeten në këtë telefon. Prek përsëri kur të kesh internet.','Deine Antworten bleiben auf diesem Handy. Tippe nochmals, wenn du Internet hast.','Your answers stay on this phone. Tap again when you have internet.'))}</p>`:''}<form id="q_send">${field('q_name',QL(lg,'qName'),'text',`autocomplete="name" maxlength="80" value="${esc(Q.name)}"`)}<button class="lg-btn" type="submit">${esc(QL(lg,'qSend'))}</button></form><button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`);
+  if(Q.i<0)return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1>${d.title?`<p class="q-fis">${esc(d.title)}</p>`:''}<p class="lg-lead">${esc(QL(lg,n===1?'qLead1':'qLead',d.from||'',n))}</p>${qRest()&&qRest()<n?`<p class="lg-ok">${esc(QL(lg,'qSome',n-qRest(),n,qRest()))}</p>`:d.status==='answered'?`<p class="lg-ok">${esc(QL(lg,'qAgain'))}</p>`:''}<button class="lg-btn" data-q="start">${esc(qRest()&&qRest()<n?QL(lg,'qGoOn',qRest()):QL(lg,'qStart'))}</button>`);
+  if(Q.i>=n&&qRest()===n)return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1><p class="lg-lead">${esc(QL(lg,'qNone'))}</p><button class="lg-btn" data-q="start">${esc(QL(lg,'qStart'))}</button>`);
+  if(Q.i>=n)return shell(`<h1>${esc(QL(lg,'qSend'))}</h1>${qRest()?`<p class="lg-lead">${esc(QL(lg,'qSome',n-qRest(),n,qRest()))} ${esc(QL(lg,'qKeepT'))}</p>`:''}${msg?`<p class="lg-err" role="alert"><b>${esc(msg)}</b><br>${esc(L3('Përgjigjet e tua mbeten në këtë telefon. Prek përsëri kur të kesh internet.','Deine Antworten bleiben auf diesem Handy. Tippe nochmals, wenn du Internet hast.','Your answers stay on this phone. Tap again when you have internet.'))}</p>`:''}<form id="q_send">${field('q_name',QL(lg,'qName'),'text',`autocomplete="name" maxlength="80" value="${esc(Q.name)}"`)}<button class="lg-btn" type="submit">${esc(QL(lg,'qSend'))}</button></form>${qRest()?`<button class="lg-link" data-q="more">${esc(QL(lg,'qGoOn',qRest()))}</button>`:''}<button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`);
+  const FOOT=`<button class="lg-link" data-q="skip">${esc(QL(lg,'qSkipB'))}</button>${qNew().length&&Q.i<n-1?`<button class="q-b q-later" data-q="later">${esc(QL(lg,'qLater'))}</button>`:''}`;
   const x=it[Q.i],a=Q.ans[Q.i]||{},chk=x.kind==='check'&&x.cur;
   if(x.kind==='pick'||x.kind==='year'||(x.opts&&x.opts.length)){const op=x.opts||[];let mid='';
     if(x.kind==='year'){const lo=+x.lo||1880,hi=+x.hi||new Date().getFullYear();
@@ -453,7 +462,7 @@ function qHTML(msg){const d=Q.d;if(!d)return shell('');const it=d.items||[],n=it
     ${x.cur?`<div class="q-cur"><b>${esc(qTr(x.cur))}</b></div>`:''}
     <div class="q-btns">${mid}${chips}${tx?`<label class="lg-f q-tx"><textarea id="q_txt" rows="2" maxlength="500" placeholder="${esc(QL(lg,'qType'))}">${esc(a.c?'':a.txt||'')}</textarea></label><button class="lg-btn" data-q="next">${esc(QL(lg,'qNext'))}</button>`:''}
       <button class="q-b idk${a.v==='idk'?' on':''}" data-q="idk">? ${esc(QL(lg,'qIdk'))}</button></div>
-    <button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`)}
+    ${FOOT}<button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`)}
   const showTx=!chk||a.v==='no'||Q.no;
   return shell(`<div class="q-step"><span>${esc(QL(lg,'qOf',Q.i+1,n))}</span><b><i style="width:${Math.round((Q.i+1)/n*100)}%"></i></b></div>
     <div class="q-who"><b>${esc(x.who||'')}</b>${x.sub?`<small>${esc(qTr(x.sub))}</small>`:''}</div><h1 class="q-q">${esc(qTr(x.q))}</h1>
@@ -461,12 +470,14 @@ function qHTML(msg){const d=Q.d;if(!d)return shell('');const it=d.items||[],n=it
     <div class="q-btns">${chk?`<button class="q-b yes${a.v==='yes'?' on':''}" data-q="yes">✓ ${esc(QL(lg,'qYes'))}</button><button class="q-b no${a.v==='no'?' on':''}" data-q="no">✎ ${esc(QL(lg,'qNo'))}</button>`:''}
       ${showTx?`<label class="lg-f q-tx"><textarea id="q_txt" rows="${x.k==='kids'||x.k==='own'?4:2}" maxlength="500" placeholder="${esc(QL(lg,'qType'))}">${esc(a.txt||'')}</textarea></label><button class="lg-btn" data-q="next">${esc(QL(lg,'qNext'))}</button>`:''}
       <button class="q-b idk${a.v==='idk'?' on':''}" data-q="idk">? ${esc(QL(lg,'qIdk'))}</button></div>
-    <button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`)}
+    ${FOOT}<button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`)}
 const QNONE=/^\s*(nuk e di|nuk e dij|nuk di|s['’]?e di|s['’]?e dij|nuk dihet|nuk e dime|nuk e di sakt[eë]|askush|askush s['’]?e di|weiss (ich |es )?nicht( genau)?|ich weiss (es )?nicht( genau)?|weiss ich nicht genau|weiß (ich )?nicht|keine ahnung|unbekannt|k\.?\s?a\.?|unknown|(i )?don['’]?t know( exactly)?|not sure|no idea|\?+|[-–—.]+)\s*[.!]*\s*$/i;
 function qClick(e){const b=e.target.closest('[data-q]');if(!b||mode!=='q')return false;const a=b.dataset.q;const cur=Q.ans[Q.i];const tx=()=>((box.querySelector('#q_txt')||{}).value||'').trim();
   const x=(Q.d.items||[])[Q.i]||{};
-  if(a==='start'){Q.i=0;Q.no=false;Q.dec=0}
-  else if(a==='back'){Q.i=Math.max(-1,Q.i-1);Q.no=false;Q.dec=0}
+  if(a==='start'||a==='more'){const o=qOpenI();Q.i=qRest()<Q.ans.length||a==='more'?Math.max(0,o):0;Q.sent=false;Q.no=false;Q.dec=0;Q.from=null}
+  else if(a==='later'){Q.from=Q.i;Q.i=Q.ans.length;Q.no=false;Q.dec=0}
+  else if(a==='skip'){Q.i++;Q.no=false;Q.dec=0}
+  else if(a==='back'){Q.i=Q.from!=null&&Q.i>=Q.ans.length?Q.from:Math.max(-1,Q.i-1);Q.from=null;Q.no=false;Q.dec=0}
   else if(a==='dec'){Q.dec=+b.dataset.d||0}
   else if(a==='yr'){cur.v='txt';cur.c='';cur.o=1;cur.txt=b.dataset.y;Q.i++;Q.dec=0;Q.no=false}
   else if(a==='opt'){const o=(x.opts||[])[+b.dataset.o];if(!o)return true;if(o.then){cur.c=o.v;cur.v='';Q.no=true;render();setTimeout(()=>{const t=box.querySelector('#q_txt');t&&t.focus()},50);return true}cur.v='txt';cur.c=o.v||'';cur.o=1;cur.txt=o.l;Q.i++;Q.no=false;Q.dec=0}
@@ -478,11 +489,11 @@ function qClick(e){const b=e.target.closest('[data-q]');if(!b||mode!=='q')return
     /* «weiss nicht» zählt wie der Knopf «Weiss ich nicht» */if(QNONE.test(t)&&!['own','story'].includes(x.k)){cur.v='idk';cur.txt='';cur.c='';delete cur.o;Q.i++;Q.no=false;Q.dec=0;qKeep();render();return true}cur.v=cur.v==='no'?'no':'txt';cur.txt=t;delete cur.o;if(!(x.opts||[]).some(o=>o.then&&o.v===cur.c))cur.c='';Q.i++;Q.no=false;Q.dec=0}
   qKeep();render();return true}
 /* Admin: Fragen stellen */
-const QF=['n','by','dy','sp','kids','res','job'];const QMAX=30;
+const QF=['n','by','dy','cs','sp','kids','res','job'];const QMAX=30;
 function qWho(p){const TF=window.TF;const par=TF.P(p.p);const fa=p.ft?String(p.ft).split(' ')[0]:par&&par.g!=='f'?par.n:'';const mo=par&&par.g==='f'?par.n:'';return {who:TF.fullName(p),sub:fa?['qFa',fa]:mo?['qMo',mo]:null}}
 const QM=['ln','nk','pl','bd','par','sib','dd','bur','story'];
 function askQ(pid){const TF=window.TF;const p=TF.P(pid);if(!p||p.hid||TF.isMinor(p))return;let ql=TF.lang;const al=TF.alive(p);const par=TF.P(p.p);const parK=par?(par.g==='f'?'ft':'mt'):'';
-  const curOf=k=>k==='n'?TF.fullName(p):k==='by'?(al?'':p.by||''):k==='dy'?(al?'':p.dy||''):k==='sp'?p.sp||'':k==='res'?p.res||'':k==='job'?p.job||'':k==='ln'?p.ln||'':k==='nk'?p.nk||'':k==='pl'?p.pl||'':k==='bd'?(al?'':p.bd||''):k==='dd'?p.dd||'':k==='mt'?p.mt||'':k==='ft'?p.ft||'':'';
+  const curOf=k=>k==='n'?TF.fullName(p):k==='by'?(al?'':p.by||''):k==='dy'?(al?'':p.dy||''):k==='sp'?p.sp||'':k==='res'?p.res||'':k==='job'?p.job||'':k==='cs'?(p.cs&&TF.csLabel?TF.csLabel(p.cs,p.g):''):k==='ln'?p.ln||'':k==='nk'?p.nk||'':k==='pl'?p.pl||'':k==='bd'?(al?'':p.bd||''):k==='dd'?p.dd||'':k==='mt'?p.mt||'':k==='ft'?p.ft||'':'';
   const more=QM.map(k=>k==='par'?parK:k).filter(k=>k&&!((k==='dd'||k==='bur')&&al));
   const row=k=>`<label class="aq"><input type="checkbox" data-aq="${k}"><span><b>${esc(QL(ql,k))}</b>${curOf(k)?`<small>${esc(QL(ql,'qNow'))} ${esc(curOf(k))}</small>`:''}</span></label>`;
   const keep=(w,f)=>{const on=new Set([...w.querySelectorAll('[data-aq]:checked')].map(c=>c.dataset.aq));f();on.forEach(k=>{const c=w.querySelector(`[data-aq="${k}"]`);if(c)c.checked=true})};
@@ -495,7 +506,7 @@ function askQ(pid){const TF=window.TF;const p=TF.P(pid);if(!p||p.hid||TF.isMinor
       const own=w.querySelector('#aq_own').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,300));
       if(!sel.length&&!own.length){TF.toast(L('askNone'));return false}if(sel.length+own.length>QMAX){TF.toast(L('askMax'));return false}
       const wq=qWho(p);const sub=wq.sub?QL(ql,wq.sub[0],wq.sub[1]):'';
-      const items=sel.map(k=>{const c=curOf(k);const tx=['kids','sib','bur','story'].includes(k);return {k,pid,who:wq.who,sub,q:QL(ql,k),cur:tx?'':c,kind:c&&!tx?'check':'text',...(k==='dy'&&!p.dy&&!p.dd&&!p.dec?{opts:[{v:'y',l:{sq:'Po, jeton',de:'Ja, lebt noch',en:'Yes, still alive'}[ql]||'Po, jeton'}]}:{})}});own.forEach(q=>items.push({k:'own',pid,who:wq.who,sub,q,cur:'',kind:'text'}));
+      const items=sel.map(k=>{if(k==='cs'&&TF.qItem)return TF.qItem(pid,'cs',ql);const c=curOf(k);const tx=['kids','sib','bur','story'].includes(k);return {k,pid,who:wq.who,sub,q:QL(ql,k),cur:tx?'':c,kind:c&&!tx?'check':'text',...(k==='dy'&&!p.dy&&!p.dd&&!p.dec?{opts:[{v:'y',l:{sq:'Po, jeton',de:'Ja, lebt noch',en:'Yes, still alive'}[ql]||'Po, jeton'}]}:{})}});own.forEach(q=>items.push({k:'own',pid,who:wq.who,sub,q,cur:'',kind:'text'}));
       (async()=>{try{const l=await call('tf_q_create',{p_person:pid,p_to:w.querySelector('#aq_to').value.trim(),p_lang:ql,p_items:items});qShare(l,ql);qCache(null)}catch(e){TF.toast(errText(e))}})();return true}}],
     onMount:w=>{w.querySelector('#aq_l').onclick=e=>{const b=e.target.closest('[data-aql]');if(!b)return;ql=b.dataset.aql;
       w.querySelectorAll('[data-aql]').forEach(x=>x.classList.toggle('on',x===b));keep(w,()=>{w.querySelector('#aq_list').innerHTML=QF.map(row).join('');w.querySelector('#aq_more').innerHTML=more.map(row).join('')})}}})}
@@ -752,7 +763,7 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
         const wRows=wait.length?`<details class="qa-w"><summary>${esc(L(got.length?'q_openN':'q_openAll',wait.length))}</summary>${wait.map(([it])=>`<div class="qa-wi">${lbl(it)}${it.cur?` <span class="qa-was">${esc(it.cur)}</span>`:''}</div>`).join('')}</details>`:'';
         const old=st==='open'&&Date.now()-Date.parse(q.at)>7*864e5;const more=st!=='done'&&st!=='revoked';
         body=`<div class="qr-b">${q.name?`<p class="qr-by">${esc(L('q_by'))} <b>${esc(q.name)}</b></p>`:''}${gRows}${wRows}${old?`<p class="muted qa-rem">${esc(L('q_remind'))}</p>`:''}
-          <div class="qa-a">${(()=>{const n=q.items.filter((it,i)=>{const a=qAns(q,i);return it.big&&a&&(a.o||a.c)&&!tk[q.id+':'+i]&&qApplyOk(it,a)}).length;return n>1?`<button class="btn sm" data-qall="${q.id}">${esc(L('q_all',n))}</button>`:''})()}${!multi&&it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${!more?`<button class="btn line sm" data-ptd="q${q.id}">${ico('trash')}${esc(L('pt_del'))}</button>`:''}${more?`<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button><button class="btn line sm qr-more" data-qmore="${q.id}" aria-label="${esc(L('q_more'))}" title="${esc(L('q_more'))}">${ico('more')}</button>`:''}</div></div>`}
+          <div class="qa-a">${(()=>{const n=q.items.filter((it,i)=>{const a=qAns(q,i);return it.big&&a&&(a.o||a.c)&&!tk[q.id+':'+i]&&qApplyOk(it,a)}).length;return n>1?`<button class="btn sm" data-qall="${q.id}">${esc(L('q_all',n))}</button>`:''})()}${!multi&&it0.pid&&TF.P(it0.pid)?`<button class="btn line sm" data-qopen="${esc(it0.pid)}">${esc(L('q_open'))}</button>`:''}${!more?`<button class="btn line sm" data-ptd="q${q.id}">${ico('trash')}${esc(L('pt_del'))}</button>`:''}${more?`${got.length&&q.items.length>got.filter(([,,a])=>a.v!=='idk').length?`<button class="btn line sm" data-qrs="${q.id}">${ico('chat')}${esc(L3('Pyet dikë tjetër','Jemand anderen fragen','Ask someone else')+' ('+(q.items.length-got.filter(([,,a])=>a.v!=='idk').length)+')')}</button>`:''}<button class="btn line sm" data-qst="${q.id}:done">${esc(L('q_doneBtn'))}</button><button class="btn line sm qr-more" data-qmore="${q.id}" aria-label="${esc(L('q_more'))}" title="${esc(L('q_more'))}">${ico('more')}</button>`:''}</div></div>`}
       return `<div class="qr${isNew?' new':''}${opened?' open':''}" data-qid="${q.id}"><button type="button" class="qr-h" data-qx="${q.id}" aria-expanded="${opened}">${av}<span class="qr-t"><b>${esc(multi?L('askMany',q.items.length,np):it0.who||q.to||'')}</b><small>${esc(L('q_to'))}: ${esc(q.to||'—')} · ${esc(fmt(q.at))}</small></span><span class="qr-p">${esc(L('q_prog',nAns,q.items.length))}</span>${badge}${ico('chev','ico qr-c')}</button>${body}</div>`}).join('');
     return head+chips+(sh.length?`<div class="qadm2">${rows}</div>`:`<p class="muted">${esc(L('q_empty'))}</p>`)}
   function printCodes(codes){const f=document.createElement('iframe');f.style.cssText='position:fixed;right:0;bottom:0;width:0;height:0;border:0';document.body.appendChild(f);
@@ -838,8 +849,11 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   function admV5(v){ptBind(v);if(!V5)return;
     v.querySelector('#q_new')?.addEventListener('click',()=>TF.pickPerson({title:L('q_new'),onPick:pid=>{if(pid)setTimeout(()=>askQ(pid),60)}}));
     v.querySelectorAll('[data-qopen]').forEach(b=>b.onclick=()=>TF.openProfile(b.dataset.qopen));
-    v.querySelectorAll('[data-qst]').forEach(b=>b.onclick=async()=>{const [id,st]=b.dataset.qst.split(':');try{await call('tf_q_set',{p_id:+id,p_status:st});cache.q=null;load()}catch(e){toast(errText(e))}});
+    v.querySelectorAll('[data-qst]').forEach(b=>b.onclick=async()=>{const [id,st]=b.dataset.qst.split(':');const q0=(cache.q||[]).find(x=>x.id===+id);const op=q0?q0.items.filter((_,i)=>{const a=qAns(q0,i);return !(a&&a.v)}).length:0;
+      if(st==='done'&&op&&!b._ok){dialog({title:L3('Ta mbyll lidhjen?','Link schliessen?','Close the link?'),body:`<p>${esc(L3(`${op} pyetje janë ende pa përgjigje. Nëse e mbyll, i afërmi nuk mund të vazhdojë.`,`${op} Fragen sind noch ohne Antwort. Schliesst du den Link, kann der Verwandte nicht weitermachen.`,`${op} questions have no answer yet. If you close the link, the relative cannot continue.`))}</p>`,actions:[{label:L3('Lëre të hapur','Offen lassen','Keep it open')},{label:L3('Mbylle prapë','Trotzdem schliessen','Close anyway'),kind:'line',fn:()=>{b._ok=1;setTimeout(()=>b.onclick(),30);return true}}]});return}
+      try{await call('tf_q_set',{p_id:+id,p_status:st});cache.q=null;load()}catch(e){toast(errText(e))}});
     const qResend=async q=>{try{const l=await call('tf_q_create',{p_person:q.person_id||'',p_to:q.to||'',p_lang:q.lang||'sq',p_items:q.items});if(q.status==='open'||q.status==='expired')await call('tf_q_set',{p_id:q.id,p_status:'revoked'});qShare(l,q.lang||'sq');cache.q=null;load()}catch(e){toast(errText(e))}};
+    v.querySelectorAll('[data-qrs]').forEach(b=>b.onclick=async()=>{const q=(cache.q||[]).find(x=>x.id===+b.dataset.qrs);if(!q)return;const items=q.items.filter((_,i)=>{const a=qAns(q,i);return !a||!a.v||a.v==='idk'});if(!items.length)return;b.disabled=true;try{const l=await call('tf_q_create',{p_person:'',p_to:'',p_lang:q.lang||'sq',p_items:items});qShare(l,q.lang||'sq');cache.q=null;load()}catch(e){b.disabled=false;toast(errText(e))}});
     v.querySelectorAll('[data-qall]').forEach(b=>b.onclick=async()=>{const q=(cache.q||[]).find(x=>x.id===+b.dataset.qall);if(!q)return;b.disabled=true;const tk=qTaken();const keys=[];const befs=new Map();let n=0,bad=0;
       for(let i=0;i<q.items.length;i++){const it=q.items[i],a=qAns(q,i),key=q.id+':'+i;if(!it.big||!a||!(a.o||a.c)||tk[key]||!qApplyOk(it,a))continue;const np=qBigP(it,a);if(!np)continue;if(!befs.has(it.pid))befs.set(it.pid,{...TF.P(it.pid)});
         if(await TF.put(np,true)){keys.push(key);n++}else bad++}
