@@ -1146,26 +1146,31 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
     [65,'Die Heirat führt die Töchter in den ganzen Karadak und ins Tal von Preshevë.','Marriage takes the daughters all over Karadak and the Preshevë valley.'],[74.3,'Ab den 60er-Jahren gehen die Männer zur Arbeit in die Schweiz, nach Österreich und Deutschland.','From the 1960s the men go to work in Switzerland, Austria and Germany.'],
     [82.5,'Die Familie wächst: Kumanovo wird das neue Zentrum.','The family grows: Kumanovo becomes the new centre.'],[90.8,'Die Familien kommen nach. Die Schweiz wird das zweite Zuhause.','The families follow. Switzerland becomes the second home.'],[100.5,'Die Kinder wachsen in der Ferne auf, die Wurzeln bleiben.','The children grow up far away, the roots remain.'],
     [112,'Alle Dörfer, in die die Töchter unserer Familie geheiratet haben.','All the villages our daughters married into.'],[124.4,'Das ist unser Weg: von einem Dorf an viele Orte.','This is our path: from one village to many places.']];
-  const VSIZE=26239823;let vel=null,vurl='',vno=false;
+  const VSIZE=29376157;let vel=null,vurl='',vno=false;
   const vkey=()=>{for(const p of S.P.values()){const m=/film:([0-9a-f]{64})/.exec(p.src||'');if(m)return m[1]}return ''};
   const vcan=()=>!vno&&!(window.TF_CLOUD&&!vkey());
-  async function vload(on){if(vurl)return vurl;const cl=!!window.TF_CLOUD,r=await fetch(cl?'art/film1.bin':window.TF_OFFLINE?'udhetimi.mp4':'art/udhetimi.mp4');if(!r.ok)throw new Error('film '+r.status);
+  async function vload(on){if(vurl)return vurl;const cl=!!window.TF_CLOUD,r=await fetch(cl?'art/film1.bin?v=2':window.TF_OFFLINE?'udhetimi.mp4':'art/udhetimi.mp4');if(!r.ok)throw new Error('film '+r.status);
     const tot=+r.headers.get('content-length')||VSIZE;let buf;
     if(r.body&&r.body.getReader){const rd=r.body.getReader(),ch=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;on(Math.min(99,Math.round(n/Math.max(tot,VSIZE)*100)))}buf=await new Blob(ch).arrayBuffer()}else buf=await r.arrayBuffer();
-    if(buf.byteLength<VSIZE*.9)throw new Error('film size');
+    if(buf.byteLength<VSIZE*.85)throw new Error('film size');
     if(cl){const k=await crypto.subtle.importKey('raw',Uint8Array.from(vkey().match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},k,new Uint8Array(buf,12))}
     return vurl=URL.createObjectURL(new Blob([buf],{type:'video/mp4'}))}
   function vfall(){vno=true;vel=null;if(!film||!film.vid)return;film={loading:true};TF.renderView(false);setTimeout(()=>{filmFit();filmStart()},30)}
-  function vstart(){const me=film={vid:true,loading:true,pc:0};TF.renderView(false);vplace();
+  /* mit Musik starten; erlaubt der Browser den Ton erst nach einem Tipp, läuft der Film stumm und der Knopf «Ton einschalten» erscheint */
+  const vplay=v=>v.play().catch(()=>{if(v.muted||vel!==v)return;v.muted=true;if(film)film.askTon=1;vui();return v.play().catch(()=>{})});
+  const vton=()=>{if(!vel)return;vel.muted=!vel.muted;if(!vel.muted&&!vel.volume)vel.volume=1;if(film)film.askTon=0;if(vel.paused&&!vel.ended)vel.play().catch(()=>{});vui()};
+  function vstart(){const me=film={vid:true,loading:true,pc:0};const v=vel=document.createElement('video');try{v.playsInline=true;v.load()}catch(e){}TF.renderView(false);vplace();
     vload(p=>{if(film===me&&p!==me.pc){me.pc=p;vui()}}).then(u=>{if(film!==me)return;
-      const v=vel=document.createElement('video');v.className='udvid';v.muted=true;v.playsInline=true;v.controls=true;v.preload='auto';v.disablePictureInPicture=true;v.setAttribute('playsinline','');v.setAttribute('controlslist','nodownload noremoteplayback');v.setAttribute('aria-label',L3('Film i udhëtimit të familjes','Film der Reise der Familie','Film of the family journey'));
-      v.oncontextmenu=e=>e.preventDefault();v.onerror=()=>{if(vel===v)vfall()};['timeupdate','play','pause','ended','seeked'].forEach(n=>v.addEventListener(n,()=>{if(n==='play')me.stop=false;if(n==='pause'&&v.isConnected)me.stop=true;vui()}));
-      v.src=u;me.loading=false;vplace();v.play().catch(()=>{});document.querySelector('.udfilm')?.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})}).catch(()=>{if(film===me)vfall()})}
-  function vplace(){const b=document.getElementById('udvb');if(b&&vel&&film&&film.vid&&!film.loading&&vel.parentNode!==b){b.textContent='';b.appendChild(vel);if(!film.stop&&!vel.ended)vel.play().catch(()=>{})}vui()}
+      v.className='udvid';v.playsInline=true;v.controls=true;v.preload='auto';v.disablePictureInPicture=true;v.setAttribute('playsinline','');v.setAttribute('controlslist','nodownload noremoteplayback');v.setAttribute('aria-label',L3('Film i udhëtimit të familjes','Film der Reise der Familie','Film of the family journey'));
+      v.oncontextmenu=e=>e.preventDefault();v.onerror=()=>{if(vel===v)vfall()};['timeupdate','play','pause','ended','seeked','volumechange'].forEach(n=>v.addEventListener(n,()=>{if(n==='play')me.stop=false;if(n==='pause'&&v.isConnected)me.stop=true;vui()}));
+      v.src=u;me.loading=false;vplace();document.querySelector('.udfilm')?.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})}).catch(()=>{if(film===me)vfall()})}
+  function vplace(){const b=document.getElementById('udvb');if(b&&vel&&film&&film.vid&&!film.loading&&vel.parentNode!==b){b.textContent='';b.appendChild(vel);if(!film.stop&&!vel.ended)vplay(vel)}vui()}
   function vui(){if(!film||!film.vid)return;const b=document.getElementById('udvb');if(b&&film.loading)b.innerHTML=`<p class="udvl">${esc(L3('Filmi po hapet …','Der Film wird geöffnet …','The film is opening …'))}<b>${film.pc} %</b><i><u style="width:${film.pc}%"></u></i></p>`;
     const v=film.loading?null:vel,t=v?v.currentTime:0,all=[...VT,...VX()];let ci=-1;all.forEach((x,i)=>{if(v&&t>=x[1]-.05)ci=i});
     document.querySelectorAll('[data-udvt]').forEach((x,i)=>x.classList.toggle('on',i===ci));
     const cap=document.getElementById('udcap');if(cap&&TF.lang!=='sq'){const c=VC((S.meta&&S.meta.village)||L3('fshati','dem Dorf','the village')).filter(x=>t>=x[0]).pop();let x='';if(c&&v){if(c[1]==='@fm'){const p=[...S.P.values()].find(q=>q.fm&&q.fm.de);x=p?(p.fm[TF.lang]||p.fm.de||''):''}else x=L3('',c[1],c[2])||c[2]}if(cap.textContent!==x)cap.textContent=x}
+    const tb=document.querySelector('.udch [data-udton]');if(tb){tb.hidden=!v;tb.textContent=v&&v.muted?L3('Ndize zërin','Ton einschalten','Turn sound on'):L3('Fike zërin','Ton ausschalten','Turn sound off')}
+    if(b&&v){let o=b.querySelector('.udton');if(film.askTon&&v.muted){if(!o){o=document.createElement('button');o.type='button';o.className='udton';o.dataset.udton='1';o.textContent=L3('Prek këtu për muzikën','Tippe hier für die Musik','Tap here for the music');b.appendChild(o)}}else if(o)o.remove()}
     const pb=document.querySelector('[data-udpause]');if(pb)pb.textContent=v&&v.ended?L3('Luaj përsëri','Nochmals abspielen','Play again'):v&&v.paused?L3('Vazhdo','Weiter','Continue'):L3('Pauzë','Pause','Pause')}
   function filmStop(){if(film&&film.vid&&vel)vel.pause();if(film&&film.raf)cancelAnimationFrame(film.raf);if(film)film.raf=0}
   function filmJump(i){if(!film||!film.f)return;const c=film.f.CH[i];if(!c)return;film.t=c.t0;film.t0=performance.now()-c.t0;film.end=false;if(film.pause)film.pause=performance.now();if(!film.raf&&!RM())film.raf=requestAnimationFrame(tick);frame3();filmUi()}
@@ -1183,7 +1188,7 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
     const list=[...cur.entries()].sort((a,b)=>a[0]==='__other'?1:b[0]==='__other'?-1:b[1]-a[1]);const mx=Math.max(1,...list.map(x=>x[1]));
     const v=(S.meta&&S.meta.village)||L3('fshati','dem Dorf','the village');const playing=!!film;
     const vhtml=()=>`<div class="udfilm">${TF.lang==='sq'?'':'<p id="udcap" class="udcap udcapv" aria-live="off"></p>'}<div class="udstage" id="udvb"></div>
-        <div class="udgen udch"><button class="btn sm" data-udpause>${esc(L3('Pauzë','Pause','Pause'))}</button><button class="btn line sm" data-udclose>${esc(L3('Mbylle filmin','Film schliessen','Close film'))}</button>${VT.map(x=>`<button class="btn line sm" data-udvt="${x[1]}">${esc(TF.t('genS',x[0]))}</button>`).join('')}${VX().map(x=>`<button class="btn line sm" data-udvt="${x[1]}">${esc(x[0])}</button>`).join('')}</div></div>`;
+        <div class="udgen udch"><button class="btn sm" data-udpause>${esc(L3('Pauzë','Pause','Pause'))}</button><button class="btn line sm" data-udton="1" hidden></button><button class="btn line sm" data-udclose>${esc(L3('Mbylle filmin','Film schliessen','Close film'))}</button>${VT.map(x=>`<button class="btn line sm" data-udvt="${x[1]}">${esc(TF.t('genS',x[0]))}</button>`).join('')}${VX().map(x=>`<button class="btn line sm" data-udvt="${x[1]}">${esc(x[0])}</button>`).join('')}</div></div>`;
     return `<section class="sec ud"><h2>${esc(L3('Udhëtimi ynë','Unsere Reise','Our journey'))}</h2><p class="muted">${esc(L3(`Ku kanë lindur anëtarët, brez pas brezi: nga ${v} në Kumanovë, Zvicër dhe Turqi.`,`Wo die Mitglieder geboren sind, Generation für Generation: von ${v} nach Kumanovo, in die Schweiz und die Türkei.`,`Where members were born, generation by generation: from ${v} to Kumanovo, Switzerland and Turkey.`))}</p>
       ${playing&&film.vid?vhtml():playing?`<div class="udfilm"><p id="udcap" class="udcap" aria-live="polite"></p><div class="udstage"><canvas id="udcv" role="img" aria-label="${esc(L3('Film i udhëtimit të familjes në 3D','Film der Reise der Familie in 3D','3D film of the family journey'))}"></canvas>
         <div class="udov udi" id="udi"><b>${esc(L3('Udhëtimi i familjes','Die Reise der Familie','The family journey'))}</b><span>${esc(L3(`Nga ${v} në botë`,`Von ${v} in die Welt`,`From ${v} into the world`))}</span></div>
@@ -1196,8 +1201,9 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
       <p class="muted" style="font-size:14px">${esc(L3(`Te ${d.miss} persona vendi i lindjes mungon. Na e dërgo dhe harta plotësohet.`,`Bei ${d.miss} Personen fehlt der Geburtsort. Schick ihn uns, dann wird die Karte vollständiger.`,`For ${d.miss} people the birthplace is missing. Send it to us and the map gets more complete.`))}</p>${d.miss&&TF.canGo&&TF.canGo('plotesimi')?`<button class="btn" data-udort>${ico('plotesimi')}${esc(L3('Plotëso vendlindjet','Geburtsorte ergänzen','Add places of birth'))}</button>`:''}</section>`};
   const afterRender=()=>{if(film&&!film.vid){filmFit();frame3();filmUi();if(film.f&&!film.raf&&!film.end&&!RM())film.raf=requestAnimationFrame(tick)}};
   addEventListener('resize',()=>{if(S.view==='udhetimi'&&film&&!film.vid){filmFit();frame3()}});
-  document.addEventListener('click',e=>{if(S.view!=='udhetimi')return;const b=e.target.closest('[data-udg],[data-udplay],[data-udpause],[data-udfi],[data-udvt],[data-udclose],[data-udort]');if(!b)return;
+  document.addEventListener('click',e=>{if(S.view!=='udhetimi')return;const b=e.target.closest('[data-udton],[data-udg],[data-udplay],[data-udpause],[data-udfi],[data-udvt],[data-udclose],[data-udort]');if(!b)return;
     if(b.hasAttribute('data-udort')){TF.LS.set('qzF','places');if(window.TF_qF)window.TF_qF('places');TF.go('plotesimi');return}
+    if(b.dataset.udton){vton();return}
     if(b.dataset.udg!=null){G=+b.dataset.udg;TF.renderView(false);return}
     if(b.hasAttribute('data-udplay')&&vcan()){vstart();return}
     if(b.dataset.udvt!=null){if(film&&film.vid&&vel&&!film.loading){vel.currentTime=+b.dataset.udvt;vel.play().catch(()=>{})}return}
