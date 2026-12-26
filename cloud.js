@@ -267,7 +267,9 @@ const kidName=p=>window.TF&&window.TF.kidW?window.TF.kidW(p):window.TF&&window.T
 function persons(){return DATA.persons.map(p=>p.hid?{...p,n:kidName(p)}:p)}
 function emit(k){if(k==='meta'){subs.meta.forEach(cb=>cb(snap('info',DATA.meta)));return}
   const list=k==='persons'?persons():k==='zerat'?(DATA.zerat||[]):extra[k];const docs=list.map(x=>snap(x.id,x));subs[k].forEach(cb=>cb({docs,size:docs.length,metadata:{fromCache:false}}))}
-async function reload(){const d=await call('tf_data');DATA=d;emit('meta');emit('persons');emit('zerat');if(SESS.role==='admin'){try{extra.kontribute=await call('tf_contrib_list');extra.pershtypje=await call('tf_fb_list');emit('kontribute');emit('pershtypje')}catch(e){}}else if(SESS.role==='family'){try{extra.kontribute=await call('tf_contrib_mine');emit('kontribute')}catch(e){}}}
+/* Gäste: Heiratsort und besondere Texte nicht anzeigen */
+const guestTrim=d=>{if(d&&d.role==='guest')for(const p of d.persons||[]){delete p.vm;delete p.fm}return d};
+async function reload(){const d=guestTrim(await call('tf_data'));DATA=d;emit('meta');emit('persons');emit('zerat');if(SESS.role==='admin'){try{extra.kontribute=await call('tf_contrib_list');extra.pershtypje=await call('tf_fb_list');emit('kontribute');emit('pershtypje')}catch(e){}}else if(SESS.role==='family'){try{extra.kontribute=await call('tf_contrib_mine');emit('kontribute')}catch(e){}}}
 const fail=()=>Promise.reject(new Error('forbidden'));
 const db={
   doc(path){const [col,id]=path.split('/');return{
@@ -522,12 +524,15 @@ async function checkBoot(k){CHK=String(k||'');box.innerHTML=`<div class="lg-wait
   box.remove();window.TF_onMe=()=>{};chkStatus()}
 async function boot(){
   box.innerHTML=`<div class="lg-wait"><div class="lg-wm">Trungu <b>Familjar</b></div><p>${esc(L('loading'))}</p></div>`;
-  try{DATA=await call('tf_data');SESS={...SESS,role:DATA.role,name:DATA.name,main:DATA.main};put(LSK,SESS)}catch(e){if(e.code==='net'&&tok()){netPage();return}if(e.code!=='session'){render(errText(e))}return}
+  try{DATA=guestTrim(await call('tf_data'));SESS={...SESS,role:DATA.role,name:DATA.name,main:DATA.main};put(LSK,SESS)}catch(e){if(e.code==='net'&&tok()){netPage();return}if(e.code!=='session'){render(errText(e))}return}
   if(DATA.role==='admin'&&!(DATA.persons||[]).length){IMP=true;importScreen();return}IMP=false;
   window.TF_navAllow=v=>SESS.role==='admin'||(ALLOW[SESS.role]||ALLOW.guest).includes(v);
   window.TF_dlMode=SESS.role==='guest'?'none':SESS.role==='family'?'limited':'all';
   document.documentElement.dataset.role=SESS.role;
-  try{const as=await call('tf_assets_get');window.TF_FILES=window.TF_FILES||{};for(const a of as){if(a.mime==='text/javascript'){(window.TF_SRC=window.TF_SRC||{})[a.name]=a.body;await loadScript(URL.createObjectURL(new Blob([a.body],{type:'text/javascript'})))}else window.TF_FILES['art/'+a.name]=`data:${a.mime};base64,${a.body}`}}catch(e){console.warn('assets',e)}
+  try{const as=await call('tf_assets_get');window.TF_FILES=window.TF_FILES||{};const bk=as.find(a=>a.name==='booktext.key'),bt=as.find(a=>a.name==='booktext.js');
+    /* Buchtext: liegt verschlüsselt neben der App, der Schlüssel kommt erst nach der Anmeldung; klappt es nicht, gilt der Text vom Server */
+    if(bk&&bt)try{const r=await fetch('art/book1.bin?v='+encodeURIComponent(bk.body.slice(65)));if(r.ok){const d=await r.arrayBuffer(),k=await crypto.subtle.importKey('raw',Uint8Array.from(bk.body.slice(0,64).match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);bt.body=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(d,0,12)},k,new Uint8Array(d,12)))}}catch(e){console.warn('book',e)}
+    for(const a of as){if(a.name==='booktext.key')continue;if(a.mime==='text/javascript'){(window.TF_SRC=window.TF_SRC||{})[a.name]=a.body;await loadScript(URL.createObjectURL(new Blob([a.body],{type:'text/javascript'})))}else window.TF_FILES['art/'+a.name]=`data:${a.mime};base64,${a.body}`}}catch(e){console.warn('assets',e)}
   for(const s of CFG.scripts)await loadScript(s);
   box.remove();extend();
   if(IMPOK&&window.TF){window.TF.toast(L('impOk',IMPOK));IMPOK=0}

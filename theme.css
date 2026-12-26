@@ -861,3 +861,6 @@ details.bksec>summary{list-style:none;cursor:default}details.bksec>summary::-web
 .w3me>.av,.w3hit>.av{flex:none;width:var(--s);height:var(--s)}
 :root[data-role=check] .h-tree{display:none}
 :root[data-role=check] #view [data-go="pema"]{display:none!important}
+/* Udhëtimi: fertiges Video */
+#udvb{min-height:240px;display:grid;place-items:center}.udvid{display:block;width:100%;aspect-ratio:2/3;max-height:min(80vh,940px);object-fit:contain;background:#02060d}
+.udvl{color:#fff;font:500 16px Inter,sans-serif;text-align:center;margin:0;padding:60px 20px;width:min(320px,100%)}.udvl b{display:block;font:700 34px Inter,sans-serif;margin:8px 0 12px}.udvl i{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.2);overflow:hidden}.udvl u{display:block;height:100%;background:#c9a457;border-radius:6px}

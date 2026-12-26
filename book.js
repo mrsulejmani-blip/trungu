@@ -95,7 +95,7 @@ function entry(id){const p=P(id);const par=P(p.p);const fat=par&&par.g==='m'?par
   if(p.res)lines.push(BL().res+TF.place(p.res));if(p.job)lines.push(BL().job+(TF.trText?TF.trText(p.job):p.job));
   if(p.dy||p.dd)lines.push(gl(DF,p,BL().died)+(p.dd?dateL(+p.dd.slice(8),+p.dd.slice(5,7),p.dd.slice(0,4)):p.dy));
   else if(p.dec||(TF.alive&&!TF.alive(p))){const dt=TF.L5(p.g==='f'?'E ndjerë, viti nuk dihet':p.g==='m'?'I ndjerë, viti nuk dihet':'I/e ndjerë, viti nuk dihet','Verstorben, Jahr unbekannt','Deceased, year unknown',p.g==='f'?'Décédée, année inconnue':'Décédé, année inconnue',p.g==='f'?'Defunta, anno sconosciuto':'Defunto, anno sconosciuto');if(!p.dec&&bl&&lines[0]===bl)lines[0]=bl+' · '+dt;else lines.push(dt)}
-  /* Notiz, die nur sagt, was schon darüber steht (Heta: «Bruder von Nezir»), weglassen */
+  /* Notiz, die nur sagt, was schon darüber steht, weglassen */
   if(ntx&&cp){const W=x=>TF.norm(x).split(/[^a-z0-9]+/).filter(w=>w.length>=3);const nw=W(TF.trText?TF.trText(ntx):ntx),cw=W(cp);if(nw.length&&nw.length<=6&&nw.every(w=>cw.some(c=>w.startsWith(c)||c.startsWith(w))))ntx=''}
   if(ntx){const nt=TF.trText?TF.trText(ntx):ntx;lines.push(nt.length>220?nt.slice(0,217)+'...':nt)}
   return {head,lines:TF.frEl?lines.map(TF.frEl):lines,id}}

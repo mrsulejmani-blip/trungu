@@ -902,7 +902,7 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
 /* ===== Udhëtimi ynë: wo die Familie geboren ist, Karte und kleiner Film (nur Zahlen, keine Namen, ohne Internet) ===== */
 {const {S,P,esc,norm,ico}=TF;const L3=(a,b,c)=>TF.L5(a,b,c);
   /* ungefähre Orte (Breite, Länge); das Herkunftsdorf heisst im Programm _home */
-  const GEO={'_home':[42.19,21.62],'kumanovë':[42.13,21.71],'sllupçan':[42.17,21.63],'llojan':[42.22,21.60],'miratoc':[42.36,21.68],'vaksincë':[42.20,21.66],'bushtran':[42.33,21.71],'rramanli':[42.16,21.58],'çerkez':[42.07,21.67],'runicë':[42.27,21.60],
+  const GEO={'_home':[42.252,21.602],'kumanovë':[42.13,21.71],'sllupçan':[42.17,21.63],'llojan':[42.22,21.60],'miratoc':[42.36,21.68],'vaksincë':[42.20,21.66],'bushtran':[42.33,21.71],'rramanli':[42.16,21.58],'çerkez':[42.07,21.67],'runicë':[42.27,21.60],
     'zvicër':[46.95,8.2],'zvicerr':[46.95,8.2],'zürich':[47.37,8.54],'cyrih':[47.37,8.54],'dübendorf':[47.40,8.62],'chur':[46.85,9.53],'glarus':[47.04,9.07],'turqi':[41.0,28.97],'inegjol':[40.08,29.51],'gjermani':[50.1,8.7],'shkup':[42.0,21.43],'gostivar':[41.8,20.9],'kosovë':[42.66,21.16],'austri':[48.2,16.37],'suedi':[59.33,18.06],'itali':[45.46,9.19]};
   /* im Film zählt die Schweiz als ein Ort */
   const FILM_ALIAS={'chur':'zvicër','glarus':'zvicër','zürich':'zvicër','cyrih':'zvicër','dübendorf':'zvicër','zvicerr':'zvicër'};
@@ -927,7 +927,7 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
   /* ---------- feste Karte (SVG) ---------- */
   const W=1000,H=620,BIG={lo0:6,lo1:31,la0:39,la1:51.5};
   const pBig=([la,lo])=>[(lo-BIG.lo0)/(BIG.lo1-BIG.lo0)*W,(BIG.la1-la)/(BIG.la1-BIG.la0)*H];
-  const SM={lo0:21.53,lo1:21.77,la0:42.03,la1:42.41};
+  const SM={lo0:21.56,lo1:21.80,la0:42.06,la1:42.35};
   const inSm=([la,lo])=>lo>=SM.lo0&&lo<=SM.lo1&&la>=SM.la0&&la<=SM.la1;
   let outlineCache='';
   const outline=()=>outlineCache||(outlineCache=RINGS.map(o=>`<path class="udland${o.c?' '+o.c:''}" d="${o.r.map(r=>'M'+r.map(c=>pBig(c).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z').join('')}"/>`).join(''));
@@ -946,7 +946,7 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
     const CL=[[46.9,8.3,'ch',L3('Zvicër','Schweiz','Switzerland')],[50.6,10.4,'de',L3('Gjermani','Deutschland','Germany')],[40.4,30.2,'tr',L3('Turqi','Türkei','Turkey')],[40.85,21.9,'mk',L3('Maqedonia e Veriut','Nordmazedonien','North Macedonia')],[42.9,20.6,'xk','Kosovë'],[48.4,16.4,'at',L3('Austri','Österreich','Austria')],[44.8,20.5,'rs',L3('Serbi','Serbien','Serbia')]];
     const cl=CL.filter(c=>!haveC.has(c[2])).map(([la,lo,,t])=>{const [x,y]=pBig([la,lo]);return `<text x="${x}" y="${y}" class="udc" text-anchor="middle">${esc(t)}</text>`}).join('');
     const st=`<style>.udc{font:600 ${F.c}px Inter,sans-serif;fill:#8a7a6a;opacity:.65}.udland{fill:#efe6d3;stroke:#c9b48a;stroke-width:1}.udland.mk{fill:#f3dfc6}.udland.ch,.udland.tr,.udland.de{fill:#f5e7cf}.udarc{fill:none;stroke:#c9a457;stroke-width:3;stroke-dasharray:8 6}.uddot{fill:#7a1424;fill-opacity:.85;stroke:#fff;stroke-width:2}.uddot.dim{fill-opacity:.25}.udn{font:700 ${F.n}px Inter,sans-serif;fill:#2a1a12;stroke:#fff;stroke-width:4px;paint-order:stroke;stroke-linejoin:round}.uds{font:600 ${F.s}px Inter,sans-serif;fill:#2a1a12;stroke:#fff;stroke-width:3px;paint-order:stroke;stroke-linejoin:round}.udlead{stroke:#7a1424;stroke-opacity:.4}</style>`;
-    const [bx,by]=pBig([42.2,21.65]);
+    const [bx,by]=pBig([42.2,21.66]);
     const lupe=(w,h,x,y)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="14" fill="rgba(255,255,255,.9)" stroke="#c9a457" stroke-width="2"/><text x="${x+12}" y="${y+22}" class="uds" style="fill:#7a1424">${esc(L3('Lupa: rreth Kumanovës','Lupe: um Kumanovo','Zoom: around Kumanovo'))}</text><g transform="translate(${x} ${y})">${sm}${labels(slab,F.s)}</g>`;
     const main=`<svg class="udmap" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(L3('Harta e udhëtimit të familjes','Karte der Reise der Familie','Map of the family journey'))}">${st}<rect width="${W}" height="${H}" fill="#dce8ec" opacity=".55"/>${outline()}${cl}${arcs}${dots}${labels(lab,F.n)}<rect x="${bx-10}" y="${by-10}" width="20" height="20" fill="none" stroke="#c9a457" stroke-width="2"/>
       ${mob?'':`<line x1="${bx+10}" y1="${by-10}" x2="590" y2="366" stroke="#c9a457" stroke-width="1.5" stroke-dasharray="4 4"/>${lupe(400,350,590,16)}`}</svg>`;
@@ -954,12 +954,9 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
   /* ---------- Film in 3D: echte Erdkugel, nahe Kamera über dem Dorf, Lichtbögen zu jedem Ort (Geburts-, Wohn- und Heiratsort).
      three.js liegt in vendor/, die Karten in art/, darum läuft der Film auch ohne Internet. Keine Namen im Programm: Texte für besondere
      Momente kommen aus den Daten (Feld fm bei der Person). ---------- */
-  Object.assign(GEO,{'kumanovë':[42.132,21.714],'sllupçan':[42.17,21.627],'llojan':[42.233,21.665],'vaksincë':[42.206,21.663],'miratoc':[42.258,21.665],'bushtran':[42.345,21.7],
-    'ramanli':[42.16,21.58],'rramanli':[42.16,21.58],'runicë':[42.215,21.555],'llopat':[42.158,21.676],'tërnavë':[42.276,21.656],'stanciq':[42.455,21.735],'hotel':[42.045,21.79],'orkoc':[42.075,21.845],
-    'likovë':[42.17,21.566],'sopot':[42.215,21.745],'kukajt':[42.11,21.6],'lubishtë':[42.355,21.42],'buhiç':[42.33,21.64],'izvor':[42.204,21.578],'somolic':[42.47,21.77],'dobrosin':[42.47,21.69],
-    'glazhnjan':[42.265,21.565],'bukuroc':[42.385,21.625],'zlakuçan':[42.24,21.6],'zhunicë':[42.255,21.735],'bellanoc':[42.42,21.8],'konçul':[42.512,21.715],'gushinc':[42.228,21.533],
-    'nakushtak':[42.115,21.685],'orizare':[42.205,21.556],'zhabiç':[42.17,21.85],'relanoc':[42.3,21.7],'bugarin':[42.38,21.66],'gerali':[42.3,21.6],'koreç':[42.4,21.72],'kokte':[42.42,21.65],
-    'preshevë':[42.309,21.649],'gjilan':[42.463,21.469],'turqi':[41.01,28.98],'stamboll':[41.01,28.98],'inegjol':[40.078,29.513],'çikmerhe':[41.02,28.58],'çekmexhe':[41.02,28.58],'bursa':[40.19,29.06],'izmit':[40.77,29.92],
+  /* Lage nach OpenStreetMap */
+  Object.assign(GEO,{'kumanovë':[42.134,21.715],'sllupçan':[42.173,21.628],'llojan':[42.233,21.665],'vaksincë':[42.206,21.663],'miratoc':[42.2584,21.6645],'bushtran':[42.331,21.754],'ramanli':[42.095,21.693],'çerkez':[42.124,21.681],'runicë':[42.217,21.612],'llopat':[42.149,21.664],'tërnavë':[42.281,21.646],'stanciq':[42.2703,21.524],'hotel':[42.144,21.588],'orkoc':[42.323,21.662],'likovë':[42.157,21.586],'sopot':[42.2425,21.727],'kukajt':[42.19,21.53],'lubishtë':[42.293,21.412],'buhiç':[42.337,21.603],'izvor':[42.2035,21.5776],'somolic':[42.3865,21.735],'dobrosin':[42.4498,21.636],'glazhnjan':[42.182,21.5476],'bukuroc':[42.336,21.709],'zlakuçan':[42.2475,21.5417],'zhunicë':[42.3155,21.702],'bellanoc':[42.2347,21.5625],'konçul':[42.475,21.687],'gushinc':[42.2124,21.5197],'nakushtak':[42.082,21.592],'orizare':[42.162,21.616],'zhabiç':[42.175,21.79],'relanoc':[42.31,21.737],'bugarin':[42.4,21.66],'gerali':[42.291,21.729],'koreç':[42.36,21.64],'kokte':[42.37,21.57],'preshevë':[42.31,21.647],'gjilan':[42.463,21.469],'stubëll':[42.326,21.459],'rramanli':[42.095,21.693],
+    'turqi':[41.01,28.98],'stamboll':[41.01,28.98],'inegjol':[40.078,29.513],'çikmerhe':[41.02,28.58],'çekmexhe':[41.02,28.58],'bursa':[40.19,29.06],'izmit':[40.77,29.92],
     'zvicër':[46.948,7.447],'zvicerr':[46.948,7.447],'zürich':[47.377,8.54],'cyrih':[47.377,8.54],'dübendorf':[47.397,8.618],'glarus':[47.04,9.068],'chur':[46.85,9.532],'domatems':[46.835,9.451],
     'basel':[47.56,7.59],'gjermani':[50.11,8.68],'vjenë':[48.208,16.373],'wien':[48.208,16.373],'austri':[48.208,16.373],'milano':[45.464,9.19],'itali':[45.464,9.19],'sllovenia':[46.056,14.506],'micigan':[42.73,-84.55]});
   /* Orte, die die Familie kennt, auch wenn sie noch bei keiner Person stehen (ohne Zahl) */
@@ -1114,7 +1111,38 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
   function tick(now){if(!film)return;if(S.view!=='udhetimi'||!document.getElementById('udcv')){filmStop();film=null;return}
     if(!film.pause){const prev=curCh();film.t=now-film.t0;if(film.t>=film.f.TOTAL){film.t=film.f.TOTAL;film.end=true;frame3();filmStop();filmUi();return}if(curCh()!==prev)filmUi()}
     frame3();film.raf=requestAnimationFrame(tick)}
-  function filmStop(){if(film&&film.raf)cancelAnimationFrame(film.raf);if(film)film.raf=0}
+  /* ---- Fertiger Film als Video (Satellitenbilder). Haupt-App: art/udhetimi.mp4, Familien-Version: udhetimi.mp4 daneben,
+     online: verschlüsselt, der Schlüssel kommt erst nach der Anmeldung. Klappt es nicht, läuft der 3D-Film oben. ---- */
+  const VT=[['I – III',20.2],['IV',22.8],['V',39],['VI',65.4],['VII',82.9],['VIII',100.5]];
+  const VX=()=>[[L3('Fshatrat e martesave','Heiratsdörfer','Marriage villages'),112.6],[L3('Bota','Welt','World'),124.4]];
+  const VC=v=>[[.3,`Die Reise der Familie: von ${v} in die Welt.`,`The family journey: from ${v} into the world.`],[9.6,`Es waren zwei Brüder: Der eine ging nach Stubëll, der andere blieb in ${v}. Hier beginnen unsere Wurzeln.`,`There were two brothers: one went to Stubëll, the other stayed in ${v}. Our roots begin here.`],
+    [18.6,`Über Generationen lebt die Familie in ${v}.`,`For generations the family lives in ${v}.`],[23,'Die Töchter heiraten in die Dörfer der Umgebung.','The daughters marry into the villages around.'],[28,'@fm',''],[38.8,'Die Töchter heiraten immer weiter weg, von Dorf zu Dorf.','The daughters marry further and further away, from village to village.'],
+    [45.2,'Nach 1953 ziehen viele Albaner aus Mazedonien in die Türkei, auch aus unserer Familie.','After 1953 many Albanians from Macedonia move to Turkey, some of our family too.'],[51.8,'In diesen Orten der Türkei liessen sich viele Albaner nieder.','Many Albanians settled in these places in Turkey.'],
+    [65,'Die Heirat führt die Töchter in den ganzen Karadak und ins Tal von Preshevë.','Marriage takes the daughters all over Karadak and the Preshevë valley.'],[74.3,'Ab den 60er-Jahren gehen die Männer zur Arbeit in die Schweiz, nach Österreich und Deutschland.','From the 1960s the men go to work in Switzerland, Austria and Germany.'],
+    [82.5,'Die Familie wächst: Kumanovo wird das neue Zentrum.','The family grows: Kumanovo becomes the new centre.'],[90.8,'Die Familien kommen nach. Die Schweiz wird das zweite Zuhause.','The families follow. Switzerland becomes the second home.'],[100.5,'Die Kinder wachsen in der Ferne auf, die Wurzeln bleiben.','The children grow up far away, the roots remain.'],
+    [112,'Alle Dörfer, in die die Töchter unserer Familie geheiratet haben.','All the villages our daughters married into.'],[124.4,'Das ist unser Weg: von einem Dorf an viele Orte.','This is our path: from one village to many places.']];
+  const VSIZE=26239823;let vel=null,vurl='',vno=false;
+  const vkey=()=>{for(const p of S.P.values()){const m=/film:([0-9a-f]{64})/.exec(p.src||'');if(m)return m[1]}return ''};
+  const vcan=()=>!vno&&!(window.TF_CLOUD&&!vkey());
+  async function vload(on){if(vurl)return vurl;const cl=!!window.TF_CLOUD,r=await fetch(cl?'art/film1.bin':window.TF_OFFLINE?'udhetimi.mp4':'art/udhetimi.mp4');if(!r.ok)throw new Error('film '+r.status);
+    const tot=+r.headers.get('content-length')||VSIZE;let buf;
+    if(r.body&&r.body.getReader){const rd=r.body.getReader(),ch=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;ch.push(value);n+=value.length;on(Math.min(99,Math.round(n/Math.max(tot,VSIZE)*100)))}buf=await new Blob(ch).arrayBuffer()}else buf=await r.arrayBuffer();
+    if(buf.byteLength<VSIZE*.9)throw new Error('film size');
+    if(cl){const k=await crypto.subtle.importKey('raw',Uint8Array.from(vkey().match(/../g),x=>parseInt(x,16)),'AES-GCM',false,['decrypt']);buf=await crypto.subtle.decrypt({name:'AES-GCM',iv:new Uint8Array(buf,0,12)},k,new Uint8Array(buf,12))}
+    return vurl=URL.createObjectURL(new Blob([buf],{type:'video/mp4'}))}
+  function vfall(){vno=true;vel=null;if(!film||!film.vid)return;film={loading:true};TF.renderView(false);setTimeout(()=>{filmFit();filmStart()},30)}
+  function vstart(){const me=film={vid:true,loading:true,pc:0};TF.renderView(false);vplace();
+    vload(p=>{if(film===me&&p!==me.pc){me.pc=p;vui()}}).then(u=>{if(film!==me)return;
+      const v=vel=document.createElement('video');v.className='udvid';v.muted=true;v.playsInline=true;v.controls=true;v.preload='auto';v.disablePictureInPicture=true;v.setAttribute('playsinline','');v.setAttribute('controlslist','nodownload noremoteplayback');v.setAttribute('aria-label',L3('Film i udhëtimit të familjes','Film der Reise der Familie','Film of the family journey'));
+      v.oncontextmenu=e=>e.preventDefault();v.onerror=()=>{if(vel===v)vfall()};['timeupdate','play','pause','ended','seeked'].forEach(n=>v.addEventListener(n,()=>{if(n==='play')me.stop=false;if(n==='pause'&&v.isConnected)me.stop=true;vui()}));
+      v.src=u;me.loading=false;vplace();v.play().catch(()=>{});document.querySelector('.udfilm')?.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})}).catch(()=>{if(film===me)vfall()})}
+  function vplace(){const b=document.getElementById('udvb');if(b&&vel&&film&&film.vid&&!film.loading&&vel.parentNode!==b){b.textContent='';b.appendChild(vel);if(!film.stop&&!vel.ended)vel.play().catch(()=>{})}vui()}
+  function vui(){if(!film||!film.vid)return;const b=document.getElementById('udvb');if(b&&film.loading)b.innerHTML=`<p class="udvl">${esc(L3('Filmi po hapet …','Der Film wird geöffnet …','The film is opening …'))}<b>${film.pc} %</b><i><u style="width:${film.pc}%"></u></i></p>`;
+    const v=film.loading?null:vel,t=v?v.currentTime:0,all=[...VT,...VX()];let ci=-1;all.forEach((x,i)=>{if(v&&t>=x[1]-.05)ci=i});
+    document.querySelectorAll('[data-udvt]').forEach((x,i)=>x.classList.toggle('on',i===ci));
+    const cap=document.getElementById('udcap');if(cap&&TF.lang!=='sq'){const c=VC((S.meta&&S.meta.village)||L3('fshati','dem Dorf','the village')).filter(x=>t>=x[0]).pop();let x='';if(c&&v){if(c[1]==='@fm'){const p=[...S.P.values()].find(q=>q.fm&&q.fm.de);x=p?(p.fm[TF.lang]||p.fm.de||''):''}else x=L3('',c[1],c[2])||c[2]}if(cap.textContent!==x)cap.textContent=x}
+    const pb=document.querySelector('[data-udpause]');if(pb)pb.textContent=v&&v.ended?L3('Luaj përsëri','Nochmals abspielen','Play again'):v&&v.paused?L3('Vazhdo','Weiter','Continue'):L3('Pauzë','Pause','Pause')}
+  function filmStop(){if(film&&film.vid&&vel)vel.pause();if(film&&film.raf)cancelAnimationFrame(film.raf);if(film)film.raf=0}
   function filmJump(i){if(!film||!film.f)return;const c=film.f.CH[i];if(!c)return;film.t=c.t0;film.t0=performance.now()-c.t0;film.end=false;if(film.pause)film.pause=performance.now();if(!film.raf&&!RM())film.raf=requestAnimationFrame(tick);frame3();filmUi()}
   /* Karte so hoch, dass Satz, Film und Knöpfe zusammen zu sehen sind */
   function filmFit(){const cv=document.getElementById('udcv');if(!cv)return;const tb=document.getElementById('tabs');const tr=tb&&getComputedStyle(tb).display!=='none'?tb.getBoundingClientRect():null;
@@ -1129,8 +1157,10 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
   TF.RV.udhetimi=()=>{const d=data();if(G>d.max)G=0;const cur=sumUpTo(d,G);
     const list=[...cur.entries()].sort((a,b)=>a[0]==='__other'?1:b[0]==='__other'?-1:b[1]-a[1]);const mx=Math.max(1,...list.map(x=>x[1]));
     const v=(S.meta&&S.meta.village)||L3('fshati','dem Dorf','the village');const playing=!!film;
+    const vhtml=()=>`<div class="udfilm">${TF.lang==='sq'?'':'<p id="udcap" class="udcap udcapv" aria-live="off"></p>'}<div class="udstage" id="udvb"></div>
+        <div class="udgen udch"><button class="btn sm" data-udpause>${esc(L3('Pauzë','Pause','Pause'))}</button><button class="btn line sm" data-udclose>${esc(L3('Mbylle filmin','Film schliessen','Close film'))}</button>${VT.map(x=>`<button class="btn line sm" data-udvt="${x[1]}">${esc(TF.t('genS',x[0]))}</button>`).join('')}${VX().map(x=>`<button class="btn line sm" data-udvt="${x[1]}">${esc(x[0])}</button>`).join('')}</div></div>`;
     return `<section class="sec ud"><h2>${esc(L3('Udhëtimi ynë','Unsere Reise','Our journey'))}</h2><p class="muted">${esc(L3(`Ku kanë lindur anëtarët, brez pas brezi: nga ${v} në Kumanovë, Zvicër dhe Turqi.`,`Wo die Mitglieder geboren sind, Generation für Generation: von ${v} nach Kumanovo, in die Schweiz und die Türkei.`,`Where members were born, generation by generation: from ${v} to Kumanovo, Switzerland and Turkey.`))}</p>
-      ${playing?`<div class="udfilm"><p id="udcap" class="udcap" aria-live="polite"></p><div class="udstage"><canvas id="udcv" role="img" aria-label="${esc(L3('Film i udhëtimit të familjes në 3D','Film der Reise der Familie in 3D','3D film of the family journey'))}"></canvas>
+      ${playing&&film.vid?vhtml():playing?`<div class="udfilm"><p id="udcap" class="udcap" aria-live="polite"></p><div class="udstage"><canvas id="udcv" role="img" aria-label="${esc(L3('Film i udhëtimit të familjes në 3D','Film der Reise der Familie in 3D','3D film of the family journey'))}"></canvas>
         <div class="udov udi" id="udi"><b>${esc(L3('Udhëtimi i familjes','Die Reise der Familie','The family journey'))}</b><span>${esc(L3(`Nga ${v} në botë`,`Von ${v} in die Welt`,`From ${v} into the world`))}</span></div>
         <div class="udov udt" id="udt"><b></b><span></span></div><div class="udov udm" id="udm"></div>
         <div class="udov udnb" id="udnb"><div id="udn">0<small></small></div></div></div>
@@ -1139,16 +1169,19 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
       ${(()=>{const nm=[...cur.keys()].filter(k=>k!=='__other'&&!gk(k));return nm.length&&!playing?`<p class="muted" style="font-size:14px;margin:4px 0 0">${esc(L3('Ende jo në hartë: ','Noch nicht auf der Karte: ','Not on the map yet: ')+nm.map(show).join(', '))}</p>`:''})()}
       <div class="udlist" style="min-height:${d.places*41}px">${list.map(([k,n])=>`<div><span>${esc(show(k))}<i style="width:${n/mx*100}%"></i></span><b>${n}</b></div>`).join('')}</div>
       <p class="muted" style="font-size:14px">${esc(L3(`Te ${d.miss} persona vendi i lindjes mungon. Na e dërgo dhe harta plotësohet.`,`Bei ${d.miss} Personen fehlt der Geburtsort. Schick ihn uns, dann wird die Karte vollständiger.`,`For ${d.miss} people the birthplace is missing. Send it to us and the map gets more complete.`))}</p></section>`};
-  const afterRender=()=>{if(film){filmFit();frame3();filmUi();if(film.f&&!film.raf&&!film.end&&!RM())film.raf=requestAnimationFrame(tick)}};
-  addEventListener('resize',()=>{if(S.view==='udhetimi'&&film){filmFit();frame3()}});
-  document.addEventListener('click',e=>{if(S.view!=='udhetimi')return;const b=e.target.closest('[data-udg],[data-udplay],[data-udpause],[data-udfi],[data-udclose]');if(!b)return;
+  const afterRender=()=>{if(film&&!film.vid){filmFit();frame3();filmUi();if(film.f&&!film.raf&&!film.end&&!RM())film.raf=requestAnimationFrame(tick)}};
+  addEventListener('resize',()=>{if(S.view==='udhetimi'&&film&&!film.vid){filmFit();frame3()}});
+  document.addEventListener('click',e=>{if(S.view!=='udhetimi')return;const b=e.target.closest('[data-udg],[data-udplay],[data-udpause],[data-udfi],[data-udvt],[data-udclose]');if(!b)return;
     if(b.dataset.udg!=null){G=+b.dataset.udg;TF.renderView(false);return}
+    if(b.hasAttribute('data-udplay')&&vcan()){vstart();return}
+    if(b.dataset.udvt!=null){if(film&&film.vid&&vel&&!film.loading){vel.currentTime=+b.dataset.udvt;vel.play().catch(()=>{})}return}
+    if(b.hasAttribute('data-udpause')&&film&&film.vid){if(vel&&!film.loading){if(vel.ended)vel.currentTime=0;vel.paused||vel.ended?vel.play().catch(()=>{}):vel.pause()}return}
     if(b.hasAttribute('data-udplay')){film={loading:true};TF.renderView(false);setTimeout(()=>{filmFit();filmStart();document.querySelector('.udfilm')?.scrollIntoView({block:'start',behavior:RM()?'auto':'smooth'})},30);return}
     if(b.hasAttribute('data-udclose')){filmStop();film=null;TF.renderView(false);return}
     if(b.hasAttribute('data-udpause')){if(!film||!film.f)return;if(film.end){filmStart();return}if(film.pause){film.t0+=performance.now()-film.pause;film.pause=0}else film.pause=performance.now();filmUi();return}
     if(b.dataset.udfi!=null){filmJump(+b.dataset.udfi)}});
   /* nach jedem Zeichnen der Seite den Film weiterführen */
-  let lastCv=null;const mo=new MutationObserver(()=>{if(S.view!=='udhetimi'||!film)return;const cv=document.getElementById('udcv');if(cv&&cv!==lastCv){lastCv=cv;afterRender()}});
+  let lastCv=null;const mo=new MutationObserver(()=>{if(film&&film.vid){if(S.view!=='udhetimi'||!document.querySelector('.udfilm')){filmStop();film=null}else{const b=document.getElementById('udvb');if(b&&(vel&&!film.loading?vel.parentNode!==b:!b.firstChild))vplace()}return}if(S.view!=='udhetimi'||!film)return;const cv=document.getElementById('udcv');if(cv&&cv!==lastCv){lastCv=cv;afterRender()}});
   const obs=()=>mo.observe(document.body,{childList:true,subtree:true});document.body?obs():addEventListener('DOMContentLoaded',obs);
 }
 }
