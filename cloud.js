@@ -1030,7 +1030,9 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
   /* die rote Zahl zählt nur, was nicht im Archiv liegt */
   function nRecount(){const A=(TF.S.meta&&TF.S.meta.archS)||{},PX={contrib:'k',acc:'a',help:'a',fb:'f',q:'q'};const off=i=>['a','d'].includes(A[(PX[i.k]||'')+i.id]);
     /* gerade erledigt oder gelesen: sofort nicht mehr mitzählen */const K=extra.loaded&&window.TF_K?window.TF_K():null;const gone=i=>{if(!K)return false;if(i.k==='contrib'){const x=K.list.find(y=>String(y.id)===String(i.id));return !!x&&(x.st||'pending')!=='pending'}if(i.k==='fb'){const x=K.fb.find(y=>String(y.id)===String(i.id));return !!x&&!!x.seen}return false};
-    for(const k of ['contrib','acc','fb','q','help'])nCount[k]=NOTE.items.filter(i=>i.k===k&&!off(i)&&!gone(i)).length}
+    for(const k of ['contrib','acc','fb','q','help'])nCount[k]=NOTE.items.filter(i=>i.k===k&&!off(i)&&!gone(i)).length;
+    /* gleiche Zahl im Menü bei «Verwaltung» */const n=admN();if(n!==admL){admL=n;setTimeout(()=>TF.renderChrome&&TF.renderChrome(),0)}}
+  let admL=0;const admN=()=>SESS.role==='admin'?['contrib','acc','fb','q','help'].reduce((a,k)=>a+(nCount[k]||0),0):0;window.TF_admN=admN;
   function nPaint(){const b=document.getElementById('nbtn');if(!b)return;const n=nNew().length;b.querySelector('.nb').textContent=n>9?'9+':String(n);b.classList.toggle('has',n>0);b.setAttribute('aria-label',L('n_title')+(n?' ('+n+')':''));b.title=L('n_title')}
   async function nPoll(){if(SESS.role!=='admin')return;try{const r=await call('tf_notify');const before=new Set(NOTE.items.map(i=>i.k+i.id));NOTE.items=r.items||[];NOTE.now=r.now;
     nRecount();

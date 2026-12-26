@@ -968,3 +968,7 @@ html[data-tf=dark] .uddk{background:#0B1626}
 @media(max-height:480px) and (orientation:landscape) and (max-width:999px){.udw-h{position:absolute;right:0;top:0;z-index:4;padding:6px}.udw-h b{display:none}.udw-g{flex-direction:row}.udw-r{flex:0 0 34vw;display:grid;align-content:center;padding-right:60px}.udw-cap{font-size:15px}}
 .qc-cardf::after{content:"";position:absolute;left:0;right:0;top:100%;height:70px;background:inherit}
 #tfLogin .lg-net .lg-hint{color:#E8D9C3;margin:12px 0 0;font-size:14px}
+
+/* Verwaltung im Menü: rote Zahl am Zeichen, gleich wie bei der Glocke */
+.nvi{position:relative;display:inline-grid;font-style:normal;flex:none}.nvb{position:absolute;top:-8px;right:-10px;min-width:18px;height:18px;border-radius:9px;background:var(--red);color:#fff;font:700 11px/18px Inter,system-ui,sans-serif;text-align:center;padding:0 4px;box-shadow:0 0 0 2px var(--bg)}
+.rail .nvb{background:#C4162F;box-shadow:0 0 0 2px #FBF6EA}
