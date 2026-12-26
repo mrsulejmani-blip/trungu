@@ -377,7 +377,6 @@
 @keyframes bubin{from{opacity:0;transform:translateY(6px) scale(.97)}}
 .sunmode #tsvg{touch-action:none}
 .treewrap.tpl-stern{background:radial-gradient(circle at 50% 55%,#16224a,#070c1d 75%)}
-.treewrap.tpl-stern .hint{color:#c9d2f2}
 .arc.hit:hover{fill:rgba(255,231,166,.1)!important}
 /* Buch-Betrachter */
 .bv-open,.bv-open body{overflow:hidden}.bv-open .dlg{z-index:96}.bv-open #toast,.bv-open .toast{z-index:97}

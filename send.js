@@ -54,7 +54,7 @@ function rowHTML(r,i,par){const kids=par?TF.kidsOf(par).map(id=>P(id)):[];const 
   <div class="g2"><label class="f"><span>${esc(t('dg_f_b'))}</span><input type="text" inputmode="decimal" data-rf="b" data-date="1" value="${esc(r.b)}" placeholder="15.03.1990 ${esc(t('dg_or'))} 2024" maxlength="12" autocomplete="off"></label>
   <label class="f"><span>${esc(t('dg_f_dy'))}</span><input type="text" inputmode="numeric" data-rf="dy" value="${esc(r.dy)}" placeholder="${esc(t('dg_alive'))}" maxlength="4"></label></div>
   <label class="f"><span>${esc(t('dg_f_sp'))}</span><input type="text" data-rf="sp" value="${esc(r.sp)}" maxlength="80" autocomplete="off" placeholder="${esc(t('dg_spPh'))}"></label></div>`}
-TF.RV.dergo=()=>{const g=TF.guard();if(g)return g;const d=st();const who=TF.LS.get('sender','');
+TF.RV.dergo=()=>{const g=TF.guard();if(g)return g;const d=st();const who=TF.myName();
   const tabs=[...(d.k==='fix'||partHas(d,'fix')?[['fix','dg_t_fix']]:[]),['add','dg_t_add'],['msg','dg_t_msg']];
   let body='';
   if(d.k==='add'){const par=d.par&&P(d.par)?d.par:'';const kids=par?TF.kidsOf(par):[];const pp=par&&P(par);
@@ -97,14 +97,19 @@ function build(){const d=st();const k0=d.k;const ks=[k0,...['fix','add','msg'].f
   const R=ks.map((k,i)=>{d.k=k;return {k,...build1(i===0)}});d.k=k0;if(R.length===1)return R[0];
   const err=[...new Set([].concat(...R.map((r,i)=>r.err.filter(e=>!i||e!==t('dg_e_who')).map(e=>i?t('dg_t_'+r.k)+': '+e:e))))];
   const cnt=r=>r.k==='fix'?Object.keys((r.o&&r.o.ch)||{}).length||1:r.k==='add'?((r.o&&r.o.ppl)||[]).length||1:1;
-  const txt=[...R[0].head,...[].concat(...R.map((r,i)=>i?['',...r.lines]:r.lines)),...R[0].tail,'','Kodi për Claude (mos e ndrysho):',...R.map(r=>r.code)].join('\n');
+  const txt=[...R[0].head,...[].concat(...R.map((r,i)=>i?['',...r.lines]:r.lines)),...R[0].tail,'',WM.code(),...R.map(r=>r.code)].join('\n');
   return {err,txt,hint:R[0].hint,sum:R.map(r=>partN(r.k,cnt(r))).join(' · ')}}
-function build1(primary){const d=st();const who=TF.LS.get('sender','').trim();const err=[];if(!who)err.push(t('dg_e_who'));
+/* feste Wörter der Nachricht in der Sprache des Absenders; eingelesen wird nur der Code am Schluss */
+const WM={von:()=>L5('Nga','Von','From'),art:()=>L5('Lloji','Art','Type'),pers:()=>L5('Personi','Person','Person'),neu:()=>L5('Persona të rinj','Neue Personen','New people'),korr:()=>L5('Korrigjim','Korrektur','Correction'),msg:()=>L5('Mesazh','Nachricht','Message'),par:()=>L5('Prindi','Elternteil','Parent'),vat:()=>L5('Babai','Vater','Father'),mut:()=>L5('Nëna','Mutter','Mother'),note:()=>L5('Shënim','Bemerkung','Note'),
+  stand:()=>L5('Gjendja e aplikacionit','Stand der App','App data as of'),code:()=>{const a=String((S.meta&&S.meta.author)||'').trim().split(/\s+/)[0]||'Admin';return L5(`Kodi për ${sqD(a)} (mos e ndrysho):`,`Code für ${a} (bitte nicht ändern):`,`Code for ${a} (please do not change):`)},
+  ttl:x=>({'PLOTËSIM':L5('PLOTËSIM','ERGÄNZUNG','ADDITION'),'KORRIGJIM':L5('KORRIGJIM','KORREKTUR','CORRECTION'),'KUJTIM':L5('KUJTIM','ERINNERUNG','MEMORY'),'DITËLINDJE':L5('DITËLINDJE','GEBURTSTAG','BIRTHDAY')})[x]||x};
+const sqD=a=>TF.sqAcc?TF.sqAcc(a):a;TF.WM=WM;
+function build1(primary){const d=st();const who=TF.myName().trim();const err=[];if(!who)err.push(t('dg_e_who'));
   const note=primary?(d.note||'').trim():'';let noteUsed=false,hint='';
-  const head=[`📋 TRUNGU FAMILJAR – PLOTËSIM`,`Nga: ${who||'?'} · ${today()}`];const o={v:1,k:d.k,from:who,d:new Date().toISOString().slice(0,10),ver:OFF?OFF.date:''};let lines=[];
-  const asFix=(p,ch)=>{o.k='fix';o.id=p.id;o.idN=TF.fullName(p);o.ch=ch;lines=[`Lloji: Korrigjim`,`Personi: ${lbl(p.id)}`];
-    Object.entries(ch).forEach(([f,[a,b]])=>{const L=t(FX.find(x=>x[0]===f)[1]);const sh=x=>f==='b'?showB(x):f==='g'?(x==='m'?'mashkull':x==='f'?'femër':x):f==='dec'?(x?'po':'jo'):x;lines.push(`${L}: ${sh(a)||'–'} → ${sh(b)}`)})};
-  const asMsg=(p,tx)=>{o.k='msg';o.txt=tx;if(p){o.id=p.id;o.idN=TF.fullName(p)}lines=[`Lloji: Mesazh`];if(p)lines.push(`Personi: ${lbl(p.id)}`);lines.push(tx)};
+  const head=[`📋 TRUNGU FAMILJAR – ${WM.ttl('PLOTËSIM')}`,`${WM.von()}: ${who||'?'} · ${today()}`];const o={v:1,k:d.k,from:who,d:new Date().toISOString().slice(0,10),ver:OFF?OFF.date:''};let lines=[];
+  const asFix=(p,ch)=>{o.k='fix';o.id=p.id;o.idN=TF.fullName(p);o.ch=ch;lines=[`${WM.art()}: ${WM.korr()}`,`${WM.pers()}: ${lbl(p.id)}`];
+    Object.entries(ch).forEach(([f,[a,b]])=>{const L=t(FX.find(x=>x[0]===f)[1]);const sh=x=>f==='b'?showB(x):f==='g'?(x==='m'?t('dg_m'):x==='f'?t('dg_f'):x):f==='dec'?(x?L5('po','ja','yes'):L5('jo','nein','no')):x;lines.push(`${L}: ${sh(a)||'–'} → ${sh(b)}`)})};
+  const asMsg=(p,tx)=>{o.k='msg';o.txt=tx;if(p){o.id=p.id;o.idN=TF.fullName(p)}lines=[`${WM.art()}: ${WM.msg()}`];if(p)lines.push(`${WM.pers()}: ${lbl(p.id)}`);lines.push(tx)};
   if(d.k==='add'){const par=d.par&&P(d.par);if(!par)err.push(t('dg_e_par'));
     /* der vorausgefüllte Nachname und eine leere Zeile zählen nicht als Eingabe */
     const preLn=par&&par.g!=='f'?norm(par.ln||''):'';const rows=d.rows.filter(r=>r.n.trim()||String(r.b||'').trim()||String(r.sp||'').trim()||String(r.dy||'').trim()||(String(r.ln||'').trim()&&norm(String(r.ln).trim())!==preLn));
@@ -118,16 +123,16 @@ function build1(primary){const d=st();const who=TF.LS.get('sender','').trim();co
         const dy=String(r.dy||'').trim();if(dy&&dyBad(dy,b))err.push(t('dg_e_dy',i+1));
         ppl.push({n:r.n.trim(),ln:(r.ln||'').trim(),g:r.g,b:b||'',sp:(r.sp||'').trim(),dy})});
       if(par){o.par=par.id;o.parN=TF.fullName(par);o.oth=(d.oth||'').trim();if(!o.oth&&d.othSet&&TF.spouseShort(par))o.othX=1;o.ppl=ppl;
-        lines=[`Lloji: Persona të rinj`,`Prindi: ${lbl(par.id)}`];if(o.oth)lines.push(`${par.g==='f'?'Babai':'Nëna'}: ${o.oth}`);else if(o.othX)lines.push(`${par.g==='f'?'Babai':'Nëna'}: nuk është shënuar`);
-        ppl.forEach((p,i)=>lines.push(`${i+1}. ${[p.n+(p.ln?' '+p.ln:''),p.g==='m'?'djalë':p.g==='f'?'vajzë':'',p.b?showB(p.b):'',p.sp?'bashkëshort/e: '+p.sp:'',p.dy?'vdiq '+p.dy:''].filter(Boolean).join(' · ')}`))}}}
+        lines=[`${WM.art()}: ${WM.neu()}`,`${WM.par()}: ${lbl(par.id)}`];const mv=par.g==='f'?WM.vat():WM.mut();if(o.oth)lines.push(`${mv}: ${o.oth}`);else if(o.othX)lines.push(`${mv}: ${L5('nuk është shënuar','nicht eingetragen','not entered')}`);
+        ppl.forEach((p,i)=>lines.push(`${i+1}. ${[p.n+(p.ln?' '+p.ln:''),p.g==='m'?L5('djalë','Sohn','son'):p.g==='f'?L5('vajzë','Tochter','daughter'):'',p.b?showB(p.b):'',p.sp?L5('bashkëshort/e: ','Ehepartner/in: ','spouse: ')+p.sp:'',p.dy?L5('vdiq ','gestorben ','died ')+p.dy:''].filter(Boolean).join(' · ')}`))}}}
   if(d.k==='fix'){const p=d.fid&&P(d.fid);if(!p)err.push(t('dg_e_who2'));const ch={};
     if(p){Object.entries(d.fix).forEach(([f,v])=>{if(f==='b'){const b=parseB(v);if(b===null){err.push(t('dg_e_b2'));return}v=b}if(f==='dy'&&v&&dyBad(v,d.fix.b?parseB(d.fix.b):cur(p,'b'))){err.push(t('dg_e_dy2'));return}if(f==='dec'&&d.fix.dy)return;ch[f]=[cur(p,f),v]});
       if(Object.keys(ch).length)asFix(p,ch);else if(note){asMsg(p,note);noteUsed=true}else err.push(t('dg_e_fix'));
-      if(p.hid&&String(d.kidN||'').trim()){o.kn=String(d.kidN).trim();lines.splice(2,0,`Emri i fëmijës: ${o.kn}`)}}}
+      if(p.hid&&String(d.kidN||'').trim()){o.kn=String(d.kidN).trim();lines.splice(2,0,`${L5('Emri i fëmijës','Name des Kindes','Name of the child')}: ${o.kn}`)}}}
   if(d.k==='msg'){const tx=(d.txt||'').trim();if(!tx)err.push(t('dg_e_txt'));asMsg(d.mid&&P(d.mid),tx)}
-  if(note&&!noteUsed){o.note=note;lines.push(`Shënim: ${note}`)}
-  const tail=OFF?[`Gjendja e aplikacionit: ${OFF.date}`]:[];
-  const txt=[...head,...lines,...tail,'','Kodi për Claude (mos e ndrysho):','TF1:'+enc(o)].join('\n');
+  if(note&&!noteUsed){o.note=note;lines.push(`${WM.note()}: ${note}`)}
+  const tail=OFF?[`${WM.stand()}: ${OFF.date}`]:[];
+  const txt=[...head,...lines,...tail,'',WM.code(),'TF1:'+enc(o)].join('\n');
   return {err,txt,hint,head,lines,tail,code:'TF1:'+enc(o),o}}
 function copyTxt(s){const done=()=>TF.toast(t('dg_copied'));if(navigator.clipboard&&window.isSecureContext)navigator.clipboard.writeText(s).then(done,()=>fb());else fb();
   function fb(){const a=document.createElement('textarea');a.value=s;a.style.position='fixed';a.style.opacity='0';document.body.appendChild(a);a.select();try{document.execCommand('copy');done()}catch(e){TF.toast(t('dg_copyFail'))}a.remove()}}
@@ -140,9 +145,9 @@ function waDialog(txt,onSent,sum){const u=`https://wa.me/${waNum()}?text=${encod
       el.querySelector('#dg_cp_a').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(txt);TF.toast(L5('Teksti u kopjua. Ende nuk është dërguar.','Text kopiert. Noch nicht geschickt.','Text copied. Not sent yet.'))}catch(e){TF.toast(t('dlFail'),null,{err:1})}})}})}
 /* Für Geburtstag und andere kurze Meldungen: gleicher Aufbau und gleicher Code wie «Dërgo plotësim», damit der Admin sie einlesen kann */
 TF.waSendCode=(o,lines,title,onSent)=>{const who=(o.from||TF.LS.get('sender','')||'').trim();const ob={v:1,from:who,d:new Date().toISOString().slice(0,10),ver:OFF?OFF.date:'',...o};
-  const txt=[`📋 TRUNGU FAMILJAR – ${title||'PLOTËSIM'}`,`Nga: ${who||'?'} · ${today()}`,...lines,...(OFF?[`Gjendja e aplikacionit: ${OFF.date}`]:[]),'','Kodi për Claude (mos e ndrysho):','TF1:'+enc(ob)].join('\n');waDialog(txt,onSent)};
+  const txt=[`📋 TRUNGU FAMILJAR – ${WM.ttl(title||'PLOTËSIM')}`,`${WM.von()}: ${who||'?'} · ${today()}`,...lines,...(OFF?[`${WM.stand()}: ${OFF.date}`]:[]),'',WM.code(),'TF1:'+enc(ob)].join('\n');waDialog(txt,onSent)};
 TF.waSendMulti=(parts,title,onSent)=>{const who=(TF.LS.get('sender','')||'').trim();const base={v:1,from:who,d:new Date().toISOString().slice(0,10),ver:OFF?OFF.date:''};
-  const txt=[`📋 TRUNGU FAMILJAR – ${title||'PLOTËSIM'}`,`Nga: ${who||'?'} · ${today()}`,...[].concat(...parts.map((x,i)=>i?['',...x.lines]:x.lines)),...(OFF?[`Gjendja e aplikacionit: ${OFF.date}`]:[]),'','Kodi për Claude (mos e ndrysho):',...parts.map(x=>'TF1:'+enc({...base,...x.o}))].join('\n');
+  const txt=[`📋 TRUNGU FAMILJAR – ${WM.ttl(title||'PLOTËSIM')}`,`${WM.von()}: ${who||'?'} · ${today()}`,...[].concat(...parts.map((x,i)=>i?['',...x.lines]:x.lines)),...(OFF?[`${WM.stand()}: ${OFF.date}`]:[]),'',WM.code(),...parts.map(x=>'TF1:'+enc({...base,...x.o}))].join('\n');
   const n=parts.reduce((s,x)=>s+(x.o.ch?Object.keys(x.o.ch).length:0)+(x.o.note||x.o.txt?1:0),0);waDialog(txt,onSent,parts.length>1||n>1?partN('fix',n):'')};
 /* eine gemeldete Korrektur auf eine Person anwenden (auch für «Kontribute» in der Login-Version) */
 function fixApply(was,f,b){const q={...was};if(f==='b'){q.bd=b.length===10?b:'';q.by=b.slice(0,4)}else if(f==='sp'){q.sp=b;q.spId='';if(b)q.cs='martuar'}
@@ -293,8 +298,8 @@ async function apply(){if(!IMP)return;const sel=IMP.items.filter(i=>i.on&&(i.kin
     if(await TF.put(doc,true)){created.push(doc.id);gLog.push({kind:'add',pid:doc.id,n:doc.n,ln:doc.ln||'',who:i.c.from||''});nA++;i.on=false;i.done=true;newNames.push(p.n)}else{failed.add(i.key);continue}
     const cnt=p.g==='f'?'uf':'um';const pr=P(par.id);if(pr&&(+pr[cnt]||0)>0){const was={...pr};if(await TF.put({...pr,[cnt]:(+pr[cnt])-1},true)&&!before.has(pr.id))before.set(pr.id,was)}}
   for(const i of sel.filter(x=>x.kind==='oth'&&x.isNew)){const p=P(i.par);if(!p||TF.spouseOf(p))continue;const was={...p};if(await TF.put({...was,sp:i.oth,spId:'',cs:was.cs||'martuar'},true)){if(!before.has(p.id))before.set(p.id,was);i.on=false;i.done=true}else failed.add(i.key)}
-  for(const i of sel.filter(x=>x.kind==='fix')){const p=P(i.c.id);if(!p)continue;const was={...P(p.id)};const q=fixApply(was,i.f,i.b);const oldFull=TF.fullName(was);
-    if(!(await TF.put(q,true))){failed.add(i.key);continue}if(!before.has(p.id))before.set(p.id,was);if(!gLog.some(x=>x.kind==='fix'&&x.pid===p.id))gLog.push({kind:'fix',pid:p.id,n:was.n,ln:was.ln||'',who:i.c.from||'',ch:{[i.f]:[String(was[i.f]??''),String(i.b??'')]}});nF++;i.on=false;i.done=true;
+  const spAsk=[];for(const i of sel.filter(x=>x.kind==='fix')){const p=P(i.c.id);if(!p)continue;const was={...P(p.id)};const q=fixApply(was,i.f,i.b);const oldFull=TF.fullName(was);
+    if(!(await TF.put(q,true))){failed.add(i.key);continue}if(!before.has(p.id))before.set(p.id,was);if(!gLog.some(x=>x.kind==='fix'&&x.pid===p.id))gLog.push({kind:'fix',pid:p.id,n:was.n,ln:was.ln||'',who:i.c.from||'',ch:{[i.f]:[String(was[i.f]??''),String(i.b??'')]}});nF++;i.on=false;i.done=true;if(i.f==='sp'&&was.sp&&q.sp&&norm(was.sp)!==norm(q.sp))spAsk.push([p.id,q.sp,was.sp]);
     /* verbundene Ehepartner: beim anderen den neuen Namen mitnehmen */
     if(i.f==='n'||i.f==='ln'){const nowFull=TF.fullName(P(p.id));for(const o of S.P.values()){if(o.id===p.id)continue;if((o.spId===p.id||was.spId===o.id)&&o.sp&&norm(o.sp)===norm(oldFull)){const ow={...o};if(await TF.put({...o,sp:nowFull},true)&&!before.has(o.id))before.set(o.id,ow)}}}}
   for(const i of sel.filter(x=>x.kind==='kuj')){const p=P(i.c.id);if(!p)continue;const was={...p};const k={tx:String(i.c.tx||'').slice(0,800),who:String(i.c.from||'').slice(0,60),rel:String(i.c.rel||'').slice(0,40),d:i.c.d||new Date().toISOString().slice(0,10)};
@@ -312,7 +317,7 @@ async function apply(){if(!IMP)return;const sel=IMP.items.filter(i=>i.on&&(i.kin
   if(window.TF_Kput)for(const g of gLog){const id='kw'+now.toString(36)+Math.random().toString(36).slice(2,6);try{if(await window.TF_Kput('kontribute',{id,st:'ok',kind:g.kind,pid:g.pid,n:g.n,ln:g.ln,who:g.who,t:now,src:'k_src_other',...(g.ch?{ch:g.ch}:{})},true))kIds.push(id)}catch(e){}}
   const total=sel.length+msgs.length,done=total-failed.size;
   IMP.items=IMP.items.filter(i=>!i.done&&!(i.kind==='msg'&&i.saved)||failed.has(i.key));if(!IMP.items.length)IMP=null;
-  TF.refresh();if(btn)btn.disabled=false;
+  TF.refresh();if(btn)btn.disabled=false;if(spAsk.length)setTimeout(()=>TF.askParentOfKids(...spAsk[0]),900);
   const undo=created.length||before.size||fbIds.length||fbOld.length?()=>TF.undoAll([...created.map(id=>()=>TF.del(id)),...[...before.values()].map(d=>()=>TF.put(d)),...fbIds.map(id=>()=>window.TF_Kdel?window.TF_Kdel('pershtypje',id):true),...kIds.map(id=>()=>window.TF_Kdel?window.TF_Kdel('kontribute',id):true),...fbOld.map(o=>()=>window.TF_Kput?window.TF_Kput('pershtypje',o,true):true)]):null;
   const from=(sel[0]||msgs[0]||{}).c||{};
   const thx=newNames.length||nF?L5(`Faleminderit${from.from?' '+from.from:''}! I shtova në trungun familjar${newNames.length?': '+newNames.join(', '):''}.`,`Danke${from.from?' '+from.from:''}! Ich habe es in den Stammbaum übernommen${newNames.length?': '+newNames.join(', '):''}.`,`Thank you${from.from?' '+from.from:''}! I added it to the family tree${newNames.length?': '+newNames.join(', '):''}.`,`Merci${from.from?' '+from.from:''} ! Je l’ai ajouté à l’arbre familial${newNames.length?' : '+newNames.join(', '):''}.`,`Grazie${from.from?' '+from.from:''}! L’ho aggiunto all’albero di famiglia${newNames.length?': '+newNames.join(', '):''}.`):nB?L5(`Faleminderit${from.from?' '+from.from:''} për përshtypjen!`,`Danke${from.from?' '+from.from:''} für deinen Eindruck!`,`Thank you${from.from?' '+from.from:''} for your feedback!`,`Merci${from.from?' '+from.from:''} pour ton avis !`,`Grazie${from.from?' '+from.from:''} per il tuo parere!`):'';
@@ -375,21 +380,21 @@ TF.inviteDlg=()=>{const l=appLink();
 document.addEventListener('click',e=>{const b=e.target.closest('[data-dgchk]');if(!b)return;TF.pickPerson({title:TF.L5('Te cili person nuk është diçka e saktë?','Bei welcher Person stimmt etwas nicht?','Which person has something wrong?'),noKid:true,onPick:id=>{if(id&&window.TF_qCheck)setTimeout(()=>window.TF_qCheck(id),120)}})});
 
 /* Erinnerungen: kurze Texte über Verstorbene, gehen wie heute an den Admin (WhatsApp oder «Beiträge») */
-{const P=TF.P,esc=TF.esc,ico=TF.ico,L5=(...x)=>TF.L5(...x);
+{const S=TF.S,P=TF.P,esc=TF.esc,ico=TF.ico,L5=(...x)=>TF.L5(...x);
 TF.guestV=()=>window.TF_dlMode==='none';
-TF.kujForm=id=>{const p=P(id);if(!p)return;const who0=(TF.LS.get('sender','')||'').split('·')[0].trim();const g=p.g==='f';
+TF.kujForm=id=>{const p=P(id);if(!p)return;const who0=(TF.myName()||'').split('·')[0].trim();const rel0=S.me&&!S.meSp&&!window.TF_CHECK?TF.relWord(p.id,S.me):'';const g=p.g==='f';
   TF.dialog({title:L5('Ndaj një kujtim','Eine Erinnerung teilen','Share a memory'),body:`<div class="qc-p" style="margin-bottom:8px">${TF.av(p.id,46)}<div><b>${esc(TF.fullName(p))}</b><small>${esc(TF.years?TF.years(p):'')}</small></div></div>
     <p class="muted">${esc(L5(`Mund të tregosh çfarë punonte, çfarë i pëlqente ose një fjali ${g?'të saj':'të tij'}.`,`Du kannst erzählen, was ${g?'sie':'er'} gearbeitet hat, was ${g?'sie':'er'} gern machte oder einen Satz von ${g?'ihr':'ihm'}.`,`You can tell what ${g?'she':'he'} did for work, what ${g?'she':'he'} liked, or something ${g?'she':'he'} used to say.`))}</p>
     <label class="f"><span>${esc(L5('Kujtimi yt','Deine Erinnerung','Your memory'))} *</span><textarea id="kj_tx" maxlength="600" rows="5"></textarea><small class="muted" id="kj_n">0 / 600</small></label>
     <label class="f"><span>${esc(L5('Emri yt','Dein Name','Your name'))} *</span><input type="text" id="kj_who" maxlength="60" value="${esc(who0)}"></label>
-    <label class="f"><span>${esc(L5('Çfarë je për të?','Was bist du für ' +(g?'sie':'ihn')+'?','How are you related?'))}</span><input type="text" id="kj_rel" maxlength="40" placeholder="${esc(L5('p.sh. nipi, mbesa, djali','z. B. Enkel, Tochter, Neffe','e.g. grandson, daughter'))}"></label><p class="qc-err" id="kj_err" hidden></p>`,
+    <label class="f"><span>${esc(L5('Çfarë je për të?','Was bist du für ' +(g?'sie':'ihn')+'?','How are you related?'))}</span><input type="text" id="kj_rel" maxlength="40" value="${esc(rel0)}" placeholder="${esc(L5('p.sh. nipi, mbesa, djali','z. B. Enkel, Tochter, Neffe','e.g. grandson, daughter'))}"></label><p class="qc-err" id="kj_err" hidden></p>`,
     actions:[{label:L5('Dërgo','Senden','Send'),fn:async w=>{const tx=w.querySelector('#kj_tx').value.trim(),who=w.querySelector('#kj_who').value.trim(),rel=w.querySelector('#kj_rel').value.trim();const er=w.querySelector('#kj_err');
         if(tx.length<10){er.textContent=L5('Shkruaj të paktën një fjali.','Bitte mindestens einen Satz schreiben.','Please write at least one sentence.');er.hidden=false;return false}
         if(!who){er.textContent=L5('Shkruaj emrin tënd.','Bitte deinen Namen eintragen.','Please enter your name.');er.hidden=false;return false}
         if(!TF.LS.get('sender',''))TF.LS.set('sender',who);
         if(window.TF_Ksend&&!(window.TF_KviaWA&&window.TF_KviaWA())){const d={id:'k'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),kind:'msg',n:p.n,ln:p.ln||'',g:p.g||'',pid:p.id,who,t:Date.now(),st:'pending',txt:L5('Kujtim','Erinnerung','Memory')+(rel?' ('+rel+')':'')+': '+tx,nt:tx,kuj:{tx,rel}};
           const ok=await window.TF_Ksend(d);if(!ok){er.textContent=L5('Nuk u dërgua. Provo përsëri.','Nicht gesendet. Bitte nochmals versuchen.','Not sent. Please try again.');er.hidden=false;return false}TF.toast(L5('Faleminderit! Kujtimi u dërgua.','Danke! Die Erinnerung ist gesendet.','Thank you! The memory was sent.'));return}
-        TF.LS.set('sender',TF.LS.get('sender','')||who);TF.waSendMulti([{o:{k:'kuj',id:p.id,idN:TF.fullName(p),tx,rel},lines:[`Lloji: Kujtim`,`Personi: ${TF.fullName(p)}${p.by?' ('+p.by+')':''}`,`${rel?'Lidhja: '+rel:''}`,tx].filter(Boolean),id:p.id}],'KUJTIM',()=>{})}},{label:TF.t('close'),kind:'line'}],
+        TF.LS.set('sender',TF.LS.get('sender','')||who);TF.waSendMulti([{o:{k:'kuj',id:p.id,idN:TF.fullName(p),tx,rel},lines:[`${TF.WM.art()}: ${L5('Kujtim','Erinnerung','Memory')}`,`${TF.WM.pers()}: ${TF.fullName(p)}${p.by?' ('+p.by+')':''}`,`${rel?L5('Lidhja: ','Verwandtschaft: ','Relation: ')+rel:''}`,tx].filter(Boolean),id:p.id}],'KUJTIM',()=>{})}},{label:TF.t('close'),kind:'line'}],
     onMount:w=>{const ta=w.querySelector('#kj_tx'),n=w.querySelector('#kj_n');ta.addEventListener('input',()=>{n.textContent=ta.value.length+' / 600'});setTimeout(()=>ta.focus(),60)}})};
 document.addEventListener('click',e=>{const k=e.target.closest('[data-kuj]');if(k){TF.closeSheet&&0;TF.kujForm(k.dataset.kuj);return}
   const b=e.target.closest('[data-dgkuj]');if(!b)return;TF.pickPerson({title:L5('Për kë është kujtimi?','Für wen ist die Erinnerung?','Who is the memory about?'),noKid:true,spouses:false,filter:p=>!!(p.dy||p.dd||p.dec),onPick:id=>{if(id)setTimeout(()=>TF.kujForm(id),120)}})});

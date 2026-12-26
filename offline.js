@@ -16,7 +16,7 @@ function estYear(p){if(p.by)return +p.by;if(p.bd)return +p.bd.slice(0,4);let c=p
 /* Kind unter 18: genau, wenn das ganze Datum bekannt ist; sonst erst sichtbar, wenn die Person sicher 18 ist */
 const exactAge=bd=>{const n=new Date();let a=n.getFullYear()-(+bd.slice(0,4));const md=String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(md<bd.slice(5))a--;return a};
 /* ohne jeden Jahrgang (auch nicht bei den Vorfahren): ab Generation 7 wie ein Kind behandeln, bis der Jahrgang eingetragen ist */
-const isKid=p=>{if(!TF.alive(p))return false;if(p.bd&&/^\d{4}-\d{2}-\d{2}$/.test(p.bd))return exactAge(p.bd)<18;if(!p.by&&!p.bd&&(((p.um||0)+(p.uf||0))>0||p.sp||p.spId||p.cs==='martuar'||(TF.kidsOf&&TF.kidsOf(p.id).length)))return false;const y=estYear(p);if(!y){const g=(TF.D&&TF.D.gen&&TF.D.gen.get(p.id))||0;return g>=7}return y>=YR-18};
+const isKid=p=>{if(!TF.alive(p))return false;if(p.bd&&/^\d{4}-\d{2}-\d{2}$/.test(p.bd))return exactAge(p.bd)<18;if(!p.by&&!p.bd&&(((p.um||0)+(p.uf||0))>0||p.sp||p.spId||p.cs==='martuar'||String(p.vm||'').trim()||(TF.kidsOf&&TF.kidsOf(p.id).length)))return false;const y=estYear(p);if(!y){const g=(TF.D&&TF.D.gen&&TF.D.gen.get(p.id))||0;return g>=7}return y>=YR-18};
 TF.isKidPub=isKid;
 const KEEP=['id','p','g','o','ln','sib','um','uf','nok','unk','c'];
 const yearOnly=t=>String(t||'').replace(/(më\s+)?\b\d{1,2}\s*[.\/]\s*\d{1,2}\s*[.\/]\s*(\d{4})\b/g,(m,me,y)=>me?'në vitin '+y:y);
@@ -26,7 +26,7 @@ function famStats(){const all=[...S.P.values()];const live=all.filter(p=>TF.aliv
   const age=p=>{if(p.bd&&/^\d{4}-\d{2}-\d{2}$/.test(p.bd))return exactAge(p.bd);return p.by?YR-(+p.by):null};
   const ages=live.map(age).filter(a=>a!=null&&a>=0&&a<120);
   const G=[[0,17],[18,30],[31,45],[46,60],[61,75],[76,200]].map(([a,b])=>ages.filter(x=>x>=a&&x<=b).length);
-  const cnt=f=>{const m=new Map(),adult=new Set();all.forEach(p=>{const v=String(p[f]||'').trim();if(!v)return;m.set(v,(m.get(v)||0)+1);if(!isKid(p))adult.add(v)});
+  const cnt=f=>{const m=new Map(),adult=new Set();all.forEach(p=>{const v0=String(p[f]||'').trim();const v=f==='res'?v0.split(/\s*[(,]/)[0].trim():v0;if(!v)return;m.set(v,(m.get(v)||0)+1);if(!isKid(p))adult.add(v)});
     let other=0;const out=[];for(const [k,n] of m){if(adult.has(k))out.push([k,n]);else other+=n}out.sort((a,b)=>b[1]-a[1]);return {list:out,other}};
   const pl=cnt('pl'),res=cnt('res');
   /* Geburtsorte pro Generation, nur Summen; Orte, die nur bei Kindern vorkommen, zählen als «andere» */
@@ -101,12 +101,15 @@ TF.privName=n=>n.replace(/(\.[a-z0-9]+)$/i,' PRIVAT$1');
 if(!window.TF_OFFLINE){
   const orig=TF.RV.cilesimet;
   TF.RV.cilesimet=()=>{const base=orig();if(!S.canWrite||!S.loaded||!S.P.size)return base;
-    const card=`<div class="card offc"><div class="offc-t"><span class="offc-i">${ico('download')}</span><div><h3>${esc(t('off_title'))}</h3><p class="muted" style="margin-top:6px;max-width:62ch">${esc(t('off_text'))}</p></div></div>
+    const L=TF.L5;const card=!window.TF_CLOUD?`<div class="card offc"><div class="offc-t"><span class="offc-i">${ico('chat')}</span><div><h3>${esc(L('Për familjen','Für die Familie','For the family'))}</h3><p class="muted" style="margin-top:6px;max-width:62ch">${esc(L('Dërgo lidhjen: aty familja sheh gjithmonë gjendjen më të re.','Schick den Link: Dort sieht die Familie immer den neusten Stand.','Send the link: there the family always sees the latest data.'))}</p></div></div>
+      <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px"><button class="btn" data-ivgo>${ico('chat')}${esc(L('Dërgo lidhjen e familjes','Familien-Link teilen','Share the family link'))}</button><button class="btn line sm" id="off_go">${ico('download')}${esc(L('Skedar pa internet','Datei ohne Internet','File without internet'))}</button><span class="muted" id="off_st" style="font-size:14px"></span></div></div>`:`<div class="card offc"><div class="offc-t"><span class="offc-i">${ico('download')}</span><div><h3>${esc(t('off_title'))}</h3><p class="muted" style="margin-top:6px;max-width:62ch">${esc(t('off_text'))}</p></div></div>
       <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:14px"><button class="btn" id="off_go">${ico('download')}${esc(t('off_btn'))}</button><span class="muted" id="off_st" style="font-size:14px"></span></div></div>`;
     return base.replace('<div class="card','\u0000').replace('\u0000',card+'<div class="card')};
   const oa=TF.RV.cilesimet_after;
   TF.RV.cilesimet_after=v=>{oa&&oa(v);const b=v.querySelector('#off_go');if(!b)return;
-    b.onclick=async()=>{const st=v.querySelector('#off_st');b.disabled=true;
+    v.querySelector('[data-ivgo]')?.addEventListener('click',()=>TF.inviteDlg&&TF.inviteDlg());
+    b.onclick=async e0=>{if(!window.TF_CLOUD&&!b._ok){const L=TF.L5;TF.dialog({title:L('Skedar pa internet','Datei ohne Internet','File without internet'),body:`<p>${esc(L('Ky aplikacion mund të ketë gjendje më të vjetër se versioni online. Skedarin më të ri e krijon online.','Diese App kann einen älteren Stand haben als die Online-Version. Die neuste Datei erstellst du online.','This app may have older data than the online version. You create the newest file online.'))}</p>`,actions:[{label:t('cancel'),kind:'line'},{label:L('Krijoje gjithsesi','Trotzdem erstellen','Create anyway'),fn:()=>{b._ok=1;setTimeout(()=>b.click(),80)}}]});return}
+      b._ok=0;const st=v.querySelector('#off_st');b.disabled=true;
       try{const r=await buildOffline(m=>{st.textContent=m});st.textContent=t('off_done',r.count,(r.size/1048576).toFixed(1));
         await TF.saveFile(r.name,new Blob([r.html],{type:'text/html'}));TF.confetti()}
       catch(e){st.textContent=t('off_fail')}b.disabled=false}};
