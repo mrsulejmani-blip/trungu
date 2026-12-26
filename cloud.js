@@ -316,7 +316,7 @@ const db={
         const i=DATA.persons.findIndex(p=>p.id===id);if(i>=0)DATA.persons[i]=row;else DATA.persons.push(row);emit('persons');return}
       if(col==='meta'){const ch={};for(const k in data)if(JSON.stringify(data[k])!==JSON.stringify(DATA.meta[k]))ch[k]=data[k];if(!Object.keys(ch).length)return;await call('tf_meta_set',{p_meta:ch});DATA.meta={...DATA.meta,...ch};emit('meta');return}
       if(col==='kontribute'){await call('tf_contrib_add',{p_id:id,p_data:SESS.role==='family'?{...data,dev:DEV()}:data});if(SESS.role==='family'){extra.kontribute=[{...data,id,st:'pending'},...extra.kontribute.filter(x=>x.id!==id)];emit('kontribute')}if(SESS.role==='admin'){const i=extra.kontribute.findIndex(x=>x.id===id);const row={...data,id};if(i>=0)extra.kontribute[i]=row;else extra.kontribute.unshift(row);emit('kontribute')}return}
-      if(col==='pershtypje'){await call(SESS.role==='admin'&&V5?'tf_fb_set':'tf_fb_add',{p_id:id,p_data:data});if(SESS.role==='admin'){const i=extra.pershtypje.findIndex(x=>x.id===id);const row={...data,id};if(i>=0)extra.pershtypje[i]=row;else extra.pershtypje.unshift(row);emit('pershtypje')}return}
+      if(col==='pershtypje'){await call(SESS.role==='admin'&&V5?'tf_fb_set':'tf_fb_add',{p_id:id,p_data:data});if(SESS.role==='admin'){const i=extra.pershtypje.findIndex(x=>x.id===id);const row={...data,id};if(i>=0)extra.pershtypje[i]=row;else extra.pershtypje.unshift(row);emit('pershtypje')}else if(window.TF_fbmDone)setTimeout(window.TF_fbmDone,300);return}
       return fail()},
     update(data){return this.set(data)},
     async delete(){
@@ -770,12 +770,25 @@ function extend(){const TF=window.TF;if(!TF)return;const {RV,ico,toast,renderVie
     v.querySelectorAll('[data-ptb]').forEach(b=>b.onclick=()=>{const k=b.dataset.ptb;const prev=archS()[k];archSet({[k]:'o'},L('pt_restored'),()=>archSet({[k]:prev??null}))});
     v.querySelector('#pt_all')?.addEventListener('click',()=>{const ch={};const before={};ptItems().filter(x=>x.st==='open'&&x.done).forEach(x=>{before[x.key]=archS()[x.key]??null;ch[x.key]=null});archSet(ch,L('pt_arched'),()=>archSet(before))});}
 
-  /* Runde 8: eigene Eindrücke, Wahl später ändern */
-  const fmBox=async v=>{if(!SESS||SESS.role==='admin'||!CFG.v5)return;const h=v.querySelector('.ph');if(!h||v.querySelector('#fm_box'))return;let list=[];try{list=await call('tf_fb_mine')}catch(e){return}if(!list||!list.length)return;
-    const d=document.createElement('section');d.id='fm_box';d.className='card';d.style.margin='0 0 16px';
-    const paint=()=>{d.innerHTML=`<h3>${esc(L('fm_t'))}</h3>${list.map(f=>`<div class="pt-c"><span class="pt-k">${ico('star')}</span><span class="pt-t"><b>${esc(String(f.text||'').slice(0,80))}</b><small>${esc(f.hold?L('fm_hold'):f.ok?L('fm_all'):L('fm_adm'))}</small></span><span class="pt-a"><button class="btn line sm" data-fmv="${esc(f.id)}" data-v="${f.ok?0:1}">${esc(L(f.ok?'fm_toAdm':'fm_toAll'))}</button></span></div>${f.reply?`<div class="fbrep"><p><b>${esc(String((TF.S.meta&&TF.S.meta.author)||'Admin').split(' ')[0])}</b> ${esc(f.reply)}</p></div>`:''}`).join('')}`;
-      d.querySelectorAll('[data-fmv]').forEach(b=>b.onclick=async()=>{const ok=b.dataset.v==='1';try{await call('tf_fb_vis',{p_id:b.dataset.fmv,p_ok:ok});list=await call('tf_fb_mine');paint();toast(L('ok'))}catch(e){toast(errText(e))}})};
-    paint();h.after(d)};
+  /* Eigene Eindrücke: Wahl ändern, korrigieren, löschen (Seite «Beitragen» und Karten auf der Startseite) */
+  let FBM=null;const fbmLoad=async()=>{if(!SESS||SESS.role==='admin'||SESS.check||SESS.demo||!CFG.v5)return FBM=[];try{FBM=await call('tf_fb_mine')||[]}catch(e){FBM=FBM||[]}return FBM};
+  const fbBtns=f=>`<button class="btn line sm" data-fme="${esc(f.id)}">${esc(L3('Korrigjo','Korrigieren','Edit'))}</button><button class="btn line sm" data-fmx="${esc(f.id)}">${esc(L3('Fshi','Löschen','Delete'))}</button>`;
+  TF.fbOwn=f=>SESS&&SESS.role==='admin'?`<div class="fbown"><button class="btn line sm" data-fmg="1">${esc(L3('Ndrysho ose fshi','Ändern oder löschen','Change or delete'))}</button></div>`:(FBM||[]).some(x=>x.id===f.id)?`<div class="fbown">${fbBtns(f)}</div>`:'';
+  const fbmDone=async()=>{await fbmLoad();try{await reload()}catch(e){}renderView(false)};
+  window.TF_fbmDone=fbmDone;
+  const fbSt=f=>f.ahide?L3('Administratori e ka fshehur','Der Admin hat es versteckt','The admin has hidden it'):f.hold?L('fm_hold'):f.ok?L('fm_all'):L('fm_adm');
+  document.addEventListener('click',async e=>{const b=e.target.closest('[data-fme],[data-fmx],[data-fmv],[data-fmg]');if(!b||b.disabled)return;const D=b.dataset;
+    if(b.closest('.dlg')){TF.closeDlg();await new Promise(r=>setTimeout(r,120))}
+    if(D.fmg){const n=document.createElement('button');n.dataset.adm='fbg';document.body.append(n);n.click();n.remove();return}
+    const id=D.fme||D.fmx||D.fmv;const f=(FBM||[]).find(x=>x.id===id);if(!f)return;
+    if(D.fmv){b.disabled=true;try{await call('tf_fb_vis',{p_id:id,p_ok:D.v==='1'});await fbmDone();toast(L('ok'))}catch(x){b.disabled=false;toast(errText(x),null,{err:1})}return}
+    if(D.fme){TF.fbForm({edit:async n=>{try{const r=await call('tf_fb_edit',{p_id:id,p_stars:n.stars,p_text:n.text,p_ok:n.ok});await fbmDone();toast(r&&r.hold?L('fm_hold'):L('ok'));return ''}catch(x){return errText(x)}},stars:+f.stars||5,tx:f.text,vis:f.ok?'all':'adm'});return}
+    dialog({title:L3('Ta fshij përshtypjen?','Eindruck löschen?','Delete feedback?'),body:`<p style="white-space:pre-wrap">${esc(f.text)}</p><p class="muted">${esc(L3('Kjo nuk kthehet më.','Das lässt sich nicht zurückholen.','This cannot be undone.'))}</p>`,actions:[{label:TF.t('cancel'),kind:'line'},{label:L3('Fshi','Löschen','Delete'),fn:()=>{call('tf_fb_drop',{p_id:id}).then(async()=>{await fbmDone();toast(L3('U fshi','Gelöscht','Deleted'))}).catch(x=>toast(errText(x),null,{err:1}));return true}}]})});
+  const fmBox=async v=>{if(!SESS||SESS.role==='admin'||!CFG.v5)return;const g=SESS.role==='guest';const list=g?(FBM||[]).filter(f=>!f.pub):await fbmLoad();const h=v.querySelector(g?'.fbcard':'.ph');if(!h||!v.isConnected||!list.length)return;v.querySelector('#fm_box')?.remove();
+    const d=document.createElement('section');d.id='fm_box';d.className='card';d.style.margin=g?'16px 0':'0 0 16px';
+    d.innerHTML=`<h3>${esc(L('fm_t'))}</h3>${list.map(f=>`<div class="fmi"><div class="stars">${'★'.repeat(+f.stars||0)}${'☆'.repeat(5-(+f.stars||0))}</div><p class="ztx">${esc(f.text)}</p><small class="muted">${esc(fbSt(f))}</small>${f.reply?`<div class="fbrep"><p><b>${esc(String((TF.S.meta&&TF.S.meta.author)||'Admin').split(' ')[0])}</b> ${esc(f.reply)}</p></div>`:''}<div class="fbown">${fbBtns(f)}${f.ahide?'':`<button class="btn line sm" data-fmv="${esc(f.id)}" data-v="${f.ok?0:1}">${esc(L(f.ok?'fm_toAdm':'fm_toAll'))}</button>`}</div></div>`).join('')}`;h.after(d)};
+  {const oa=RV.ballina_after;RV.ballina_after=(v,...a)=>{oa&&oa(v,...a);if(SESS&&SESS.role==='guest')fmBox(v)}}
+  if(SESS&&SESS.role!=='admin'&&!SESS.check)fbmLoad().then(l=>{if(l.length)renderView(false)});
   {const oa=RV.kontribute_after;RV.kontribute_after=(v,...a)=>{oa&&oa(v,...a);fmBox(v)}}
   let TF_oneLink=null;
   /* Runde 14: «Stimmt das?» für die nahe Familie (nur wenn der Admin es eingeschaltet hat) */

@@ -550,7 +550,7 @@ function collapsify(v){if(!CZV.includes(S.view))return;const view=S.view;
     const body=[...c.children].filter(x=>x!==h);const lst=body.find(x=>x.children&&x.children.length>1);const n=lst?lst.children.length:0;
     const tgt=h.querySelector('h2,h3')||h;if(n>1&&!tgt.querySelector('.czn')&&view==='ballina'){const sp=document.createElement('span');sp.className='czn';sp.textContent=' · '+n;tgt.appendChild(sp)}
     h.setAttribute('role','button');h.tabIndex=0;h.classList.add('cz-h');if(!h.querySelector('.cz-a')){const a=document.createElement('span');a.className='cz-a';a.innerHTML=ico('chev');h.appendChild(a)}
-    const open=k in st?!!st[k]:(mob?i===0:true);setOpen(c,h,open,false);
+    const open=k in st?!!st[k]:(mob?i===0||c.classList.contains('zerat'):true);setOpen(c,h,open,false);
     const tog=e=>{if(e.target.closest('a,button:not(.cz-h),input,select,textarea'))return;setOpen(c,h,c.classList.contains('cz-off'),true)};
     h.addEventListener('click',tog);h.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();tog(e)}})});
   if(cand.length>1&&!v.querySelector('.cz-all')){const b=document.createElement('button');b.type='button';b.className='btn line sm cz-all';

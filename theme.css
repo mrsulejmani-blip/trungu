@@ -928,3 +928,5 @@ button.nm small{font-weight:500;font-size:14px;color:var(--muted)}
 .lk2 input[type=password],.lk2 #lk_c{width:100%;min-height:50px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:var(--bg);color:var(--ink);font:600 17px var(--fb,inherit)}.lk2 #lk_c:focus{outline:2px solid var(--gold);outline-offset:1px}
 label.f+.qf{margin-top:10px}
 .udstage{position:relative}.udton{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:48px;padding:10px 20px;border-radius:999px;border:0;background:#7a1424;color:#fff;font:600 16px var(--fb,inherit);box-shadow:0 6px 20px #0008;cursor:pointer;white-space:nowrap}
+
+.fbown{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.fbown .btn{min-height:44px}.fmi{padding:12px 0}.fmi+.fmi{border-top:1px solid var(--line,#e6d9bd)}
