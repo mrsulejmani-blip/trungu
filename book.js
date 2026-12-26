@@ -5,7 +5,7 @@
 const TF=window.TF;const {S,P,t,esc,ico}=TF;const D=()=>TF.D;
 const ROM=n=>{const r=[['M',1000],['CM',900],['D',500],['CD',400],['C',100],['XC',90],['L',50],['XL',40],['X',10],['IX',9],['V',5],['IV',4],['I',1]];let s='';for(const [k,v] of r)while(n>=v){s+=k;n-=v}return s};
 const MON=['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor'];
-const B=Object.assign({style:'filigran',scope:'family',village:true,about:true,tree:true,kuj:true,index:true,thanks:true,author:'',photo:null},TF.LS.get('book',{}));B.photo=null;
+const B=Object.assign({style:'filigran',scope:'family',village:true,about:true,tree:true,kuj:true,vmk:true,index:true,thanks:true,author:'',photo:null},TF.LS.get('book',{}));B.photo=null;
 let coverPhoto=null,coverAR=1.43;
 /* eigenes Titelfoto: nur auf diesem Gerät gemerkt (IndexedDB), nie im öffentlichen Link */
 const CPS={db:null,open(){return new Promise(ok=>{try{const r=indexedDB.open('tf-book',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>ok(null)}catch(e){ok(null)}})},
@@ -66,6 +66,8 @@ const BF={fr:['Né : ','Née : '],it:['Nato: ','Nata: ']},DF={it:['Morto: ','Mor
 const gl=(map,p,dflt)=>{const a=map[TF.lang];return a&&(p.g==='m'||p.g==='f')?a[p.g==='m'?0:1]:dflt};
 const dateL=(d,m,y)=>{const M=BX().MON[m-1];return TF.lang==='de'?`${d}. ${M} ${y}`:TF.lang==='fr'&&d===1?`1er ${M} ${y}`:`${d} ${M} ${y}`};
 window.TF_dateL=dateL;
+const VMT=()=>TF.L5('Fshatrat e martesave','Die Dörfer der Heirat','The marriage villages');
+const vmL=ids=>{const m=new Map();for(const id of ids){const p=P(id);if(!p||p.hid||p.g!=='f'||!String(p.vm||'').trim())continue;const v=String(p.vm).trim(),k=TF.norm(v);if(!m.has(k))m.set(k,{v,l:[]});const pn=TF.parentName(id);m.get(k).l.push(p.n+(pn?` (${pn})`:''))}return [...m.values()].sort((a,b)=>b.l.length-a.l.length||a.v.localeCompare(b.v,'sq'))};
 function entry(id){const p=P(id);const par=P(p.p);const fat=par&&par.g==='m'?par.n:(p.ft?p.ft.split(/\s+/)[0]:'');
   const head=TF.tidy([p.n,fat?`(${fat})`:'',p.ln].filter(Boolean).join(' '))+(p.nk?` «${p.nk}»`:'');
   const lines=[];const born=p.bd?TF.years(p):p.by;const bl=[born?gl(BF,p,BL().born)+(p.bd?dateL(+p.bd.slice(8),+p.bd.slice(5,7),p.bd.slice(0,4)):p.by):'',TF.place(p.pl)].filter(Boolean).join(' · ');if(bl)lines.push(bl);
@@ -94,7 +96,8 @@ function entry(id){const p=P(id);const par=P(p.p);const fat=par&&par.g==='m'?par
   const more=n=>TF.L5(n===1?' dhe 1 fëmijë tjetër':` dhe ${n} fëmijë të tjerë`,n===1?' und 1 weiteres Kind':` und ${n} weitere Kinder`,n===1?' and 1 more child':` and ${n} more children`,n===1?' et 1 autre enfant':` et ${n} autres enfants`,n===1?' e un altro figlio':` e altri ${n} figli`);
   const plus=TF.L5(', si dhe ',', dazu ',', plus ',', ainsi que ',', inoltre ');
   if(tot){if(!named.length&&!un)lines.push(cnt(hidN));else if(!named.length)lines.push(hidN?cnt(hidN)+plus+un:BL().kids+un);else lines.push((tot===1&&named.length===1?kid1:BL().kids)+named.join(', ')+(hidN?more(hidN):'')+(un?(TF.lang==='fr'?' ; ':'; ')+un:''))}
-  if(p.res)lines.push(BL().res+TF.place(p.res));if(p.job)lines.push(BL().job+(TF.trText?TF.trText(p.job):p.job));
+  /* Töchter: in welches Dorf sie geheiratet haben; gleich wie der Wohnort nur eine Zeile */
+  const vmS=p.g==='f'&&!p.hid?String(p.vm||'').trim():'';if(vmS&&TF.norm(vmS)===TF.norm(p.res||''))lines.push(TF.L5('Vendi i martesës dhe i banimit: ','Heiratsort und Wohnort: ','Married into and lives in: ')+TF.place(vmS));else{if(vmS)lines.push(TF.L5('Vendi i martesës: ','Heiratsort: ','Married into: ')+TF.place(vmS));if(p.res)lines.push(BL().res+TF.place(p.res))}if(p.job)lines.push(BL().job+(TF.trText?TF.trText(p.job):p.job));
   if(p.dy||p.dd)lines.push(gl(DF,p,BL().died)+(p.dd?dateL(+p.dd.slice(8),+p.dd.slice(5,7),p.dd.slice(0,4)):p.dy));
   else if(p.dec||(TF.alive&&!TF.alive(p))){const dt=TF.L5(p.g==='f'?'E ndjerë, viti nuk dihet':p.g==='m'?'I ndjerë, viti nuk dihet':'I/e ndjerë, viti nuk dihet','Verstorben, Jahr unbekannt','Deceased, year unknown',p.g==='f'?'Décédée, année inconnue':'Décédé, année inconnue',p.g==='f'?'Defunta, anno sconosciuto':'Defunto, anno sconosciuto');if(!p.dec&&bl&&lines[0]===bl)lines[0]=bl+' · '+dt;else lines.push(dt)}
   /* Notiz, die nur sagt, was schon darüber steht, weglassen */
@@ -168,7 +171,7 @@ function viewer(book,pdfName,at=0){const LB=BL();const role=TF.S.role||'';const 
   el.addEventListener('click',async e=>{const b=e.target.closest('[data-bv]');if(!b)return;const a=b.dataset.bv;
     if(a==='x')close();if(a==='n')go(1);if(a==='p')go(-1);if(a==='toc'&&book.tocPage){i=book.tocPage-1;render(-1)}if(a==='zi'){zoom=Math.min(3,zoom+.5);render(0,true)}if(a==='zo'){zoom=Math.max(1,zoom-.5);render(0,true)}
     /* Handy: ein Knopf, danach wählen (normales PDF oder Druckerei) */
-    if(a==='dl'&&innerWidth<=700&&!e.tfPick){TF.dialog({title:TF.L5('Cilën skedar do?','Welche Datei möchtest du?','Which file do you want?'),stack:true,body:`<p class="muted" style="margin:0">${esc(TF.L5('PDF: A4, për ta lexuar ose printuar në shtëpi. Shtypshkronja: me 3 mm skaj për prerje.','PDF: A4, zum Lesen oder zu Hause drucken. Druckerei: mit 3 mm Rand zum Schneiden.','PDF: A4, to read or print at home. Print shop: with 3 mm bleed for trimming.'))}</p>`,
+    if(a==='dl'&&innerWidth<=700&&!e.tfPick){TF.dialog({title:TF.L5('Cilin skedar do?','Welche Datei möchtest du?','Which file do you want?'),stack:true,body:`<p class="muted" style="margin:0">${esc(TF.L5('PDF: A4, për ta lexuar ose printuar në shtëpi. Shtypshkronja: me 3 mm skaj për prerje.','PDF: A4, zum Lesen oder zu Hause drucken. Druckerei: mit 3 mm Rand zum Schneiden.','PDF: A4, to read or print at home. Print shop: with 3 mm bleed for trimming.'))}</p>`,
       actions:[{label:TF.L5('PDF për shtypshkronjën','PDF für die Druckerei','PDF for the print shop'),kind:'line',icon:'download',fn:()=>{setTimeout(()=>dl('dlp',b),80)}},{label:TF.L5('Shkarko PDF','PDF herunterladen','Download PDF'),icon:'download',fn:()=>{setTimeout(()=>dl('dl',b),80)}}]});return}
     if(a==='dl'||a==='dlp')dl(a,b)});
   function dl(a,b){
@@ -375,6 +378,15 @@ async function makeBook(progress){
       doc.setFont(F,'bold');doc.setFontSize(14);col(st.acc);T(TF.fullName(p)+(y1||y2?`  (${y1||'…'} – ${y2||''})`.replace(/ – \)$/,')'):''),M+8,y);y+=8;
       l.forEach(k=>{if(y+hOf(k)>bottom){newPage(KUJ());y=top+8}doc.setFont(F,'italic');col(st.ink);y=para('«'+String(k.tx).trim()+'»',M+8,y,w,12,6);doc.setFont(F,'normal');doc.setFontSize(9.5);col(st.soft);const by=[k.who,k.rel].filter(Boolean).join(', ');if(by)T('— '+by,PW-M-8,y,{align:'right'});y+=9});y+=5});wm(y)}}
 
+  /* Die Dörfer der Heirat: das Dorf mit den meisten Frauen zuerst, darunter die Namen mit dem Vater */
+  if(B.vmk){const VL=vmL(ids);if(VL.length){newPage(VMT());toc.push([VMT(),pageNo]);col(st.ink);doc.setFont(F,'bold');doc.setFontSize(20);T(VMT(),PW/2,top+10,{align:'center'});ornament(top+16);
+    const n=VL.reduce((a,x)=>a+x.l.length,0);doc.setFont(F,'italic');doc.setFontSize(9.5);col(st.soft);T(TF.L5(`${n} vajza · ${VL.length} fshatra dhe vende`,`${n} Töchter · ${VL.length} Dörfer und Orte`,`${n} daughters · ${VL.length} villages and places`),PW/2,top+23,{align:'center'});
+    const cw=(PW-2*M-12)/3;let c=0,start=top+32,y=start;let LH=4.6;const need=lh=>{let c0=0,y0=start;for(const x of VL){const h=lh*1.5+x.l.length*lh+lh*.6;if(y0+Math.min(h,lh*3.2)>bottom){c0++;y0=start}for(let i=0;i<x.l.length+1.5;i++){y0+=lh;if(y0>bottom){c0++;y0=start}}y0+=lh*.6}return c0};for(const v of [4.6,4.4,4.2,4.0,3.8]){LH=v;if(need(v)<3)break}
+    const nx=()=>{c++;y=start;if(c>2){newPage(VMT());c=0;start=top+6;y=start}};
+    for(const x of VL){if(y+LH*3.2>bottom)nx();const xx=()=>M+c*(cw+6);doc.setFont(F,'bold');doc.setFontSize(10.5);col(st.acc);T(TF.place(x.v),xx(),y);doc.setFont(F,'normal');doc.setFontSize(8.6);col(st.soft);T(String(x.l.length),xx()+cw,y,{align:'right'});draw(st.gold);doc.setLineWidth(0.1);doc.line(xx(),y+1.4,xx()+cw,y+1.4);y+=LH*1.4;
+      for(const nm of x.l){if(y>bottom)nx();doc.setFont(F,'normal');let fs=8.6;doc.setFontSize(fs);while(fs>6.8&&doc.getTextWidth(SAFE(nm))>cw){fs-=.3;doc.setFontSize(fs)}col(st.ink);T(nm,xx(),y);y+=LH}y+=LH*.7}
+    if(c===0)wm(y)}}
+
   /* Namensregister: drei Spalten, Buchstabe bleibt bei seinem ersten Namen */
   if(B.index){progress&&progress(t('bk_index'));newPage(LB.index);toc.push([LB.index,pageNo]);
     col(st.ink);doc.setFont(F,'bold');doc.setFontSize(20);T(LB.index,PW/2,top+10,{align:'center'});ornament(top+16);
@@ -424,10 +436,10 @@ TF.RV.libri=()=>{const g=TF.guard();if(g)return g;
       <section><h4>${esc(t('po_style'))}</h4><div class="bminis" role="group" aria-label="${esc(t('po_style'))}">${Object.entries(STY).map(([k,v])=>`<button data-bs="${k}" class="bmini${B.style===k?' on':''}" aria-pressed="${B.style===k}" aria-label="${esc(L(v))}"><span class="bm-cov${v.frame==='filigree'?' fil':''}" style="background:rgb(${v.cover.join(',')});color:rgb(${v.coverInk.join(',')})"><img class="bm-art${v.plate?' plate':''}" src="${window.TF_artSrc?window.TF_artSrc(v.art):''}" alt="" loading="lazy"><b>${esc(BL().bookOf)}</b><strong>${esc(famsTitle())}</strong><i></i></span><span class="bm-n">${esc(L(v).split(' (')[0])}</span></button>`).join('')}</div><div class="seg bstyles">${Object.entries(STY).map(([k,v])=>`<button data-bs="${k}" class="${B.style===k?'on':''}">${esc(L(v))}</button>`).join('')}</div></section>
       <details class="bksec"${innerWidth<=600?'':' open'}><summary><h4>${esc(TF.L5('Përmbajtja, emri dhe fotoja','Inhalt, Name und Foto','Content, name and photo','Contenu, nom et photo','Contenuto, nome e foto'))}</h4></summary><section>
         ${D().roots.length>1?`<div class="seg"><button data-bsc="family" class="${B.scope==='family'?'on':''}">${esc(t('po_all'))}</button><button data-bsc="village" class="${B.scope==='village'?'on':''}">${esc(t('po_village'))}</button></div>`:''}
-        <div class="cks">${[['village','bk_c_village'],['about','bk_c_about'],['tree','bk_c_tree'],...(kujL().length?[['kuj','bk_c_kuj']]:[]),['index','bk_c_index'],['thanks','bk_c_thanks']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-bk="${k}"${B[k]?' checked':''}>${esc(k==='kuj'?KUJ():t(l))}</label>`).join('')}</div>
+        <div class="cks">${[['village','bk_c_village'],['about','bk_c_about'],['tree','bk_c_tree'],...(kujL().length?[['kuj','bk_c_kuj']]:[]),...(vmL([...S.P.keys()]).length?[['vmk','']]:[]),['index','bk_c_index'],['thanks','bk_c_thanks']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-bk="${k}"${B[k]?' checked':''}>${esc(k==='kuj'?KUJ():k==='vmk'?VMT():t(l))}</label>`).join('')}</div>
         <label class="f"><span>${esc(t('bk_author'))}</span><input type="text" id="bk_author" value="${esc(B.author)}" maxlength="60"></label>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="btn line sm" style="cursor:pointer">${ico('camera')}${esc(coverPhoto?t('po_photo2'):t('bk_photo'))}<input type="file" accept="image/*" id="bk_ph" hidden></label>${coverPhoto?`<button class="btn line sm" id="bk_phx">${ico('x')}${esc(t('po_none'))}</button>`:''}</div></section></details>
-      <details class="bksec"${innerWidth<=600?'':' open'}><summary><h4>${esc(t('bk_toc'))}</h4></summary><section><ol class="toc">${[B.village?BL().chron+' '+(S.meta.village||''):'',BL().trungu+' '+famsTitle(),B.about?BL().about:'',B.tree?BL().tree:'',...gens.map(G=>`${BL().gen} ${ROM(G.no)} · ${G.ids.length}`),B.kuj&&kujL().length?KUJ():'',B.index?BL().index:'',B.thanks?BL().thanks:''].filter(Boolean).map(x=>`<li>${esc(x.trim())}</li>`).join('')}</ol></section></details>
+      <details class="bksec"${innerWidth<=600?'':' open'}><summary><h4>${esc(t('bk_toc'))}</h4></summary><section><ol class="toc">${[B.village?BL().chron+' '+(S.meta.village||''):'',BL().trungu+' '+famsTitle(),B.about?BL().about:'',B.tree?BL().tree:'',...gens.map(G=>`${BL().gen} ${ROM(G.no)} · ${G.ids.length}`),B.kuj&&kujL().length?KUJ():'',B.vmk&&vmL([...S.P.keys()]).length?VMT():'',B.index?BL().index:'',B.thanks?BL().thanks:''].filter(Boolean).map(x=>`<li>${esc(x.trim())}</li>`).join('')}</ol></section></details>
       <button class="btn" id="bk_go" style="min-height:56px;font-size:16px">${ico('book')}${esc(BL().view)}</button><p class="muted" id="bk_st" style="font-size:14px;text-align:center"></p>
     </div>
   </div>`};
@@ -446,7 +458,7 @@ TF.RV.libri_after=v=>{
   goB.onclick=async e=>{const btn=goB,b2=v.querySelector('#bk_go2');if(btn.disabled)return;const st1=v.querySelector('#bk_st'),st2=v.querySelector('#bk_st2');const stl={set textContent(x){st1.textContent=x;st2.textContent=x}};btn.disabled=true;b2.disabled=true;stl.textContent=BL().making;
     try{/* neu machen, sobald sich eine Person, die Einstellungen, das Titelfoto oder der Tag geändert hat */
       const pv=[...TF.S.P.values()].reduce((m,p)=>(m+(+p.t||0)%1e9)%1e12,0);const cv=coverPhoto?coverPhoto.length+':'+coverPhoto.slice(-48):'';
-      const key=[B.style,B.scope,B.village,B.about,B.tree,B.kuj,kujL().map(x=>x.p.id+x.l.map(k=>k.tx+k.who).join()).join(),B.index,B.thanks,B.author,TF.lang,TF.S.P.size,pv,cv,JSON.stringify(TF.S.meta||{}),new Date().toISOString().slice(0,10)].join('|');
+      const key=[B.style,B.scope,B.village,B.about,B.tree,B.kuj,kujL().map(x=>x.p.id+x.l.map(k=>k.tx+k.who).join()).join(),B.vmk,B.index,B.thanks,B.author,TF.lang,TF.S.P.size,pv,cv,JSON.stringify(TF.S.meta||{}),new Date().toISOString().slice(0,10)].join('|');
       const m0=window.TF_miss||0;const book=LAST&&LAST.key===key?LAST.book:await makeBook(m=>{stl.textContent=m});
       /* fehlt wegen des Netzes ein Bild: nicht merken und Bescheid geben */
       if((window.TF_miss||0)>m0){LAST=null;TF.toast(TF.L5('Disa foto nuk u ngarkuan (interneti). Libri nuk është i plotë.','Einige Bilder wurden nicht geladen (Internet). Das Buch ist nicht vollständig.','Some pictures did not load (internet). The book is not complete.','Certaines images ne se sont pas chargées (internet). Le livre n’est pas complet.','Alcune immagini non sono state caricate (internet). Il libro non è completo.'),()=>{btn.click()},{err:1,label:TF.L5('Provo përsëri','Nochmals versuchen','Try again','Réessayer','Riprova'),ms:15000})}else LAST={key,book};

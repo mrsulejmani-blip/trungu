@@ -454,3 +454,5 @@ div.card-b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
   .treewrap .crumbs{left:clamp(12px,2vw,24px);right:auto;bottom:8px;max-width:calc(50% - 125px);flex-wrap:nowrap;overflow-x:auto}
   .treewrap .zoom{grid-template-columns:1fr 1fr;bottom:8px}
 }
+
+@media (max-width:899px){.tfil .fdone{position:sticky;bottom:-12px;margin:0 -12px -12px;padding:8px 12px 12px;background:var(--bg);z-index:1}}
