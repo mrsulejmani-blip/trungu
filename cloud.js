@@ -167,7 +167,7 @@ Object.assign(W,{
  askLang:['Gjuha e pyetjeve','Sprache der Fragen','Language of the questions','Langue des questions','Lingua delle domande'],
  askGo:['Krijo lidhjen','Link erstellen','Create link','Créer le lien','Crea il link'],
  askNone:['Zgjidh të paktën një pyetje.','Wähle mindestens eine Frage.','Choose at least one question.','Choisissez au moins une question.','Scegli almeno una domanda.'],
- askReady:['Dërgoje në WhatsApp te personi që di. Lidhja vlen 30 ditë.','Schick ihn per WhatsApp an die Person, die es weiss. Der Link gilt 30 Tage.','Send it on WhatsApp to the person who knows. The link is valid for 30 days.','Envoyez-le par WhatsApp à la personne qui sait. Le lien vaut 30 jours.','Mandalo su WhatsApp alla persona che lo sa. Il link vale 30 giorni.'],
+ askReady:['Dërgoje në WhatsApp te personi që di. Lidhja vlen 90 ditë.','Schick ihn per WhatsApp an die Person, die es weiss. Der Link gilt 90 Tage.','Send it on WhatsApp to the person who knows. The link is valid for 90 days.','Envoyez-le par WhatsApp à la personne qui sait. Le lien vaut 90 jours.','Mandalo su WhatsApp alla persona che lo sa. Il link vale 90 giorni.'],
  q_none:['Ende nuk ke pyetur askënd. Hap profilin e një personi dhe shtyp «Pyet për këtë person».','Du hast noch niemanden gefragt. Öffne das Profil einer Person und tippe auf «Zu dieser Person fragen».','You haven’t asked anyone yet. Open a person’s profile and tap «Ask about this person».','Vous n’avez encore rien demandé. Ouvrez le profil d’une personne et touchez « Poser des questions ».','Non hai ancora chiesto niente. Apri il profilo di una persona e tocca «Chiedi di questa persona».'],
  q_new:['Pyetje e re','Neue Frage','New question','Nouvelle question','Nuova domanda'],
  st_open:['Në pritje','Wartet','Waiting','En attente','In attesa'],st_answered:['U përgjigj','Beantwortet','Answered','Répondu','Risposto'],st_done:['U krye','Erledigt','Done','Terminé','Fatto'],st_expired:['Skadoi','Abgelaufen','Expired','Expiré','Scaduto'],st_revoked:['Mbyllur','Gesperrt','Closed','Fermé','Chiuso'],
@@ -187,7 +187,7 @@ Object.assign(W,{e_father:['Shkruaj edhe emrin e babait. Mysafirët hyjnë me li
 ['codeX'].forEach(k=>{W[k]=W[k].map((s,i)=>W.codeKeep[i]+' '+s)});
 
 const netErr=()=>{const er=new Error('net');er.code='net';return er};
-async function rpc(fn,args){let r;const ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),/photo_put|import|backup/.test(fn)?120000:20000);try{r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',...(ac?{signal:ac.signal}:{}),headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})})}catch(e){clearTimeout(tm);throw netErr()}
+async function rpc(fn,args,keep){let r;const ac=window.AbortController?new AbortController():null,tm=ac&&setTimeout(()=>ac.abort(),/photo_put|import|backup/.test(fn)?120000:20000);try{r=await fetch(CFG.url+'/rest/v1/rpc/'+fn,{method:'POST',...(keep?{keepalive:true}:{}),...(ac?{signal:ac.signal}:{}),headers:{apikey:CFG.key,Authorization:'Bearer '+CFG.key,'Content-Type':'application/json'},body:JSON.stringify(args||{})})}catch(e){clearTimeout(tm);throw netErr()}
   let tx;try{tx=await r.text()}catch(e){throw netErr()}finally{clearTimeout(tm)}if(r.status>=500)throw netErr();if(!r.ok){let m='error';try{m=JSON.parse(tx).message||m}catch(e){}const er=new Error(m);er.code=m;throw er}
   /* der Server meldet Fehler, die gezählt werden müssen (falscher Code), als {error:'…'} statt als Abbruch */
   const j=tx?JSON.parse(tx):null;if(j&&typeof j==='object'&&!Array.isArray(j)&&typeof j.error==='string'&&Object.keys(j).length===1){const er=new Error(j.error);er.code=j.error;throw er}return j}
@@ -302,7 +302,7 @@ box.addEventListener('submit',async e=>{e.preventDefault();const v=id=>((box.que
       if(LG.note.replace(/\D/g,'').length<9&&LG.noNr!==LG.note+'|'){LG.noNr=LG.note+'|';render(L3('Pa numër nuk mund të të shkruajmë. Shkruaje numrin, ose prek përsëri «Dërgo kërkesën».','Ohne Nummer können wir dir nicht schreiben. Trag sie ein, oder tippe nochmals auf «Anfrage senden».','Without a number we cannot write to you. Enter it, or tap «Send request» again.'),false,'lh_note');return}
       await rpc('tf_help_add',{p_first:f,p_last:v('lh_last'),p_father:fa,p_note:v('lh_note')});mode='main';render(L('helpOk'),true);return}
     if(id==='lg_rescue'){r=await rpc('tf_admin_rescue',{p_name:v('lr2_name'),p_code:v('lr2_code'),p_new:(box.querySelector('#lr2_pass')||{}).value||''});if(new URLSearchParams(location.search).get('neu'))history.replaceState(null,'',location.pathname);signedIn(r);return}
-    if(id==='q_send'){Q.name=v('q_name');qKeep();const nw=qNew();await rpc('tf_q_answer',{p_link:Q.link,p_answers:nw,p_name:Q.name});put(qMeK(),Q.name.trim().slice(0,80));{const o=get(qOwnK())||{};nw.forEach(a=>o[a.i]=a);put(qOwnK(),o)}Q.old=Q.ans.map(a=>a.v?JSON.stringify(sA(a)):'');Q.sent=true;put(qKey(),null);render();return}
+    if(id==='q_send'){Q.name=v('q_name');qKeep();await QAUTO;/* Name erst jetzt genannt: alle eigenen Antworten nochmals mit Namen schicken */const nm=Q.name.trim().slice(0,80),nw=nm!==(get(qMeK())||'')?Q.ans.filter(a=>a.v).map(sA):qNew();if(nw.length)await rpc('tf_q_answer',{p_link:Q.link,p_answers:nw.map(qDv),p_name:nm});put(qMeK(),nm);qSaved(nw);Q.sent=true;put(qKey(),null);render();return}
     if(id==='lg_admin')r=await rpc('tf_admin_login',{p_name:v('la_name'),p_pass:(box.querySelector('#la_pass')||{}).value||''});
     else if(id==='lg_inv')r=await rpc('tf_admin_join',{p_name:v('li_name'),p_invite:v('li_code'),p_pass:(box.querySelector('#li_pass')||{}).value||''});
     else r=await rpc('tf_setup',{p_key:new URLSearchParams(location.search).get('setup'),p_name:v('ls_name'),p_pass:(box.querySelector('#ls_pass')||{}).value||'',p_code:v('ls_code')});
@@ -466,16 +466,25 @@ async function linkLogin(k,sure){const clean=()=>history.replaceState(null,'',lo
 const Q={link:'',d:null,i:-1,ans:[],name:'',no:false,sent:false,old:[],all:null,oth:0,me:''};
 /* Ein Link kann in einer Gruppe stehen: jedes Handy sieht nur die eigenen Antworten. Was andere schon beantwortet haben, muss man nicht nochmals beantworten */
 const qMeK=()=>'tf.qme.'+String(Q.link).slice(0,10);
-const qOwnK=()=>'tf.qown.'+String(Q.link).slice(0,10);const sA=a=>{const {d,...r}=a||{};return r};
+const qOwnK=()=>'tf.qown.'+String(Q.link).slice(0,10);const sA=a=>{const {d,own,by,...r}=a||{};return r};
 /* der Server sagt nur, welche Fragen beantwortet sind; was man selber geschrieben hat, weiss das Gerät */
-const qDone=()=>{const d=Q.d;if(!Array.isArray(d.done))return;const o=get(qOwnK())||{},me=get(qMeK())||'';d.answers=[...new Set([...d.done,...Object.keys(o).map(Number)])].map(i=>o[i]?{...o[i],i,by:me}:{i,v:'txt',by:'\u0000'})};
+const qDone=()=>{const d=Q.d;if(!Array.isArray(d.done))return;const o=get(qOwnK())||{},me=get(qMeK())||'';d.answers=[...new Set([...d.done,...Object.keys(o).map(Number)])].map(i=>o[i]?{...o[i],i,by:me,own:1}:{i,v:'txt',by:'\u0000'})};
 const qPick=every=>{const me=get(qMeK())||'',an=Q.d.answers||[],its=Q.all,out=[];Q.me=me;Q.oth=0;Q.every=every;
-  its.forEach((it,i)=>{const a=an.find(x=>x.i===i),ok=a&&a.v&&a.v!=='idk',mine=!!(a&&me&&(a.by===me||!a.by&&Q.d.name===me));if(mine||!ok||every)out.push([it,mine?{...a}:{i,v:'',txt:''}]);else Q.oth++});
+  its.forEach((it,i)=>{const a=an.find(x=>x.i===i),ok=a&&a.v&&a.v!=='idk',mine=!!(a&&(a.own||me&&(a.by===me||!a.by&&Q.d.name===me)));if(mine||!ok||every)out.push([it,mine?{...a}:{i,v:'',txt:''}]);else Q.oth++});
   Q.d.items=out.map(x=>x[0]);Q.ans=out.map(x=>x[1]);Q.old=Q.ans.map(a=>a.v?JSON.stringify(sA(a)):'');Q.name=me;Q.i=-1};
 /* Der Rest geht nie verloren: man kann jederzeit senden und später dort weitermachen, wo man war */
 const qOpenI=()=>Q.ans.findIndex(a=>!a.v),qRest=()=>Q.ans.filter(a=>!a.v).length,qNew=()=>Q.ans.filter((a,i)=>a.v&&JSON.stringify(sA(a))!==Q.old[i]).map(sA);const qNx=()=>{if(!Q.rest)return Q.i+1;const j=Q.ans.findIndex((a,i)=>i>Q.i&&!a.v);return j<0?Q.ans.length:j};
+/* Antworten gehen laufend von selbst weg: nach je 5 Antworten und sobald jemand die Seite verlässt. So geht nichts verloren, wenn man nicht bis zum Schluss kommt */
+let QAUTO=null;const QSTEP=5;const qDv=a=>{let v=get('tf.qdv');if(!v){v=Array.from(crypto.getRandomValues(new Uint8Array(8)),x=>x.toString(16).padStart(2,'0')).join('');put('tf.qdv',v)}return {...a,dv:v}};
+const qSaved=nw=>{const o=get(qOwnK())||{};nw.forEach(a=>{o[a.i]=a;const k=Q.ans.findIndex(x=>x.i===a.i);if(k>=0)Q.old[k]=JSON.stringify(a)});put(qOwnK(),o)};
+function qAuto(leave){if(mode!=='q'||!Q.d||Q.sent||Q.d.status==='done'||QAUTO)return;const nw=qNew(),link=Q.link;if(!nw.length||!leave&&nw.length<QSTEP)return;
+  QAUTO=rpc('tf_q_answer',{p_link:link,p_answers:nw.map(qDv),p_name:(get(qMeK())||'').trim()},leave).then(()=>{if(Q.link===link){qSaved(nw);const e=box.querySelector('.q-auto');if(e&&mode==='q')e.textContent=qAutoT()}}).catch(()=>{}).then(()=>{QAUTO=null})}
+const qAutoT=()=>{const n=Q.old.filter(Boolean).length;return n?QL(lang,n===1?'qAuto1':'qAutoN',n):''};
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')qAuto(true)});addEventListener('pagehide',()=>qAuto(true));
 const qSomeT=lg=>QL(lg,qRest()===1?'qSome1':'qSome',Q.ans.length-qRest(),Q.ans.length,qRest());
-Object.assign(QW,{qLater:['Dërgo tani, vazhdo më vonë','Jetzt senden, später weitermachen','Send now, continue later'],qSkipB:['Kalo →','Überspringen →','Skip →'],
+Object.assign(QW,{qAuto1:['✓ 1 përgjigje u dërgua','✓ 1 Antwort ist gesendet','✓ 1 answer sent'],qAutoN:['✓ {0} përgjigje u dërguan','✓ {0} Antworten sind gesendet','✓ {0} answers sent'],
+ qFree:['Nuk duhet t’i bësh të gjitha. Përgjigju sa të mundesh: përgjigjet dërgohen vetë, dhe me të njëjtën lidhje vazhdon kur të duash.','Du musst nicht alle beantworten. Mach so viele, wie du magst: Die Antworten werden von selbst gesendet, und mit dem gleichen Link machst du später weiter.','You don’t have to answer them all. Do as many as you like: answers are sent by themselves, and the same link lets you continue later.'],
+ qLater:['Dërgo tani, vazhdo më vonë','Jetzt senden, später weitermachen','Send now, continue later'],qSkipB:['Kalo →','Überspringen →','Skip →'],
  qSome1:['Përgjigje deri tani: {0} nga {1}. Mbetet edhe 1 pyetje.','Du hast {0} von {1} beantwortet. 1 Frage wartet noch.','You answered {0} of {1}. 1 question is still waiting.'],
  qSome:['Përgjigje deri tani: {0} nga {1}. Mbeten edhe {2} pyetje.','Du hast {0} von {1} beantwortet. {2} Fragen warten noch.','You answered {0} of {1}. {2} questions are still waiting.'],
  qBye:['S’ke nevojë të bësh asgjë tjetër. Mund ta mbyllësh këtë faqe.','Du musst nichts mehr machen. Du kannst diese Seite schliessen.','You don’t need to do anything else. You can close this page.'],
@@ -503,10 +512,10 @@ function qHTML(msg){const d=Q.d;if(!d)return shell('');const it=d.items||[],n=it
   /* andere haben schon alles beantwortet */
   if(Q.i<0&&!n&&Q.oth)return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1><p class="lg-lead">${esc(QL(lg,'qOthAll'))}</p><p class="lg-ok">${esc(QL(lg,'qBye'))}</p><button class="lg-link" data-q="every">${esc(QL(lg,'qEvery'))}</button>`);
   if(Q.i<0&&n&&!qRest()&&!qNew().length)return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1><p class="lg-lead">${esc(QL(lg,'qMine'))}</p><p class="lg-ok">${esc(QL(lg,'qBye'))}</p><button class="lg-link" data-q="start">${esc(QL(lg,'qEdit'))}</button>`);
-  if(Q.i<0)return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1>${d.title?`<p class="q-fis">${esc(d.title)}</p>`:''}<p class="lg-lead">${esc(QL(lg,n===1?'qLead1':'qLead',d.from||'',n))}</p>${qRest()&&qRest()<n?`<p class="lg-ok">${esc(qSomeT(lg))}</p>`:!qRest()?`<p class="lg-ok">${esc(QL(lg,'qAgain'))}</p>`:''}${Q.oth>0?`<p class="lg-hint">${esc(QL(lg,Q.oth===1?'qOth1':'qOthN',Q.oth))}</p>`:''}<button class="lg-btn" data-q="start">${esc(qRest()&&qRest()<n?QL(lg,'qGoOn',qRest()):QL(lg,'qStart'))}</button>`);
+  if(Q.i<0)return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1>${d.title?`<p class="q-fis">${esc(d.title)}</p>`:''}<p class="lg-lead">${esc(QL(lg,n===1?'qLead1':'qLead',d.from||'',n))}</p>${qRest()&&qRest()<n?`<p class="lg-ok">${esc(qSomeT(lg))}</p>`:!qRest()?`<p class="lg-ok">${esc(QL(lg,'qAgain'))}</p>`:''}${Q.oth>0?`<p class="lg-hint">${esc(QL(lg,Q.oth===1?'qOth1':'qOthN',Q.oth))}</p>`:''}${qRest()>1?`<p class="lg-hint">${esc(QL(lg,'qFree'))}</p>`:''}<button class="lg-btn" data-q="start">${esc(qRest()&&qRest()<n?QL(lg,'qGoOn',qRest()):QL(lg,'qStart'))}</button>`);
   if(Q.i>=n&&qRest()===n)return shell(`<h1>${esc(QL(lg,'qTitle'))}</h1><p class="lg-lead">${esc(QL(lg,'qNone'))}</p><button class="lg-btn" data-q="start">${esc(QL(lg,'qStart'))}</button>`);
   if(Q.i>=n)return shell(`<h1>${esc(QL(lg,'qSend'))}</h1>${qRest()?`<p class="lg-lead">${esc(qSomeT(lg))} ${esc(QL(lg,'qKeepT'))}</p>`:''}${msg?`<p class="lg-err" role="alert"><b>${esc(msg)}</b><br>${esc(L3('Përgjigjet e tua mbeten në këtë telefon. Prek përsëri kur të kesh internet.','Deine Antworten bleiben auf diesem Handy. Tippe nochmals, wenn du Internet hast.','Your answers stay on this phone. Tap again when you have internet.'))}</p>`:''}<form id="q_send">${field('q_name',QL(lg,'qName'),'text',`autocomplete="name" maxlength="80" value="${esc(Q.name)}"`)}<button class="lg-btn" type="submit">${esc(QL(lg,'qSend'))}</button></form>${qRest()?`<button class="lg-link" data-q="more">${esc(QL(lg,'qGoOn',qRest()))}</button>`:''}<button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`);
-  const FOOT=`<button class="lg-link" data-q="skip">${esc(QL(lg,'qSkipB'))}</button>${qNew().length&&Q.i<n-1?`<button class="q-b q-later" data-q="later">${esc(QL(lg,'qLater'))}</button>`:''}`;
+  const FOOT=`<button class="lg-link" data-q="skip">${esc(QL(lg,'qSkipB'))}</button>${Q.ans.some(a=>a.v)&&Q.i<n-1?`<button class="q-b q-later" data-q="later">${esc(QL(lg,'qLater'))}</button>`:''}<p class="lg-hint q-auto" role="status" style="margin:12px 0 0;text-align:center">${esc(qAutoT())}</p>`;
   const x=it[Q.i],a=Q.ans[Q.i]||{},chk=x.kind==='check'&&x.cur;
   if(x.kind==='pick'||x.kind==='year'||(x.opts&&x.opts.length)){const op=x.opts||[];let mid='';
     if(x.kind==='year'){const lo=+x.lo||1880,hi=+x.hi||new Date().getFullYear();
@@ -545,11 +554,11 @@ function qClick(e){const b=e.target.closest('[data-q]');if(!b||mode!=='q')return
   else if(a==='no'){cur.v='no';Q.no=true;render();setTimeout(()=>{const t=box.querySelector('#q_txt');t&&t.focus()},50);return true}
   else if(a==='idk'){cur.v='idk';cur.txt='';cur.c='';delete cur.o;delete cur.d;Q.i=qNx();Q.no=false;Q.dec=0}
   else if(a==='next'){const t=tx();if(!t){const el=box.querySelector('#q_txt');el&&el.focus();return true}
-    /* «weiss nicht» zählt wie der Knopf «Weiss ich nicht» */if(QNONE.test(t)&&!['own','story'].includes(x.k)){cur.v='idk';cur.txt='';cur.c='';delete cur.o;delete cur.d;Q.i=qNx();Q.no=false;Q.dec=0;qKeep();qPush(i0);render();return true}cur.v=cur.v==='no'?'no':'txt';cur.txt=t;delete cur.o;if(!(x.opts||[]).some(o=>o.then&&o.v===cur.c))cur.c='';delete cur.d;Q.i=qNx();Q.no=false;Q.dec=0}
-  qKeep();if(a!=='back')qPush(i0);render();return true}
+    /* «weiss nicht» zählt wie der Knopf «Weiss ich nicht» */if(QNONE.test(t)&&!['own','story'].includes(x.k)){cur.v='idk';cur.txt='';cur.c='';delete cur.o;delete cur.d;Q.i=qNx();Q.no=false;Q.dec=0;qKeep();qPush(i0);render();qAuto();return true}cur.v=cur.v==='no'?'no':'txt';cur.txt=t;delete cur.o;if(!(x.opts||[]).some(o=>o.then&&o.v===cur.c))cur.c='';delete cur.d;Q.i=qNx();Q.no=false;Q.dec=0}
+  qKeep();if(a!=='back')qPush(i0);render();qAuto();return true}
 const qPush=i0=>{if(Q.i!==i0)try{history.pushState({tfq:Q.i},'')}catch(e){}};
 /* Admin: Fragen stellen */
-const QF=['n','by','dy','cs','sp','kids','res','job'];const QMAX=30;
+const QF=['n','by','dy','cs','sp','kids','res','job'];const QMAX=1000;
 function qWho(p){const TF=window.TF;const par=TF.P(p.p);const fa=p.ft?String(p.ft).split(' ')[0]:par&&par.g!=='f'?par.n:'';const mo=par&&par.g==='f'?par.n:'';return {who:TF.fullName(p),sub:fa?['qFa',fa]:mo?['qMo',mo]:null}}
 const QM=['ln','nk','pl','bd','par','sib','dd','bur','story'];
 function askQ(pid){const TF=window.TF;const p=TF.P(pid);if(!p||p.hid||TF.isMinor(p)||window.TF_noAsk(pid))return;let ql=TF.lang;const al=TF.alive(p);const par=TF.P(p.p);const parK=par?(par.g==='f'?'ft':'mt'):'';
@@ -583,7 +592,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-askq]');if
 Object.assign(W,{
  askMany:['{0} pyetje për {1} persona','{0} Fragen zu {1} Personen','{0} questions about {1} people','{0} questions sur {1} personnes','{0} domande su {1} persone'],
  askT2:['I afërmi merr një lidhje dhe përgjigjet me një prekje. Lidhja s’tregon emra fëmijësh dhe as data lindjeje të të gjallëve.','Der Verwandte bekommt einen Link und antwortet mit einem Tipp. Der Link zeigt keine Kindernamen und keine Geburtsdaten von Lebenden.','The relative gets a link and answers with one tap. The link shows no children’s names and no birth dates of living people.','Le proche reçoit un lien et répond d’un geste. Le lien ne montre ni prénoms d’enfants ni dates de naissance de vivants.','Il parente riceve un link e risponde con un tocco. Il link non mostra nomi di bambini né date di nascita di persone in vita.'],
- askMax:['Në një lidhje hyjnë deri në 30 pyetje. Të tjerat i pyet me një lidhje tjetër.','In einen Link passen bis zu 30 Fragen. Den Rest fragst du mit einem weiteren Link.','A link holds up to 30 questions. Ask the rest with another link.','Un lien contient jusqu’à 30 questions. Posez les autres avec un autre lien.','Un link contiene fino a 30 domande. Il resto lo chiedi con un altro link.'],
+ askMax:['Në një lidhje hyjnë deri në 1000 pyetje. Të tjerat i pyet me një lidhje tjetër.','In einen Link passen bis zu 1000 Fragen. Den Rest fragst du mit einem weiteren Link.','A link holds up to 1000 questions. Ask the rest with another link.','Un lien contient jusqu’à 1000 questions. Posez les autres avec un autre lien.','Un link contiene fino a 1000 domande. Il resto lo chiedi con un altro link.'],
  askMoreQ:['Më shumë pyetje ({0})','Weitere Fragen ({0})','More questions ({0})','Autres questions ({0})','Altre domande ({0})'],
  askOwn2:['Pyetjet e tua (një pyetje për rresht)','Eigene Fragen (eine Frage pro Zeile)','Your own questions (one per line)','Vos propres questions (une par ligne)','Le tue domande (una per riga)'],
  qf_ans:['Me përgjigje','Mit Antwort','Answered','Avec réponse','Con risposta'],qf_open:['Në pritje','Warten','Waiting','En attente','In attesa'],qf_done:['Të mbyllura','Abgeschlossen','Closed','Clôturées','Chiuse'],qf_all:['Të gjitha','Alle','All','Toutes','Tutte'],
