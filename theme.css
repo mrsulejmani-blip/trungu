@@ -1042,3 +1042,7 @@ button.mo i b.w{color:#fff;text-shadow:none}
 
 .pt-l>.kc,.pt-l>.qr{margin:0}.pt-f{padding:0 0 6px}.pt-f>.kc,.pt-f>.qr{margin:0}
 .pt-l>.qr,.pt-f>.qr{border:1px solid var(--line);border-radius:16px;background:var(--bg);overflow:hidden}
+
+.bkfix{list-style:none;margin:0;padding:0;display:grid;gap:14px}.bkfix li{display:flex;align-items:center;gap:12px;font-weight:600}.bkfix i{font-style:normal;font-weight:700;font-size:19px;line-height:1;color:var(--red)}.bkby{margin:20px 0 0;padding-top:14px;border-top:1px solid var(--line)}.bkby span{display:block;color:var(--muted);font-size:14px}
+
+.ptx{margin:0}.ptx dt{color:var(--muted);font-size:14px;margin-top:14px}.ptx dt:first-child{margin-top:0}.ptx dd{margin:2px 0 0;font-weight:600;overflow-wrap:anywhere}
