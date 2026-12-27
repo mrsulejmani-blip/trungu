@@ -202,19 +202,19 @@ function crown(set,root,T,A){
   const minFs=Math.min(...nodes.map(n=>n.fs),base);
   return {kind:'crown',w:W,h:H,A,nodes,edges,trunk,fs:minFs,cx,cy};
 }
-function gens(set,T,F){if(F&&!F.x){const W0=F.w||4,H0=F.h||3,mn=F.w?Math.min(F.w,F.h):0,fr=F.w?(F.h-0.37*mn)/(F.w-0.138*mn):0.75;let last=null;for(const w of [900,1050,1200,1400,1700,2000,2400]){last=gens(set,T,{x:w});if(last.h/last.w<=fr)break}return last}
+function gens(set,T,F){if(F&&!F.x){const W0=F.w||4,H0=F.h||3,mn=F.w?Math.min(F.w,F.h):0,fr=F.w?(F.h-0.37*mn)/(F.w-0.138*mn):0.75;let last=null;for(const w of [900,960,1020,1080,1140,1200,1260,1330,1400,1500,1600,1700,1850,2000,2200,2400]){last=gens(set,T,{x:w});if(last.h/last.w<=fr)break}return last}
   const d=D();const by=new Map();for(const id of set){const g=d.gen.get(id);if(!by.has(g))by.set(g,[]);by.get(g).push(id)}
   const W=F&&F.x||2400,fs=30,lh=46;const rows=[];let y=0;const roman=n=>['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'][n]||String(n);
   [...by.keys()].sort((a,b)=>a-b).forEach((g,gi)=>{const ids=by.get(g);const groups=new Map();ids.forEach(id=>{const k=P(id).p||'_';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(id)});
     const items=[];for(const [k,arr] of groups){arr.sort((a,b)=>(P(a).o||0)-(P(b).o||0));const head=P(k)?P(k).n+':':'';items.push({head,names:arr.map(id=>label(P(id))+(yearsOf(P(id))?' ('+yearsOf(P(id))+')':''))})}
     rows.push({type:'h',y,g,label:TF.L5('Brezi ','Generation ','Generation ','Génération ','Generazione ')+roman(gi+1),n:ids.length});y+=lh*1.6;
     let x=0;const lineW=W-40;let line=[];const flush=()=>{if(line.length)rows.push({type:'l',y,parts:line});line=[];x=0;y+=lh};
-    const cw=fs*0.56;items.forEach(it=>{const txt=(it.head?it.head+' ':'')+it.names.join(' · ');const w=txt.length*cw+40;if(x+w>lineW&&line.length)flush();
+    const mw=s=>tw(s,fs,{family:T.font,weight:500})*1.015;items.forEach(it=>{const txt=(it.head?it.head+' ':'')+it.names.join(' · ');const w=mw(txt)+40;if(x+w>lineW&&line.length)flush();
       if(w<=lineW-x){line.push({x,head:it.head,names:it.names.join(' · ')});x+=w;return}
       /* zu lang für eine Zeile: innerhalb der Familie umbrechen */
-      let head=it.head,cur=[];const room=()=>lineW-x-40-(head?(head.length+1)*cw:0);
-      it.names.forEach(nm=>{const tryW=([...cur,nm].join(' · ')).length*cw;if(cur.length&&tryW>room()){line.push({x,head,names:cur.join(' · ')+' ·'});flush();head='';cur=[]}cur.push(nm)});
-      if(cur.length){const t2=(head?head+' ':'')+cur.join(' · ');line.push({x,head,names:cur.join(' · ')});x+=t2.length*cw+40}});
+      let head=it.head,cur=[];const room=()=>lineW-x-40-(head?mw(head+' '):0);
+      it.names.forEach(nm=>{const tryW=mw([...cur,nm].join(' · ')+' ·');if(cur.length&&tryW>room()){line.push({x,head,names:cur.join(' · ')+' ·'});flush();head='';cur=[]}cur.push(nm)});
+      if(cur.length){const t2=(head?head+' ':'')+cur.join(' · ');line.push({x,head,names:cur.join(' · ')});x+=mw(t2)+40}});
     flush();y+=lh*0.6});
   return {kind:'gens',w:W,h:y,rows,fs};
 }
@@ -262,7 +262,7 @@ function contentSVG(C,T,photos){
     }
   }else if(C.kind==='crown'){
     const A=C.A;const ah=artHref(T.art);
-    o+=`<defs><radialGradient id="amg" cx="50%" cy="50%" r="71%"><stop offset="90%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/></radialGradient><mask id="amk"><rect width="${C.w}" height="${C.h}" fill="url(#amg)"/></mask></defs>`;
+    o+=`<defs><filter id="amb" x="-5%" y="-5%" width="110%" height="110%"><feGaussianBlur stdDeviation="${(C.w*0.011).toFixed(1)}"/></filter><mask id="amk" maskUnits="userSpaceOnUse" x="0" y="0" width="${C.w}" height="${C.h}"><rect x="${(C.w*.026).toFixed(1)}" y="${(C.w*.024).toFixed(1)}" width="${(C.w*.948).toFixed(1)}" height="${(C.h-C.w*.048).toFixed(1)}" rx="${(C.w*.05).toFixed(1)}" fill="#fff" filter="url(#amb)"/></mask></defs>`;
     if(!ah){const x=C.cx,y=C.cy,h=C.h*0.97;o+=`<path d="M${x-C.w*0.02} ${h}C${x-C.w*0.012} ${y+(h-y)*0.4} ${x-C.w*0.008} ${y+(h-y)*0.1} ${x} ${y}C${x+C.w*0.008} ${y+(h-y)*0.1} ${x+C.w*0.012} ${y+(h-y)*0.4} ${x+C.w*0.02} ${h}Z" fill="${T.line}" opacity=".55"/>`}
     if(ah)o+=`<image href="${ah}" x="0" y="0" width="${C.w}" height="${C.h}" preserveAspectRatio="none" mask="url(#amk)"/>`;
     if(ah&&C.bgPh)o+=`<image href="${C.bgPh.h}" x="${C.bgPh.x.toFixed(1)}" y="${C.bgPh.y.toFixed(1)}" width="${C.bgPh.w.toFixed(1)}" height="${C.bgPh.hh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" opacity="0.14" mask="url(#amk)"/>`;
@@ -310,14 +310,15 @@ function build(photos={},page=0){FANCAP=null;let pages=1,paged=false;
   const T0=TPL[O.tpl]||TPL.pema;const T={cline:T0.line,pill:T0.node,pillInk:T0.nodeInk||T0.ink,pillLine:T0.stroke,halo:T0.bg,rad:T0.ink,...T0};const F=FMT[O.fmt]||FMT.a3l;const {set,root}=scopeSet();
   const d=D();const roots=root==='*'?d.roots.filter(r=>set.has(r)):[root,...coIn(root,set)];
   const ratio=F.w?F.w/F.h:1.4;
-  if(O.lay==='ring'&&O.scope==='line'){O.lay=(TPL[O.tpl]||{}).lay&&TPL[O.tpl].lay!=='ring'?TPL[O.tpl].lay:'crown'}
+  /* «Meine Linie» und sehr kleine Äste: ganzer Kreis mit grossen Namen; die gewählte Ansicht bleibt gemerkt */
+  const LY=O.lay==='ring'&&(O.scope==='line'||set.size<=12)?'sun':O.lay;if(LY!==O.lay&&Array.isArray(T.br))T.br=['#8A1C2B',...T.br.filter(c=>c.toUpperCase()!=='#8A1C2B')];
   let ringIds=null,elders=[];
-  let C;if(O.lay==='ring'){const rr=(O.scope==='from'||O.scope==='line')&&P(O.from||S.me)?(O.from||S.me):'';const R=TF.sunExport({root:rr,depth:O.depth,tpl:O.ringTpl,colorBy:O.colorBy,fam:O.fam,alive:O.alive,spouses:O.spouses});
+  let C;if(LY==='ring'){const rr=(O.scope==='from'||O.scope==='line')&&P(O.from||S.me)?(O.from||S.me):'';const R=TF.sunExport({root:rr,depth:O.depth,tpl:O.ringTpl,colorBy:O.colorBy,fam:O.fam,alive:O.alive,spouses:O.spouses});
     const fss=[...R.svg.matchAll(/font-size:([\d.]+)px/g)].map(m=>+m[1]).filter(x=>x>0);
     ringIds=R.ids||[];if(!rr&&R.root){const up=TF.chain(R.root).slice(1).reverse();if(up.length){const top=up[0];const co=TF.coGroup?TF.coGroup(top).filter(x=>x!==top&&P(x)):[];elders=[top,...co,...up.slice(1)];const nm=x=>(P(x)||{}).n||'';
       const line=[[top,...co].map(nm).join(' · '),...up.slice(1).map(nm),nm(R.root)].join(' → ');var eldTxt=line}}
     C={kind:'ring',w:R.vb[2],h:R.vb[3]+(elders.length?70:0),fs:fss.length?Math.min(...fss):6,raw:`<g transform="translate(${-R.vb[0]} ${-R.vb[1]})">${R.svg}</g>`+(elders.length?`<text x="${R.vb[2]/2}" y="${R.vb[3]+46}" text-anchor="middle" font-size="26" font-weight="700" fill="${T.ink||R.ink||'#2A1A12'}">${TF.esc(eldTxt)}</text>`:'')}}
-  else if(O.lay==='crown')C=crown(set,root,T,ART[T.art]||ART.oak);else if(O.lay==='h'||O.lay==='v'||O.lay==='u')C=tidy(O.lay,set,roots,T);else if(O.lay==='fan')C=fan(set,root,T,false);else if(O.lay==='sun')C=fan(set,root,T,true);else if(O.lay==='gens')C=gens(set,T,F);else C=listL(set,root,T,ratio);
+  else if(LY==='crown')C=crown(set,root,T,ART[T.art]||ART.oak);else if(LY==='h'||LY==='v'||LY==='u')C=tidy(LY,set,roots,T);else if(LY==='fan')C=fan(set,root,T,false);else if(LY==='sun')C=fan(set,root,T,true);else if(LY==='gens')C=gens(set,T,F);else C=listL(set,root,T,ratio);
   if(O.bare){const bw=Math.round(C.w),bh=Math.round(C.h);let sv=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${bw}" height="${bh}" viewBox="0 0 ${bw} ${bh}" font-family='${T.font}'>`;if(EMB&&FONTCSS)sv+=`<defs><style>${FONTCSS}</style></defs>`;
     sv+=`<rect width="${bw}" height="${bh}" fill="${T.bg}"/>${contentSVG(C,T,photos)}</svg>`;return {svg:sv,W:bw,H:bh,s:1,pt:(C.fs||26)*0.75,n:set.size}}
   let W=F.w,H=F.h;
@@ -325,7 +326,7 @@ function build(photos={},page=0){FANCAP=null;let pages=1,paged=false;
   const fm=O.fam&&O.fam!=='all'?TF.norm(O.fam).slice(0,6):'';const eff=id=>{let p=P(id),k=0;while(p&&k<40){if(p.ln)return p.ln;p=P(p.p);k++}return ''};const okF=id=>(!fm||TF.norm(eff(id)).startsWith(fm))&&(!O.alive||TF.alive(P(id)));
   const drawn=ringIds?[...new Set([...ringIds,...elders])]:[...set];const counted=drawn.filter(id=>P(id)&&okF(id));
   const n=counted.length;const genCount=new Set(counted.map(id=>d.gen.get(id))).size;
-  const sub=`${sp&&O.scope==='line'?TF.L5('Linja familjare: ','Familienlinie: ','Family line: ','Lignée familiale : ','Linea familiare: ')+TF.fullName(sp)+' · ':TF.S.meta.village?(fam?fam+' · ':'')+TF.L5('Fshati ','Dorf ','Village of ','Village de ','Villaggio di ')+TF.S.meta.village+' · ':''}${TF.t('n_people',n).replace(/^(\d+) /,n+' ')} · ${genCount} ${genCount===1?TF.L5('brez','Generation','generation','génération','generazione'):TF.L5('breza','Generationen','generations','générations','generazioni')}`;
+  const sub=`${sp&&O.scope==='line'?TF.L5('Linja familjare: ','Familienlinie: ','Family line: ','Lignée familiale : ','Linea familiare: ')+TF.fullName(sp)+' · ':TF.S.meta.village?(fam?fam+' · ':'')+TF.L5('Fshati ','Dorf ','Village of ','Village de ','Villaggio di ')+TF.S.meta.village+' · ':''}${FANCAP&&FANCAP.hidden&&n>FANCAP.hidden?(n-FANCAP.hidden)+TF.L5(' nga ',' von ',' of '):''}${TF.t('n_people',n).replace(/^(\d+) /,n+' ')} · ${FANCAP&&FANCAP.hidden&&n>FANCAP.hidden&&FANCAP.cap<genCount?FANCAP.cap+TF.L5(' nga ',' von ',' of '):''}${genCount} ${genCount===1?TF.L5('brez','Generation','generation','génération','generazione'):TF.L5('breza','Generationen','generations','générations','generazioni')}`;
   const dt=new Date();const months=t('months');const foot=MADEBY()+(O.showDate?('  ·  '+dt.getDate()+(TF.lang==='de'?'. ':' ')+(TF.lang==='sq'?['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor'][dt.getMonth()]:months[dt.getMonth()])+' '+dt.getFullYear()):'');
   if(!W){const pad=Math.max(C.w,C.h)*0.08+200;W=Math.round(C.w+pad*2);H=Math.round(C.h+pad*2+Math.max(W*0.12,360))}
   const m=Math.round(Math.min(W,H)*0.06);const hasHead=O.photoPos==='head'&&famPhoto;
@@ -380,8 +381,8 @@ let jsPDFp=null;
 function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf);if(jsPDFp)return jsPDFp;
   jsPDFp=new Promise((ok,no)=>{const s=document.createElement('script');s.src=(window.TF_AS||(x=>x))('vendor/jspdf.umd.min.js');s.onload=()=>window.jspdf?ok(window.jspdf):no(new Error('jspdf'));s.onerror=()=>{jsPDFp=null;no(new Error('jspdf'))};document.head.appendChild(s)});return jsPDFp}
 window.TF_loadJsPDF=loadJsPDF;
-const fname=ext=>{const fam=(TF.S.meta.title||'Familja').replace(/[^\p{L}\p{N} _.-]/gu,'').trim();const who=(O.scope==='from'||O.scope==='line')&&P(O.from)?(O.scope==='line'?' - '+t('po_line'):' - '+TF.L5('Nga','Ab','From')+' '+P(O.from).n):'';return `Trungu Familjar - ${fam}${who} - ${L(FMT[O.fmt]||FMT.a3l).replace(/\s*\(.*?\)/g,'')} - ${L(TPL[O.tpl])} - ${L(LAY[O.lay])}.${ext}`.replace(/&/g,'dhe').replace(/[^\p{L}\p{N} _.-]/gu,'')};
-async function exportAs(kind,btn){if(TF.shareChoice&&TF.S.canWrite&&!window.TF_OFFLINE&&!exportAs.go){TF.shareChoice(()=>{exportAs.go='share';exportAs(kind,btn).finally(()=>{exportAs.go=''})},()=>{exportAs.go='priv';exportAs(kind,btn).finally(()=>{exportAs.go=''})});return}
+const fname=ext=>{const fam=(TF.S.meta.title||'Familja').replace(/[^\p{L}\p{N} _.-]/gu,'').trim();const who=(O.scope==='from'||O.scope==='line')&&P(O.from)?(O.scope==='line'?' - '+t('po_line'):' - '+TF.L5('Nga','Ab','From')+' '+P(O.from).n):'';return `Trungu Familjar - ${fam}${who} - ${L(FMT[O.fmt]||FMT.a3l).replace(/\s*\(.*?\)/g,'')} - ${L(TPL[O.tpl])} - ${L(LAY[O.lay])}.${ext}`.replace(/&/g,TF.L5('dhe','und','and')).replace(/[^\p{L}\p{N} _.-]/gu,'')};
+async function exportAs(kind,btn){if(TF.shareChoice&&TF.askShare&&TF.askShare()&&!exportAs.go){TF.shareChoice(()=>{exportAs.go='share';exportAs(kind,btn).finally(()=>{exportAs.go=''})},()=>{exportAs.go='priv';exportAs(kind,btn).finally(()=>{exportAs.go=''})});return}
   const mode=exportAs.go||'';const fname0=fname;const fnameX=ext=>mode==='priv'?TF.privName(fname0(ext)):fname0(ext);const run=async()=>{
   const old=btn.innerHTML;btn.disabled=true;btn.textContent=t('po_wait');
   try{
@@ -392,12 +393,13 @@ async function exportAs(kind,btn){if(TF.shareChoice&&TF.S.canWrite&&!window.TF_O
       for(let k=1;k<(b.pages||1);k++){btn.textContent=t('po_wait')+' '+(k+1)+'/'+b.pages;const r2=await raster(k);doc.addPage([mm[0],mm[1]],mm[0]>mm[1]?'l':'p');doc.addImage(r2.canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,mm[0],mm[1])}
       await TF.saveFile(fnameX('pdf'),doc.output('blob'))}
     else if(kind==='pdfp'){/* für die Druckerei: rundum 3 mm mehr Hintergrund (Randpixel gestreckt), Schnitt im PDF als TrimBox */
-      const [{canvas,b},lib]=await Promise.all([raster(PG),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];const W=canvas.width,H=canvas.height;
+      const [r0,lib]=await Promise.all([raster(0),loadJsPDF()]);const b=r0.b,F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];const pw=mm[0]+6,ph=mm[1]+6,k=72/25.4;const doc=new lib.jsPDF({orientation:pw>ph?'l':'p',unit:'mm',format:[pw,ph]});
+      for(let q=0;q<(b.pages||1);q++){if(q){btn.textContent=t('po_wait')+' '+(q+1)+'/'+b.pages;doc.addPage([pw,ph],pw>ph?'l':'p')}const canvas=q?(await raster(q)).canvas:r0.canvas;const W=canvas.width,H=canvas.height;
       const px=Math.round(3*W/mm[0]),py=Math.round(3*H/mm[1]);const c2=document.createElement('canvas');c2.width=W+2*px;c2.height=H+2*py;const g=c2.getContext('2d');
       g.drawImage(canvas,px,py);g.drawImage(canvas,0,0,W,1,px,0,W,py);g.drawImage(canvas,0,H-1,W,1,px,H+py,W,py);g.drawImage(canvas,0,0,1,H,0,py,px,H);g.drawImage(canvas,W-1,0,1,H,W+px,py,px,H);
       g.drawImage(canvas,0,0,1,1,0,0,px,py);g.drawImage(canvas,W-1,0,1,1,W+px,0,px,py);g.drawImage(canvas,0,H-1,1,1,0,H+py,px,py);g.drawImage(canvas,W-1,H-1,1,1,W+px,H+py,px,py);
-      const pw=mm[0]+6,ph=mm[1]+6;const doc=new lib.jsPDF({orientation:pw>ph?'l':'p',unit:'mm',format:[pw,ph]});doc.addImage(c2.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,ph);
-      const k=72/25.4,pc=doc.internal.getCurrentPageInfo().pageContext;pc.trimBox={bottomLeftX:3*k,bottomLeftY:3*k,topRightX:(pw-3)*k,topRightY:(ph-3)*k};pc.bleedBox={bottomLeftX:0,bottomLeftY:0,topRightX:pw*k,topRightY:ph*k};
+      doc.addImage(c2.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,ph);
+      const pc=doc.internal.getCurrentPageInfo().pageContext;pc.trimBox={bottomLeftX:3*k,bottomLeftY:3*k,topRightX:(pw-3)*k,topRightY:(ph-3)*k};pc.bleedBox={bottomLeftX:0,bottomLeftY:0,topRightX:pw*k,topRightY:ph*k}}
       await TF.saveFile(fnameX('pdf').replace(/\.pdf$/i,' - '+TF.L5('shtypshkronja','Druckerei','print shop')+'.pdf'),doc.output('blob'))}
     TF.confetti();
   }catch(e){console.error('export',e);TF.toast(t('dlFail')+(e&&e.message?' ('+String(e.message).slice(0,24)+')':''))}
@@ -437,15 +439,22 @@ const layIco={crown:'<path d="M12 21v-7"/><path d="M12 14c-4 0-7-2.5-7-6a7 7 0 0
   sun:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/><path d="M12 3v5M12 16v5M3 12h5M16 12h5"/>',
   ring:'<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3"/><path d="M12 3v6M12 15v6M4.2 7.5l5.2 3M14.6 13.5l5.2 3M4.2 16.5l5.2-3M14.6 10.5l5.2-3"/>',
   gens:'<path d="M3 5h18M3 10h12M3 15h16M3 20h9"/>',list:'<path d="M4 5h16M8 10h12M8 15h12M12 20h8"/>'};
+/* «einfach einstellen»: fünf Zeilen mit dem gewählten Wert, ein Tipp öffnet die Auswahl */
+let OPN='';
+const rowVal=k=>k==='who'?((O.scope==='from'||O.scope==='line')&&P(O.from)?(O.scope==='line'?t('po_line')+' · ':'')+P(O.from).n:O.scope==='village'?t('po_village'):t('po_whole'))+(O.fam&&O.fam!=='all'?' · '+O.fam:'')+(O.alive?' · '+t('f_alive'):''):k==='style'?L(TPL[O.tpl]).split(' (')[0]:k==='view'?L(LAY[O.lay]):k==='size'?L(FMT[O.fmt]||FMT.a3l):t(O.names==='full'?'po_full':'po_first')+(famPhoto&&O.photoPos!=='none'?' · '+t('po_photo'):'');
+const ROWS=()=>[['who','anetaret',TF.L5('Personat','Personen','People')],['style','posteri',t('po_style')],['view','pema',t('po_layout')],['size','zin',TF.L5('Madhësia','Grösse','Size')],['text','edit',TF.L5('Emrat, tekstet, fotoja','Namen, Texte, Foto','Names, texts, photo')]];
+const rowsPaint=()=>document.querySelectorAll('[data-orv]').forEach(e=>{e.textContent=rowVal(e.dataset.orv)});
 function ctl(){
-  const fam=D().roots.length>1;
+  const fam=D().roots.length>1;const orow=k=>{const r=ROWS().find(x=>x[0]===k);return `<button type="button" class="orow${OPN===k?' on':''}" data-orow="${k}" aria-expanded="${OPN===k}">${ico(r[1])}<span>${esc(r[2])}</span><b data-orv="${k}">${esc(rowVal(k))}</b><i aria-hidden="true">›</i></button>`};
   return `<div class="ph"><div><h1>${esc(t('po_title'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(window.TF_dlMode==='none'?TF.L5('Provo stilin, pamjen dhe formatin. Shkarkimi është vetëm për anëtarët e familjes.','Probier Stil, Ansicht und Format aus. Herunterladen können Mitglieder der Familie.','Try style, view and format. Family members can download it.'):t('po_text'))}</p>${window.TF_dlMode==='none'&&window.TF_logout&&!document.documentElement.dataset.demo&&!window.TF_OFFLINE?`<button type="button" class="btn line sm" data-relog2 style="margin-top:10px">${esc(TF.L5('Hyr sërish','Neu anmelden','Sign in again'))}</button>`:''}</div></div>
-  <div class="scroll prs" style="margin-bottom:16px">${PRESETS.map(p=>`<button class="chip" data-pre="${p.k}" aria-pressed="false">${esc(L(p))}</button>`).join('')}</div>
   <div class="studio">
     <button type="button" id="pvmini" class="pvmini" hidden aria-label="${esc(TF.L5('Shiko foton të zmadhuar','Bild gross ansehen','View the picture large','Voir l’image en grand','Vedi l’immagine in grande'))}"></button>
     <div class="pv card"><div id="pvbox"></div><button type="button" class="btn line sm pvzoom" onclick="TF_zoomView()">${ico('zin')}${esc(TF.L5('Shiko të madhe','Gross ansehen','View large','Voir en grand','Vedi in grande'))}</button><div class="pvinfo"><span id="pvinfo"></span></div>
-      <div class="dl"${window.TF_dlMode==='none'?' hidden':''}><span class="pvread" id="pvread" hidden></span><button class="btn line sm" id="pvbig" hidden>${ico('zin')}${esc(TF.L5('Format më i madh','Grösseres Format','Larger format','Format plus grand','Formato più grande'))}</button>${['png','jpg','pdf','svg'].map((k,i)=>`<button class="btn ${i?'line':''} sm" data-ex="${k}">${ico('download')}${k.toUpperCase()}</button>`).join('')}${`<button class="btn line sm" data-ex="pdfp"${/^a\d/.test(O.fmt)?'':' hidden'} title="${esc(TF.L5('Me 3 mm skaj për prerje','Mit 3 mm Rand zum Schneiden','With 3 mm bleed for trimming'))}">${ico('download')}${esc(TF.L5('PDF për shtypshkronjën','PDF für die Druckerei','PDF for the print shop'))}</button>`}</div></div>
-    <div class="ctl">
+      <div class="dl"${window.TF_dlMode==='none'?' hidden':''}><button type="button" class="btn" id="pv_dl" aria-expanded="false">${ico('download')}${esc(TF.L5('Shkarko','Herunterladen','Download'))}</button></div>
+      <div class="dlx" id="pv_dlx" hidden><p class="dlx-r"><span class="pvread" id="pvread" hidden></span><button class="btn line sm" id="pvbig" hidden>${ico('zin')}${esc(TF.L5('Format më i madh','Grösseres Format','Larger format','Format plus grand','Formato più grande'))}</button></p>
+        ${[['pdf','PDF',TF.L5('Për të printuar','Zum Drucken','For printing')],['jpg','JPG',TF.L5('Për WhatsApp','Für WhatsApp','For WhatsApp')],['png','PNG',TF.L5('Cilësia më e mirë','Beste Qualität','Best quality')],['pdfp',TF.L5('PDF për shtypshkronjën','PDF für die Druckerei','PDF for the print shop'),TF.L5('Me 3 mm skaj për prerje','Mit 3 mm Rand zum Schneiden','With 3 mm bleed for trimming')],['svg','SVG',TF.L5('Për programe vizatimi','Für Zeichenprogramme','For drawing programs')]].map(([k,l,s])=>`<button type="button" class="dlb" data-ex="${k}">${ico('download')}<span><b data-exl>${esc(l)}</b><small>${esc(s)}</small></span></button>`).join('')}</div></div>
+    <div class="ctl olist">
+      ${orow('who')}<div class="osh" data-osh="who"${OPN==='who'?'':' hidden'}><div class="osh-h"><b>${esc(ROWS().find(r=>r[0]==='who')[2])}</b><button type="button" class="btn sm" data-ocl>${esc(TF.L5('Gati','Fertig','Done'))}</button></div><div class="osh-b">
       <section class="startsec"><h4>${esc(t('po_start'))}</h4><p class="muted" style="font-size:13.5px;margin:0 0 10px">${esc(t('po_startT'))}</p>
         ${(()=>{const sid=(O.scope==='from'||O.scope==='line')&&P(O.from)?O.from:'';const d=D();const r=P(d.root);
           return `<button class="selbtn big" id="po_pick">${sid?TF.av(sid,40):(r?TF.av(r.id,40):'')}<span><b>${esc(sid?TF.fullName(P(sid)):t('po_whole'))}</b><small class="muted">${esc(sid?(O.scope==='line'?t('po_line'):(TF.descOf(sid).length+' '+(TF.L5('pasardhës','Nachkommen','descendants','descendants','discendenti')))):(r?TF.fullName(r):''))}</small></span><i class="chg">${esc(t('po_other'))}</i></button>`})()}
@@ -460,20 +469,30 @@ function ctl(){
         <label class="ck" style="align-self:end;min-height:44px"><input type="checkbox" id="po_alive"${O.alive?' checked':''}>${esc(t('f_alive'))}</label></div>
         <button class="btn line sm" id="po_frompema" style="margin-top:10px">${ico('pema')}${esc(TF.L5('Merr nga pema (rrethi)','Aus dem Baum übernehmen (Kreis)','Take from the tree (circle)','Reprendre de l\'arbre (cercle)','Prendi dall\'albero (cerchio)'))}</button>
         <label class="f" style="margin-top:10px"><span>${esc(t('po_depth'))}</span><select id="po_depth">${[0,2,3,4,5,6,8].map(n=>`<option value="${n}"${O.depth===n?' selected':''}>${n?t('t_depth',n):t('t_all')}</option>`).join('')}</select></label></section>
+      </div></div>
+      ${orow('style')}<div class="osh" data-osh="style"${OPN==='style'?'':' hidden'}><div class="osh-h"><b>${esc(ROWS().find(r=>r[0]==='style')[2])}</b><button type="button" class="btn sm" data-ocl>${esc(TF.L5('Gati','Fertig','Done'))}</button></div><div class="osh-b">
+      <div class="scroll prs">${PRESETS.map(p=>`<button class="chip" data-pre="${p.k}" aria-pressed="false">${esc(L(p))}</button>`).join('')}</div>
+      <section><h4>${esc(t('po_style'))}</h4><div class="tpls2">${Object.entries(TPL).map(([k,T])=>sw(k,T)).join('')}</div></section>
+      </div></div>
+      ${orow('view')}<div class="osh" data-osh="view"${OPN==='view'?'':' hidden'}><div class="osh-h"><b>${esc(ROWS().find(r=>r[0]==='view')[2])}</b><button type="button" class="btn sm" data-ocl>${esc(TF.L5('Gati','Fertig','Done'))}</button></div><div class="osh-b">
+      <section><h4>${esc(t('po_layout'))}</h4><div class="lays">${Object.entries(LAY).map(([k,v])=>`<button class="lay${O.lay===k?' on':''}" data-lay="${k}"><svg class="ico" viewBox="0 0 24 24">${layIco[k]}</svg><span>${esc(L(v))}</span></button>`).join('')}</div></section>
       ${O.lay==='ring'?`<section class="ringsec"><h4>${esc(TF.L5('Rrethi','Kreis','Circle','Cercle','Cerchio'))}</h4><span class="muted" style="font-size:13.5px">${esc(t('f_tpl'))}</span>
         <div class="seg wrap" style="margin:6px 0 12px">${TF.SUNT.map(k=>`<button data-rt="${k}" class="${(O.ringTpl||'sonnenrad')===k?'on':''}" aria-pressed="${(O.ringTpl||'sonnenrad')===k}">${esc(t('st_'+k))}</button>`).join('')}</div>
         <label class="f"><span>${esc(t('f_col'))}</span><select id="po_col">${[['br',t('f_colBr')],['gen',t('f_colGen')]].map(([k,l])=>`<option value="${k}"${(O.colorBy||'br')===k?' selected':''}>${esc(l)}</option>`).join('')}</select></label></section>`:''}
-      <section><h4>${esc(t('po_style'))}</h4><div class="tpls2">${Object.entries(TPL).map(([k,T])=>sw(k,T)).join('')}</div></section>
-      <section><h4>${esc(t('po_layout'))}</h4><div class="lays">${Object.entries(LAY).map(([k,v])=>`<button class="lay${O.lay===k?' on':''}" data-lay="${k}"><svg class="ico" viewBox="0 0 24 24">${layIco[k]}</svg><span>${esc(L(v))}</span></button>`).join('')}</div></section>
+      </div></div>
+      ${orow('size')}<div class="osh" data-osh="size"${OPN==='size'?'':' hidden'}><div class="osh-h"><b>${esc(ROWS().find(r=>r[0]==='size')[2])}</b><button type="button" class="btn sm" data-ocl>${esc(TF.L5('Gati','Fertig','Done'))}</button></div><div class="osh-b">
+      <section><h4>${esc(t('po_format'))}</h4><div class="fmts">${Object.entries(FMT).map(([k,f])=>`<button class="fmt${O.fmt===k?' on':''}" data-fmt="${k}"><i style="aspect-ratio:${f.w?f.w+'/'+f.h:'1/1'};${f.w?'':'border-style:dashed'}"></i><span>${esc(L(f))}</span></button>`).join('')}</div></section>
+      </div></div>
+      ${orow('text')}<div class="osh" data-osh="text"${OPN==='text'?'':' hidden'}><div class="osh-h"><b>${esc(ROWS().find(r=>r[0]==='text')[2])}</b><button type="button" class="btn sm" data-ocl>${esc(TF.L5('Gati','Fertig','Done'))}</button></div><div class="osh-b">
       <section><h4>${esc(t('po_names'))}</h4><div class="seg scroll">${[['first','po_first'],['full','po_full']].map(([k,l])=>`<button data-names="${k}" class="${O.names===k?'on':''}">${esc(t(l))}</button>`).join('')}</div>
         <div class="cks">${[['spouses','po_spouses'],['years','po_years'],['nick','po_nick'],['unnamed','po_unnamed'],['vert','po_vert'],['photos','po_photos'],['showDate','po_date']].map(([k,l])=>`<label class="ck"><input type="checkbox" data-ck="${k}"${O[k]?' checked':''}>${esc(t(l))}</label>`).join('')}</div>
         <div class="g2" style="margin-top:6px"><label class="f"><span>${esc(t('po_node'))}</span><select id="po_node">${[['box','po_box'],['pill','po_pill'],['text','po_txtonly']].map(([k,l])=>`<option value="${k}"${O.node===k?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label>
         <label class="f"><span>${esc(t('po_edge'))}</span><select id="po_edge">${[['auto','po_auto'],['curve','po_curve'],['elbow','po_elbow']].map(([k,l])=>`<option value="${k}"${O.edge===k?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label></div></section>
-      <section><h4>${esc(t('po_format'))}</h4><div class="fmts">${Object.entries(FMT).map(([k,f])=>`<button class="fmt${O.fmt===k?' on':''}" data-fmt="${k}"><i style="aspect-ratio:${f.w?f.w+'/'+f.h:'1/1'};${f.w?'':'border-style:dashed'}"></i><span>${esc(L(f))}</span></button>`).join('')}</div></section>
       <section><h4>${esc(t('po_texts'))}</h4><dl class="ptx">${[['ttl','po_ttl'],['sub','po_sub'],['foot','po_foot']].map(([k,l])=>`<dt>${esc(t(l))}</dt><dd data-ptx="${k}">…</dd>`).join('')}</dl></section>
       <section><h4>${esc(t('po_photo'))}</h4><p class="muted" style="font-size:14px;margin-bottom:10px">${esc(t('po_photoT'))}</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="btn line sm" style="cursor:pointer">${ico('camera')}${esc(famPhoto?t('po_photo2'):t('po_photo1'))}<input type="file" accept="image/*" id="po_ph" hidden></label>
         ${famPhoto&&O.photoPos==='head'?`<button class="btn line sm" id="po_crop">${ico('camera')}${esc(TF.L5('Pjesa e fotos','Ausschnitt','Crop','Cadrage','Ritaglio'))}</button>`:''}${famPhoto?`<div class="seg">${[['head','po_head'],['bg','po_bg'],['none','po_none']].map(([k,l])=>`<button data-pp="${k}" class="${O.photoPos===k?'on':''}">${esc(t(l))}</button>`).join('')}</div>`:''}</div></section>
+      </div></div>
     </div>
   </div>`;
 }
@@ -492,7 +511,8 @@ function preview(){clearTimeout(pvT);stVis();markPre();pvT=setTimeout(()=>{const
   /* kleine Vorschau oben auf dem Handy, solange das grosse Bild nicht zu sehen ist */
   const mini=$('#pvmini');if(mini){mini.innerHTML=box.innerHTML.replace(/\bid="([^"]+)"/g,'id="mv_$1"').replace(/url\(#([^)]+)\)/g,'url(#mv_$1)').replace(/href="#([^"]+)"/g,'href="#mv_$1"');mini.style.aspectRatio=b.W+'/'+b.H}
   const digital=['sq','st','wd'].includes(O.fmt);const small=!digital&&b.pt<4.5;
-  {const pb=$('[data-ex="pdfp"]');if(pb)pb.hidden=!/^a\d/.test(O.fmt)}
+  {const pb=$('[data-ex="pdfp"]');if(pb)pb.hidden=!/^a\d/.test(O.fmt);rowsPaint();
+    /* mehrere Seiten: alle Seiten zuerst, bei Bildern steht «nur Seite 1» */const mp=(b.pages||1)>1;document.querySelectorAll('[data-ex]').forEach(e=>{const k=e.dataset.ex,l=e.querySelector('[data-exl]');if(!l)return;if(!e._l)e._l=l.textContent;l.textContent=mp&&k==='pdf'?`PDF · ${TF.L5(`të ${b.pages} faqet`,`alle ${b.pages} Seiten`,`all ${b.pages} pages`)}`:mp&&(k==='png'||k==='jpg')?e._l+' · '+TF.L5(`vetëm faqja ${PG+1}`,`nur Seite ${PG+1}`,`only page ${PG+1}`):e._l;if(k==='svg')e.hidden=mp;e.classList.toggle('fst',k==='pdf')})}
   /* Lesbarkeit beim Drucken: ab 7 pt gut, ab 5 pt knapp, darunter zu klein */
   const rd=$('#pvread'),bg=$('#pvbig');if(rd){const lv=digital?'':b.pt>=7?'ok':b.pt>=5?'mid':'bad';rd.hidden=!lv;rd.className='pvread '+lv;
     rd.textContent=lv==='ok'?TF.L5('Emrat lexohen mirë','Gut lesbar','Easy to read','Bien lisible','Ben leggibile'):lv==='mid'?TF.L5('Emrat lexohen me vështirësi','Knapp lesbar','Barely readable','Tout juste lisible','Appena leggibile'):TF.L5('Emrat janë shumë të vegjël','Zu klein','Too small','Trop petit','Troppo piccolo');
@@ -508,12 +528,17 @@ TF.RV.posteri_after=v=>{
   {const mini=v.querySelector('#pvmini'),pv=v.querySelector('.studio .pv');if(mini&&pv&&'IntersectionObserver' in window){
     const io=new IntersectionObserver(es=>{const e=es[0];mini.hidden=!(innerWidth<1000&&!e.isIntersecting&&e.boundingClientRect.top<0)},{threshold:0.02});io.observe(pv.querySelector('#pvbox')||pv);
     mini.onclick=()=>pv.scrollIntoView({behavior:'smooth',block:'start'})}}
-  const re=()=>{save();const y=scrollY;TF.renderView(false);scrollTo(0,y)};
+  /* Auswahl öffnen: am Handy als Blatt von unten, am PC unter der Zeile */
+  let layS=null;const mob=()=>innerWidth<1000;const shut=back=>{OPN='';v.querySelectorAll('.osh').forEach(o=>o.hidden=true);v.querySelectorAll('.orow').forEach(o=>{o.classList.remove('on');o.setAttribute('aria-expanded','false')});document.documentElement.classList.remove('osh-on');if(window.TF_oLay){const f=window.TF_oLay;window.TF_oLay=null;if(back!==true)f()}};
+  const open=(k,quiet)=>{OPN=k;v.querySelectorAll('.osh').forEach(o=>o.hidden=o.dataset.osh!==k);v.querySelectorAll('.orow').forEach(o=>{const on=o.dataset.orow===k;o.classList.toggle('on',on);o.setAttribute('aria-expanded',on)});if(mob()){document.documentElement.classList.add('osh-on');if(!window.TF_oLay&&TF.layerOpen)window.TF_oLay=TF.layerOpen('osh',()=>{shut(true);return true});{const go=()=>{const pv=document.querySelector('.studio .pv');if(pv&&OPN===k){const h=document.querySelector('header.top');scrollTo({top:Math.max(0,pv.getBoundingClientRect().top+scrollY-(h?h.offsetHeight:0)-8),behavior:TF.RM||quiet?'auto':'smooth'})}};if(quiet)setTimeout(go,100);else go()}}else document.documentElement.classList.remove('osh-on');markPre()};
+  v.querySelectorAll('[data-orow]').forEach(b=>b.onclick=()=>OPN===b.dataset.orow?shut():open(b.dataset.orow));v.querySelectorAll('[data-ocl]').forEach(b=>b.onclick=()=>shut());if(OPN)open(OPN,true);else document.documentElement.classList.remove('osh-on');
+  v.querySelector('#pv_dl')?.addEventListener('click',e=>{const x=v.querySelector('#pv_dlx');x.hidden=!x.hidden;e.currentTarget.setAttribute('aria-expanded',!x.hidden);if(!x.hidden)setTimeout(()=>x.scrollIntoView({block:'nearest',behavior:TF.RM?'auto':'smooth'}),40)});
+  const re=()=>{const sc=(v.querySelector('.osh:not([hidden]) .osh-b')||{}).scrollTop||0;setTimeout(()=>{const n=document.querySelector('.osh:not([hidden]) .osh-b');if(n)n.scrollTop=sc},0);save();const y=scrollY;TF.renderView(false);scrollTo(0,y)};
   v.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=PRESETS.find(x=>x.k===b.dataset.pre);const sl=b.parentNode.scrollLeft;PG=0;Object.assign(O,p.o);re();const r2=document.querySelector('.prs');if(r2)r2.scrollLeft=sl;markPre();TF.toast(L(p))});
   v.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{O.tpl=b.dataset.tpl;O.lay=O.lay==='ring'?'ring':TPL[O.tpl].lay;if(O.lay==='v'||O.lay==='u')O.vert=true;v.querySelectorAll('[data-tpl]').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('[data-lay]').forEach(x=>x.classList.toggle('on',x.dataset.lay===O.lay));save();preview()});
   v.querySelectorAll('[data-lay]').forEach(b=>b.onclick=()=>{const was=O.lay;O.lay=b.dataset.lay;if((was==='ring')!==(O.lay==='ring')){re();return}v.querySelectorAll('[data-lay]').forEach(x=>x.classList.toggle('on',x===b));save();preview()});
   v.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{O.fmt=b.dataset.fmt;v.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x===b));save();preview()});
-  v.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.st.split(':');O.scope=k;if(id)O.from=id;if(k==='line'&&O.lay==='ring'){O.lay=(TPL[O.tpl]||{}).lay&&TPL[O.tpl].lay!=='ring'?TPL[O.tpl].lay:'crown'}re()});
+  v.querySelectorAll('[data-st]').forEach(b=>b.onclick=()=>{const [k,id]=b.dataset.st.split(':');O.scope=k;if(id)O.from=id;re()});
   stVis(v);
   v.querySelectorAll('[data-names]').forEach(b=>b.onclick=()=>{O.names=b.dataset.names;v.querySelectorAll('[data-names]').forEach(x=>x.classList.toggle('on',x===b));save();preview()});
   v.querySelectorAll('[data-pp]').forEach(b=>b.onclick=()=>{O.photoPos=b.dataset.pp;v.querySelectorAll('[data-pp]').forEach(x=>x.classList.toggle('on',x===b));save();preview()});

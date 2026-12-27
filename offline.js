@@ -16,7 +16,7 @@ function estYear(p){if(p.by)return +p.by;if(p.bd)return +p.bd.slice(0,4);let c=p
 /* Kind unter 18: genau, wenn das ganze Datum bekannt ist; sonst erst sichtbar, wenn die Person sicher 18 ist */
 const exactAge=bd=>{const n=new Date();let a=n.getFullYear()-(+bd.slice(0,4));const md=String(n.getMonth()+1).padStart(2,'0')+'-'+String(n.getDate()).padStart(2,'0');if(md<bd.slice(5))a--;return a};
 /* ohne jeden Jahrgang (auch nicht bei den Vorfahren): ab Generation 7 wie ein Kind behandeln, bis der Jahrgang eingetragen ist */
-const isKid=p=>{if(!TF.alive(p))return false;if(p.bd&&/^\d{4}-\d{2}-\d{2}$/.test(p.bd))return exactAge(p.bd)<18;if(!p.by&&!p.bd&&(((p.um||0)+(p.uf||0))>0||p.sp||p.spId||p.cs==='martuar'||String(p.vm||'').trim()||(TF.kidsOf&&TF.kidsOf(p.id).length)))return false;const y=estYear(p);if(!y){const g=(TF.D&&TF.D.gen&&TF.D.gen.get(p.id))||0;return g>=7}return y>=YR-18};
+const isKid=p=>{if(!TF.alive(p))return false;if(p.bd&&/^\d{4}-\d{2}-\d{2}$/.test(p.bd))return exactAge(p.bd)<18;if(!p.by&&!p.bd&&(((p.um||0)+(p.uf||0))>0||p.sp||p.spId||p.cs==='martuar'||String(p.vm||'').trim()||(TF.kidsOf&&TF.kidsOf(p.id).length)))return false;const y=estYear(p);if(!y){const g=(TF.relG&&TF.relG(p))||(TF.D&&TF.D.gen&&TF.D.gen.get(p.id))||0;return g>=7}return y>=YR-18};
 TF.isKidPub=isKid;
 const KEEP=['id','p','g','o','ln','sib','um','uf','nok','unk','c'];
 const yearOnly=t=>String(t||'').replace(/(më\s+)?\b\d{1,2}\s*[.\/]\s*\d{1,2}\s*[.\/]\s*(\d{4})\b/g,(m,me,y)=>me?'në vitin '+y:y);
@@ -90,7 +90,8 @@ window.TF_buildOffline=buildOffline;
 TF.withShare=async fn=>{const save=S.P;const fd=familyData(false);const m=new Map(fd.persons.map(p=>[p.id,p.hid?{...p,n:TF.kidW(p)}:p]));S.P=m;TF.derive();
   try{return await fn()}finally{if(S.P===m){S.P=save;TF.derive()}}};
 /* Download in der Haupt-App: zwei Wege, damit nicht aus Versehen die Datei mit allen Namen weitergegeben wird */
-TF.shareChoice=(onShare,onPriv)=>{if(!S.canWrite||window.TF_OFFLINE){onPriv();return}
+TF.askShare=()=>!window.TF_OFFLINE&&!window.TF_CHECK&&(S.canWrite||window.TF_dlMode==='limited');
+TF.shareChoice=(onShare,onPriv)=>{if(!TF.askShare()){onPriv();return}
   TF.dialog({title:TF.L5('Për kë është skedari?','Für wen ist die Datei?','Who is the file for?','Pour qui est le fichier ?','Per chi è il file?'),stack:true,
     body:`<div class="pick"><button data-sh="1" style="min-height:64px">${ico('dergo')}<span><b>${esc(TF.L5('Për ta dërguar','Zum Weitergeben','To share','Pour partager','Da condividere'))}</b><small>${esc(TF.L5('Fëmijët pa emër, te të gjallët vetëm viti i lindjes','Kinder ohne Namen, bei Lebenden nur der Jahrgang','Children without names, only the birth year for the living','Enfants sans nom, seulement l’année pour les vivants','Bambini senza nome, per i vivi solo l’anno'))}</small></span></button>
       <button data-sh="0" style="min-height:64px">${ico('user')}<span><b>${esc(TF.L5('Vetëm për mua','Nur für mich','Only for me','Seulement pour moi','Solo per me'))}</b><small>${esc(TF.L5('Me të gjithë emrat dhe datat · emri i skedarit me «PRIVAT»','Mit allen Namen und Daten · Dateiname mit «PRIVAT»','With all names and dates · file name with «PRIVAT»','Avec tous les noms et dates · nom de fichier avec « PRIVAT »','Con tutti i nomi e le date · nome del file con «PRIVAT»'))}</small></span></button></div>`,
