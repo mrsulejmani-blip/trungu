@@ -524,7 +524,7 @@ TF.RV.plotesimi_after=v=>{
 function qStart(h){const rk=x=>(x.idk?2:0)+(QZ.sess.has(x.key)?1:0);const list=qBuild().filter(x=>qIn(x,QZ.f)&&qBr(x.pid)===h).map((x,i)=>[x,i]).sort((a,b)=>rk(a[0])-rk(b[0])||a[1]-b[1]).map(x=>x[0]);if(!list.length){TF.toast(t('d_done'));return}
   QZ.run={h,list,i:0,undo:[],dec:0,txt:0,n:0,left:[]};qOpen()}
 function qOpen(){const R=QZ.run;if(!R)return;
-  const w=TF.dialog({title:R.chk&&P(R.chk)?TF.fullName(P(R.chk)):qBrName(R.h),body:'<div class="qc"></div>',onClose:()=>{const ck=QZ.run&&QZ.run.chk;QZ.run=null;if(S.view==='plotesimi')TF.renderView(false);if(ck&&S.open&&TF.refresh)TF.refresh()}});
+  const w=TF.dialog({title:R.chk&&P(R.chk)?TF.fullName(P(R.chk)):qBrName(R.h),body:'<div class="qc"></div>',step:()=>{const R=QZ.run;if(!R)return false;if(R.dec){R.dec=0;qDraw();return true}if(R.txt){R.txt=0;qDraw();return true}let j=R.i-1;while(j>=0&&!P(R.list[j].pid))j--;if(j<0)return false;R.i=j;qDraw();return true},onClose:()=>{const ck=QZ.run&&QZ.run.chk;QZ.run=null;if(S.view==='plotesimi')TF.renderView(false);if(ck&&S.open&&TF.refresh)TF.refresh()}});
   const box=document.querySelector('.dlg .qc');if(!box)return;const dlg=box.closest('.dlg');R.box=box;
   box.addEventListener('click',e=>qClick(e));
   const key=e=>{if(!dlg.isConnected){document.removeEventListener('keydown',key);return}if(e.target.closest&&e.target.closest('input,textarea')){if(e.key==='Enter'){e.preventDefault();box.querySelector('[data-qsave]')?.click()}return}

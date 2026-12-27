@@ -1076,3 +1076,13 @@ button.hbl{width:100%;border:0;background:none;color:inherit;font:inherit;text-a
 @media(min-width:900px){.udw.wide .udw-g{flex-direction:column;gap:0;padding:0 12px}.udw.wide .udw-m{flex:1}.udw.wide .udw-r{flex:none;display:block}.udw.wide .udw-cap{text-align:center;font:500 22px/1.3 var(--fd,Georgia),serif;min-height:2.4em;padding:8px 16px 2px;place-content:center}.udw.wide .udw-k{display:block}.udw.wide .udw-chs:not([hidden]){position:absolute;left:auto;right:24px;bottom:10px;width:min(380px,40vw);max-height:80%;background:#0B1626;border:1px solid rgba(217,180,95,.45);padding:6px}.udw.wide .udw-chs[hidden]{display:none}}
 @media(min-width:1000px){#tw .hint{left:auto;right:92px;transform:none}}
 #tfLogin .q-chg{display:inline;width:auto;padding:10px 4px;margin:0;min-height:44px}
+/* Zurück-Taste: überall oben links */
+#backbtn{flex:none;width:44px;height:44px;background:var(--red-soft);color:var(--red);border-radius:50%}#backbtn[hidden]{display:none}#backbtn svg,.dbk svg,#sheetBack svg{stroke-width:2.4}
+.dlg .dh{gap:6px}.dlg .dh h3{flex:1;min-width:0}.dlg .dbk{flex:none;margin-left:-10px}
+@media(max-width:440px){html[data-bk] .top .wm{font-size:16px}}
+@media(max-width:360px){html[data-bk] .top .wm{display:none}html[data-bk] .top .acts{margin-left:auto}}
+/* Zurück-Taste: überall oben links */
+#backbtn{flex:none;width:44px;height:44px;background:var(--red-soft);color:var(--red);border-radius:50%}#backbtn[hidden]{display:none}#backbtn svg,.dbk svg,#sheetBack svg{stroke-width:2.4}
+.dlg .dh{gap:6px}.dlg .dh h3{flex:1;min-width:0}.dlg .dbk{flex:none;margin-left:-10px}
+@media(max-width:440px){html[data-bk] .top .wm{font-size:16px}}
+@media(max-width:360px){html[data-bk] .top .wm{display:none}html[data-bk] .top .acts{margin-left:auto}}
