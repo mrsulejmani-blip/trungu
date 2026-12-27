@@ -163,4 +163,9 @@ window.TF_TR={
 "Mutter: ":"Anne: ",
 "Tochter von *":"* kızı",
 "Sohn von *":"* oğlu",
+// Rangliste
+"Rangliste":"Sıralama","Danke fürs Mithelfen!":"Yardımınız için teşekkürler!",
+"Zusammen # Antworten von # Personen":"Toplam # cevap, # kişiden","Zusammen # Antworten von # Person":"Toplam # cevap, # kişiden","Zusammen # Antwort von # Person":"Toplam # cevap, # kişiden",
+"Antwort":"cevap","Antworten":"cevap","Du":"Sen","Ganze Rangliste ansehen":"Tüm sıralamayı gör","Weniger zeigen":"Daha az göster",
+"Jede beantwortete Frage und jede Ergänzung zählt. «Weiss nicht» zählt nicht.":"Cevaplanan her soru ve her ekleme sayılır. «Bilmiyorum» sayılmaz.",
 };

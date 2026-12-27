@@ -1086,3 +1086,29 @@ button.hbl{width:100%;border:0;background:none;color:inherit;font:inherit;text-a
 .dlg .dh{gap:6px}.dlg .dh h3{flex:1;min-width:0}.dlg .dbk{flex:none;margin-left:-10px}
 @media(max-width:440px){html[data-bk] .top .wm{font-size:16px}}
 @media(max-width:360px){html[data-bk] .top .wm{display:none}html[data-bk] .top .acts{margin-left:auto}}
+/* Rangliste (Dankeschön) auf Fragen-Link und Prüf-Link */
+.rl{--rk:var(--red);--ri:var(--ink);--rm:var(--muted);--rn:var(--line);--rb:var(--bg);--rg:var(--gold-soft);text-align:center;color:var(--ri);background:var(--bg);border:1px solid var(--line);border-radius:22px;padding:18px;margin:16px 0}
+#tfLogin .rl{--rk:#7a1424;--ri:#2a1a12;--rm:#6b5646;--rn:#e2d4bd;--rb:#fffaf0;--rg:#f2e7cd;background:none;border:0;border-radius:0;padding:0;margin:22px 0 0;font-family:Inter,system-ui,sans-serif}
+.rl-band{display:block;width:100%;height:10px;margin:0 0 14px}
+.rl h2{font:700 27px/1.1 "Cormorant Garamond",Georgia,serif;margin:0;color:var(--rk)}
+.rl .rl-sum{margin:6px 0 0;font-size:14.5px;line-height:1.45;color:var(--rm)}.rl .rl-sum b{color:var(--ri)}
+.rl ol{list-style:none;margin:0;padding:0}
+.rl .rl-pod{display:flex;gap:8px;align-items:flex-end;justify-content:center;margin-top:18px}
+.rl-c{flex:1 1 0;min-width:0;max-width:170px}.rl-c.p1{--m:#d2a03a}.rl-c.p2{--m:#a8a8a6}.rl-c.p3{--m:#b8763f}
+.rl-av{width:54px;height:54px;margin:0 auto;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:18px;background:var(--rb);border:3px solid var(--m)}.p1 .rl-av{width:68px;height:68px;font-size:22px}
+.rl-c>b{display:block;font-size:15px;margin-top:7px;line-height:1.2;overflow-wrap:anywhere}.rl-c>small{display:block;font-size:13px;line-height:1.3;color:var(--rm);margin-bottom:8px;overflow-wrap:anywhere}
+.rl em{font:700 13px Inter,system-ui,sans-serif;background:#7a1424;color:#fff;border-radius:99px;padding:3px 9px}.rl-c>em{display:inline-block;margin:0 0 8px}.rl-l em{margin-left:6px}
+.rl-st{border-radius:12px 12px 0 0;background:#7a1424;color:#fff;display:flex;flex-direction:column;justify-content:center;border-top:5px solid var(--m);height:70px;transform-origin:bottom;animation:rlup .6s ease-out both}.p2 .rl-st{height:86px}.p1 .rl-st{height:112px}
+.rl-st i{font:700 25px/1.1 Inter,system-ui,sans-serif}.p1 .rl-st i{font-size:34px}.rl-st span{font-size:13px;margin-top:3px;color:#f6e3d2}
+@keyframes rlup{from{transform:scaleY(.2);opacity:0}}
+.rl .rl-l{text-align:left;border-top:2px solid #7a1424}
+.rl-l li{display:flex;align-items:center;gap:12px;min-height:48px;padding:6px 10px;border-bottom:1px solid var(--rn);font-size:16px}
+.rl-l .n{min-width:24px;font-weight:700;color:var(--rk);text-align:center}.rl-l .w{flex:1;min-width:0;font-weight:600;overflow-wrap:anywhere}.rl-l .c{font-weight:700}
+.rl-l .me{background:var(--rg);border-radius:12px;border-bottom-color:transparent;box-shadow:inset 0 0 0 2px var(--gold)}
+.rl .rl-foot{font-size:13px;color:var(--rm);margin:12px 0 0;line-height:1.45}
+.rl .rl-btn{width:100%;min-height:48px;margin-top:12px;border-radius:14px;border:1.5px solid var(--rk);background:transparent;color:var(--rk);font:700 15.5px Inter,system-ui,sans-serif;cursor:pointer}
+.rl-up{display:flex;align-items:center;gap:16px;text-align:left;background:#7a1424;color:#fff;border-radius:18px;padding:14px 18px;margin:0 0 16px}
+.rl-up i{font:700 38px/1 Inter,system-ui,sans-serif;color:#f0cf86}.rl-up b{display:block;font-size:17px}.rl-up span{font-size:14px;color:#f6e3d2;line-height:1.4}
+.rka-l{list-style:none;margin:8px 0 0;padding:0}.rka-l li{padding:12px 0;border-top:1px solid var(--line)}.rka-n{display:flex;justify-content:space-between;gap:12px;font-size:16px}.rka-n span{font-weight:700}.rka-l li.hid .rka-n{opacity:.55;text-decoration:line-through}
+.rka-al{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.rka-al button{min-height:44px;padding:6px 14px;border-radius:99px;background:var(--soft);color:var(--ink);border:1px solid var(--line);font:600 14px Inter,system-ui,sans-serif;cursor:pointer}
+.rka-p{display:grid;gap:8px;margin-top:12px}.rka-p .btn{justify-content:space-between;min-height:48px;width:100%}
