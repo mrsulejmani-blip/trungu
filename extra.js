@@ -381,9 +381,12 @@ const QTX={
  dy:['Në cilin vit ka ndërruar jetë?','In welchem Jahr ist diese Person gestorben?','In which year did this person pass away?','En quelle année cette personne est-elle décédée ?','In che anno è morta questa persona?'],
  kids:['A ka fëmijë?','Hat diese Person Kinder?','Does this person have children?','Cette personne a-t-elle des enfants ?','Questa persona ha figli?'],
  kn:['Si quhen fëmijët që ende s’kanë emër?','Wie heissen die Kinder, die noch keinen Namen haben?','What are the names of the children who have no name yet?','Comment s’appellent les enfants qui n’ont pas encore de nom ?','Come si chiamano i figli che non hanno ancora un nome?'],
- spF:['Si quhet bashkëshorti i saj?','Wie heisst ihr Ehemann?','What is her husband’s name?','Comment s’appelle son mari ?','Come si chiama suo marito?'],
- spM:['Si quhet bashkëshortja e tij?','Wie heisst seine Ehefrau?','What is his wife’s name?','Comment s’appelle sa femme ?','Come si chiama sua moglie?'],
- sp:['Si quhet bashkëshorti ose bashkëshortja?','Wie heisst der Ehepartner oder die Ehepartnerin?','What is the name of the husband or wife?','Comment s’appelle le conjoint ?','Come si chiama il coniuge?'],
+ spF:['Si quhet bashkëshorti i saj? Emri dhe mbiemri','Wie heisst ihr Ehemann? Vorname und Nachname','What is her husband’s name? First name and surname','Comment s’appelle son mari ? Prénom et nom','Come si chiama suo marito? Nome e cognome'],
+ spM:['Si quhet bashkëshortja e tij? Emri dhe mbiemri','Wie heisst seine Ehefrau? Vorname und Nachname','What is his wife’s name? First name and surname','Comment s’appelle sa femme ? Prénom et nom','Come si chiama sua moglie? Nome e cognome'],
+ sp:['Si quhet bashkëshorti ose bashkëshortja? Emri dhe mbiemri','Wie heisst der Ehepartner oder die Ehepartnerin? Vorname und Nachname','What is the name of the husband or wife? First name and surname','Comment s’appelle le conjoint ? Prénom et nom','Come si chiama il coniuge? Nome e cognome'],
+ splF:['Cili është mbiemri i bashkëshortit të saj, {0}?','Wie heisst ihr Ehemann {0} mit Nachnamen?','What is the surname of her husband {0}?','Quel est le nom de famille de son mari {0} ?','Qual è il cognome di suo marito {0}?'],
+ splM:['Cili është mbiemri i bashkëshortes së tij, {0}?','Wie heisst seine Ehefrau {0} mit Nachnamen?','What is the surname of his wife {0}?','Quel est le nom de famille de sa femme {0} ?','Qual è il cognome di sua moglie {0}?'],
+ vm:['Në cilin vend është martuar? (fshati ose qyteti)','Wohin hat sie geheiratet? (Dorf oder Stadt)','Which place did she marry into? (village or town)','Dans quel lieu s’est-elle mariée ? (village ou ville)','In quale luogo si è sposata? (paese o città)'],
  cs:['I/e martuar apo beqar/e?','Verheiratet oder ledig?','Married or single?','Marié(e) ou célibataire ?','Sposato/a o celibe/nubile?'],
  pl:['Ku ka lindur?','Wo ist diese Person geboren?','Where was this person born?','Où cette personne est-elle née ?','Dove è nata questa persona?'],
  res:['Ku jeton sot?','Wo wohnt diese Person heute?','Where does this person live today?','Où vit cette personne aujourd’hui ?','Dove vive oggi questa persona?'],
@@ -395,9 +398,10 @@ const QOP={m:['Mashkull','Männlich','Male','Homme','Maschio'],f:['Femër','Weib
  spx:['Askush s’e di','Weiss niemand','Nobody knows','Personne ne sait','Nessuno lo sa'],
  unk:['Viti nuk dihet','Jahr unbekannt','Year unknown','Année inconnue','Anno sconosciuto'],other:['Tjetër…','Anderes…','Other…','Autre…','Altro…'],
  fa:['Babai: {0}','Vater: {0}','Father: {0}','Père : {0}','Padre: {0}'],mo:['Nëna: {0}','Mutter: {0}','Mother: {0}','Mère : {0}','Madre: {0}']};
-const QCAT={g:'fam',alive:'years',by:'years',dy:'years',kids:'fam',kn:'fam',sp:'fam',cs:'fam',pl:'places',res:'places',job:'job'};
-const QMAIN=new Set(['g','alive','by','dy','kids','kn','sp','cs']);const QEZ=new Set(['alive','cs','g']);const QFS=['easy','main','years','fam','places','job','all','idk'];
-const QFL={easy:['Të lehta','Einfache','Easy','Faciles','Facili'],idk:['Nuk e di','Weiss nicht','Don’t know','Je ne sais pas','Non lo so'],main:['Kryesore','Wichtigste','Main','Principales','Principali'],years:['Vitet','Jahre','Years','Années','Anni'],fam:['Familja','Familie','Family','Famille','Famiglia'],places:['Vendet','Orte','Places','Lieux','Luoghi'],job:['Puna','Beruf','Job','Métier','Lavoro'],all:['Të gjitha','Alle','All','Toutes','Tutte']};
+const QCAT={g:'fam',alive:'years',by:'years',dy:'years',kids:'fam',kn:'fam',cs:'fam',sp:'fam',spl:'fam',vm:'places',res:'places',pl:'places',job:'job'};
+/* eigene Knöpfe: Heirat (mit wem), Heiratsort, Wohnort, Geburtsort */const QONE={wed:['cs','sp','spl'],vm:['vm'],res:['res'],pl:['pl']};
+const QMAIN=new Set(['g','alive','by','dy','kids','kn','sp','spl','cs']);const QEZ=new Set(['alive','cs','g']);const QFS=['easy','main','wed','vm','res','pl','fam','years','places','job','all','idk'];
+const QFL={wed:['Martesa: me kë?','Verheiratet: mit wem?','Married to whom?','Mariage : avec qui ?','Matrimonio: con chi?'],vm:['Vendi i martesës','Heiratsort','Place of marriage','Lieu du mariage','Luogo del matrimonio'],res:['Vendbanimi','Wohnort','Lives in','Domicile','Residenza'],pl:['Vendlindja','Geburtsort','Place of birth','Lieu de naissance','Luogo di nascita'],easy:['Të lehta','Einfache','Easy','Faciles','Facili'],idk:['Nuk e di','Weiss nicht','Don’t know','Je ne sais pas','Non lo so'],main:['Kryesore','Wichtigste','Main','Principales','Principali'],years:['Vitet','Jahre','Years','Années','Anni'],fam:['Familja','Familie','Family','Famille','Famiglia'],places:['Të gjitha vendet','Alle Orte','All places','Tous les lieux','Tutti i luoghi'],job:['Puna','Beruf','Job','Métier','Lavoro'],all:['Të gjitha','Alle','All','Toutes','Tutte']};
 const QZ={sess:new Set(),f:TF.LS.get('qzF','main'),run:null};
 const QY=new Date().getFullYear();const qAge=p=>{const y=+(p.by||String(p.bd||'').slice(0,4))||0;return y?QY-y:null};
 const qSkip=()=>{const o=TF.LS.get('qSkip',{})||{};const now=Date.now();let ch=false;for(const k of Object.keys(o))if(!(o[k]>now)){delete o[k];ch=true}if(ch)TF.LS.set('qSkip',o);return o};
@@ -422,6 +426,8 @@ function qBuild(){const d=D();const idk=qSkip(),far=Date.now()+400*864e5;const s
     if(!al&&!p.dy&&!p.dd&&!p.dyx)add('dy');
     /* verheiratet weiss man schon, wenn Ehepartner, Heiratsort oder Kinder da sind */const wed=!!(p.sp||p.spId||p.vm||(p.um||0)+(p.uf||0)||TF.kidsOf(p.id).length);
     if(!dk&&!minor){if((p.um||0)+(p.uf||0))add('kn');else if(p.unk)add('kids');if(sp.has(p.id))add('sp');else if(al&&adult&&!p.cs&&!wed)add('cs');else if(!p.cs&&!p.sp&&!p.spId&&!p.spx&&(p.vm||(p.um||0)+(p.uf||0)))add('sp')}
+    if(!dk&&!minor&&spOne(p))add('spl');
+    if(!dk&&!minor&&p.g==='f'&&!p.vm&&(wed||['martuar','ndare','ve'].includes(p.cs)))add('vm');
     if(!dk&&!p.pl)add('pl');
     if(al&&!minor&&!p.res)add('res');
     if(al&&adult&&!p.job)add('job');
@@ -431,36 +437,38 @@ function qBuild(){const d=D();const idk=qSkip(),far=Date.now()+400*864e5;const s
     if(al&&!dk&&!has.has('cs')&&!has.has('sp')&&maybe&&!p.cs&&!p.spx&&!wed)add('cs',1)}
   const gen=id=>d.gen.get(id)||0;const order=Object.keys(QCAT);
   return out.sort((a,b)=>(gen(a.pid)-gen(b.pid))||String((P(a.pid)||{}).n).localeCompare(String((P(b.pid)||{}).n))||a.pid.localeCompare(b.pid)||order.indexOf(a.k)-order.indexOf(b.k))}
-const qIn=(x,f)=>f==='easy'?QEZ.has(x.k):f==='idk'?!!x.idk:f==='all'||!x.ez&&((f==='main'?QMAIN.has(x.k):QCAT[x.k]===f));
+/* vom Ehepartner steht nur der Vorname da */const spOne=p=>{const s=String(p.sp||'').replace(/\(.*?\)|«.*?»/g,' ').trim();return !!s&&!p.spId&&!/\s/.test(s)&&!csWord(s)};
+const qIn=(x,f)=>QONE[f]?QONE[f].includes(x.k):f==='easy'?QEZ.has(x.k):f==='idk'?!!x.idk:f==='all'||!x.ez&&((f==='main'?QMAIN.has(x.k):QCAT[x.k]===f));
 const qScopeN=()=>{let n=0;for(const p of S.P.values())if(!p.hid&&qScope(p.id).ok)n++;return n};
 function qTop(f,n){const m=new Map();for(const p of S.P.values()){const v=String(p[f]||'').trim();if(!v||v.length>40)continue;const k=norm(v);const e=m.get(k)||{v,c:0};e.c++;m.set(k,e)}return [...m.values()].sort((a,b)=>b.c-a.c).slice(0,n).map(e=>e.v)}
 const qCnt=(lg,m,f)=>{const w=[[['djalë','djem'],['vajzë','vajza'],' pa emër'],[['Sohn','Söhne'],['Tochter','Töchter'],' ohne Namen'],[['son','sons'],['daughter','daughters'],' without a name'],[['fils','fils'],['fille','filles'],' sans nom'],[['figlio','figli'],['figlia','figlie'],' senza nome']][Math.max(0,QLG.indexOf(lg))];
   const pt=(n,x)=>n?n+' '+x[n===1?0:1]:'';return [pt(m||0,w[0]),pt(f||0,w[1])].filter(Boolean).join(', ')+w[2]};
-const qQ=(it,lg)=>{const p=P(it.pid)||{};return qL(lg,it.k==='sp'?(p.g==='f'?QTX.spF:p.g==='m'?QTX.spM:QTX.sp):QTX[it.k])};
+const qQ=(it,lg)=>{const p=P(it.pid)||{};if(it.k==='spl')return qL(lg,p.g==='f'?QTX.splF:QTX.splM).replace('{0}',String(p.sp||'').trim());return qL(lg,it.k==='sp'?(p.g==='f'?QTX.spF:p.g==='m'?QTX.spM:QTX.sp):QTX[it.k])};
 /* Antwort-Möglichkeiten: v = Kennwert, l = Text; ohne v zählt der Text */
 function qOpts(it,lg){const k=it.k;const o=(v,a,x)=>({v,l:qL(lg,a),...(x||{})});
   if(k==='g')return [o('m',QOP.m),o('f',QOP.f)];
   if(k==='alive')return [o('y',QOP.y),o('d',QOP.d)];
   if(k==='kids')return [o('y',QOP.ky,{then:1}),o('n',QOP.kn)];
-  if(k==='cs')return ['martuar','beqar','ndare','ve'].map(v=>o(v,QOP[v]));
+  if(k==='cs')return ['martuar','beqar','ndare','ve'].map(v=>o(v,QOP[v],v==='martuar'?{then:1}:null));
   if(k==='sp')return [o('beqar',QOP.beqar),o('spx',QOP.spx)];
   if(k==='dy')return [o('unk',QOP.unk)];
-  if(k==='pl'||k==='res'||k==='job'){const sn=new Set();return qTop(k,k==='job'?14:12).map(v=>({v:'',r:v,l:TF.inLang(lg||TF.lang,()=>k==='job'?TF.trText(v):TF.place(v))})).filter(o=>{const n=norm(o.l);if(sn.has(n))return false;sn.add(n);return true}).slice(0,k==='job'?8:7)}
+  if(k==='pl'||k==='res'||k==='vm'||k==='job'){const sn=new Set();return qTop(k,k==='job'?14:12).map(v=>({v:'',r:v,l:TF.inLang(lg||TF.lang,()=>k==='job'?TF.trText(v):TF.place(v))})).filter(o=>{const n=norm(o.l);if(sn.has(n))return false;sn.add(n);return true}).slice(0,k==='job'?8:7)}
   return []}
-const qKind=k=>k==='by'||k==='dy'?'year':k==='kn'||k==='sp'?'text':'pick';
+const qKind=k=>k==='by'||k==='dy'?'year':k==='kn'||k==='sp'||k==='spl'?'text':'pick';
 function qRange(it){const p=P(it.pid)||{};const par=P(p.p);const ks=TF.kidsOf(it.pid).map(P).filter(Boolean);
   if(it.k==='dy'){const b=+(p.by||String(p.bd||'').slice(0,4))||1880;return [Math.max(1880,b),QY]}
   const lo=par&&+par.by?+par.by+14:1880;const kb=ks.map(k=>+k.by||0).filter(Boolean);const hi=kb.length?Math.min(...kb)-14:QY;return [Math.max(1880,Math.min(lo,hi)),Math.min(QY,Math.max(lo,hi))]}
 const qSub=(it,lg)=>TF.whoLine(P(it.pid)||{},lg);
 /* für einen Fragen-Link (Online): eine Frage in der Sprache lg */
 function qItem(it,lg){const p=P(it.pid)||{};const kind=qKind(it.k);let [lo,hi]=qRange(it);/* Jahrzehnt statt genau 14 Jahre nach den Eltern: sonst lässt sich deren Jahrgang ausrechnen */lo=Math.floor(lo/10)*10;
-  return {k:it.k,big:1,pid:it.pid,who:TF.fullName(p),sub:qSub(it,lg),subL:TF.whoAll(p),q:qQ(it,lg),cur:it.k==='kn'?qCnt(lg,p.um,p.uf):'',kind,opts:qOpts(it,lg),other:['pl','res','job'].includes(it.k)?1:0,...(kind==='year'?{lo,hi}:{})}}
+  return {k:it.k,big:1,pid:it.pid,who:TF.fullName(p),sub:qSub(it,lg),subL:TF.whoAll(p),q:qQ(it,lg),qL:Object.fromEntries(['sq','de','en'].map(l=>[l,qQ(it,l)])),...(it.k==='spl'?{fn:String(p.sp||'').trim()}:{}),cur:it.k==='kn'?qCnt(lg,p.um,p.uf):'',kind,opts:qOpts(it,lg),other:['pl','res','vm','job'].includes(it.k)?1:0,...(kind==='year'?{lo,hi}:{})}}
 /* Antwort → neue Angaben der Person ({p}), Kinder-Namen ({kids}) oder nichts zu ändern ({same}) */
 /* Wörter wie «geschieden» sind ein Zivilstand, kein Name */
 const csWord=v=>{const w=String(v||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.!]+$/,'').trim();
   if(/^(geschieden|i ndare|e ndare|ndare|divorced|divorcee?)$/.test(w))return 'ndare';if(/^(ledig|beqar|beqare|single|unmarried|keine?|keiner|keinen|niemand|nuk ka|s'?ka|s’ka|asnje|nicht verheiratet|unverheiratet|i pamartuar|e pamartuar|pamartuar|nuk eshte (?:i |e )?martuar|none|not married|yok|bekar)$/.test(w))return 'beqar';
   if(/^(verwitwet|i ve|e ve|ve|widow|widowed|widower)$/.test(w))return 've';return ''};
 const noTxt=v=>/^[\s\-–—.,?_*]*$/.test(String(v||''));TF.csWord=csWord;
+const csName=v=>!!v&&!noTxt(v)&&!csWord(v)&&!Object.values(QOP).some(a=>a.includes(v));TF.csName=csName;
 function qPatch(p,k,c,txt){const q={...p};const v=String(txt||'').trim();const yr=s=>(String(s).match(/\b(1[6-9]\d\d|20\d\d)\b/)||[])[1];
   if(k==='g'){if(c!=='m'&&c!=='f')return null;q.g=c}
   else if(k==='alive'){if(c==='d'){q.dec=true;delete q.alv}else if(c==='y')q.alv=String(QY);else return null}
@@ -469,8 +477,9 @@ function qPatch(p,k,c,txt){const q={...p};const v=String(txt||'').trim();const y
   else if(k==='kids'){if(c==='n'){q.nok=true;q.unk=false}else return {kids:true,txt:v}}
   else if(k==='kn')return v?{kids:true,txt:v}:null;
   else if(k==='sp'){if(c==='beqar')q.cs='beqar';else if(c==='spx')q.spx=1;else{if(!v||noTxt(v))return null;const cw=csWord(v);if(cw){q.cs=cw;q.sp='';q.spId=''}else{q.sp=v.slice(0,80);q.spId='';if(!q.cs||q.cs==='beqar')q.cs='martuar'}}}
-  else if(k==='cs'){if(!['martuar','beqar','ndare','ve'].includes(c))return null;q.cs=c}
-  else if(k==='pl'||k==='res'||k==='job'){if(!v)return null;q[k]=v.slice(0,80)}
+  else if(k==='spl'){if(!v||noTxt(v)||csWord(v))return null;const f0=String(p.sp||'').trim(),n=/\s/.test(v)||!f0?v:norm(v)===norm(f0)?'':f0+' '+v;if(!n)return null;q.sp=n.slice(0,80)}
+  else if(k==='cs'){if(!['martuar','beqar','ndare','ve'].includes(c))return null;q.cs=c;/* «verheiratet» mit dem Namen dazu */if(c==='martuar'&&csName(v)&&!q.sp&&!q.spId)q.sp=v.slice(0,80)}
+  else if(k==='pl'||k==='res'||k==='vm'||k==='job'){if(!v)return null;q[k]=v.slice(0,80)}
   else return null;
   return {p:q}}
 TF.qPatch=qPatch;
@@ -483,8 +492,9 @@ function qFix(p,k,c,txt){const v=String(txt||'').trim();const yr=(String(v||c).m
   if(k==='kids'&&c==='n')return [{f:'nok',b:'1'}];
   if(k==='kids'||k==='kn')return v?[{f:'rel',b:'Fëmijët: '+v}]:[];
   if(k==='sp')return c==='beqar'?[{f:'cs',b:'beqar'}]:c==='spx'?[{f:'spx',b:'1'}]:v&&!noTxt(v)?(csWord(v)?[{f:'cs',b:csWord(v)}]:[{f:'sp',b:v}]):[];
+  if(k==='spl'){const r=qPatch(p,k,c,v);return r?[{f:'sp',b:r.p.sp}]:[]}
   if(k==='cs')return c?[{f:'cs',b:c}]:[];
-  if(k==='pl'||k==='res'||k==='job')return v?[{f:k,b:v}]:[];
+  if(k==='pl'||k==='res'||k==='vm'||k==='job')return v?[{f:k,b:v}]:[];
   return []}
 /* ---- Seite ---- */
 window.TF_qF=f=>{QZ.f=f};
@@ -543,8 +553,8 @@ function qDraw(){const R=QZ.run;if(!R||!R.box||!R.box.isConnected)return;const b
     else{const ds=[];for(let d=Math.floor(lo/10)*10;d<=hi;d+=10)ds.push(d);body=`<div class="qc-o yrs">${ds.map(d=>nb(`data-qn data-qdec="${d}"`,d+'–'+String(d+9).slice(2))).join('')}</div>${opts.map((o,i)=>`<button type="button" class="qc-b ghost" data-qo="${i}">${esc(o.l)}</button>`).join('')}`}
     body+=`<div class="qc-t"><input id="qc_in" inputmode="numeric" maxlength="4" placeholder="${esc(L5('ose shkruaj vitin','oder Jahr schreiben','or type the year','ou tapez l’année','o scrivi l’anno'))}"><button class="btn sm" data-qsave>${esc(t('save'))}</button></div>`}
   else{body=`<div class="qc-o">${opts.map((o,i)=>nb(`data-qn data-qo="${i}"`,it.k==='cs'?csL(o.v):o.l)).join('')}</div>`;
-    const txt=kind==='text'||R.txt||['pl','res','job'].includes(it.k);
-    if(txt&&!(S.canWrite&&(it.k==='kn'||R.txt==='kids')))body+=`<div class="qc-t"><input id="qc_in" maxlength="200" placeholder="${esc(it.k==='kn'||R.txt==='kids'?L5('Emrat, të ndarë me presje','Namen, mit Komma getrennt','Names, separated by commas','Prénoms, séparés par des virgules','Nomi, separati da virgole'):L5('Shkruaj këtu…','Hier schreiben…','Write here…','Écrivez ici…','Scrivi qui…'))}"><button class="btn sm" data-qsave>${esc(t('save'))}</button></div>`;
+    const txt=kind==='text'||R.txt||['pl','res','vm','job'].includes(it.k);
+    if(txt&&!(S.canWrite&&(it.k==='kn'||R.txt==='kids')))body+=`<div class="qc-t"><input id="qc_in" maxlength="200" placeholder="${esc(it.k==='sp'?L5('Emri dhe mbiemri','Vorname und Nachname','First name and surname','Prénom et nom','Nome e cognome'):it.k==='spl'?L5('Mbiemri','Nachname','Surname','Nom de famille','Cognome'):it.k==='kn'||R.txt==='kids'?L5('Emrat, të ndarë me presje','Namen, mit Komma getrennt','Names, separated by commas','Prénoms, séparés par des virgules','Nomi, separati da virgole'):L5('Shkruaj këtu…','Hier schreiben…','Write here…','Écrivez ici…','Scrivi qui…'))}"><button class="btn sm" data-qsave>${esc(t('save'))}</button></div>`;
     if(S.canWrite&&it.k==='kn')body+=`<button class="btn" data-qkids>${ico('child')}${esc(L5('Shkruaj emrat e fëmijëve','Kindernamen eintragen','Enter the children’s names','Saisir les prénoms','Inserisci i nomi dei figli'))}</button>`}
   const needName=window.TF_CHECK?!(WHO3()&&(WHO3().pid||WHO3().spOf||WHO3().f)):!S.canWrite&&!TF.LS.get('sender','');
   box.innerHTML=`<div class="qc-h"><span>${esc(L5(`${R.i+1} nga ${R.list.length}`,`${R.i+1} von ${R.list.length}`,`${R.i+1} of ${R.list.length}`,`${R.i+1} sur ${R.list.length}`,`${R.i+1} di ${R.list.length}`))}</span><span class="qc-bar"><i style="width:${Math.round(R.i/R.list.length*100)}%"></i></span></div>
@@ -636,11 +646,11 @@ async function qClick(e){const R=QZ.run;if(!R||R.busy)return;const it=R.list[R.i
   if(it.k==='chk'){if(b.hasAttribute('data-qcy')){chkAnswer(R,it,'yes');return}if(b.hasAttribute('data-qcn')){chkAnswer(R,it,'open');return}if(b.hasAttribute('data-qcd')){chkAnswer(R,it,'dead');return}if(b.hasAttribute('data-qcs')){chkAnswer(R,it,'led');return}if(b.hasAttribute('data-qcg')){chkAnswer(R,it,'g');return}if(b.hasAttribute('data-qcl')){chkAnswer(R,it,'live');return}if(b.dataset.qpl!=null){const i=R.box.querySelector('#qc_in');if(i){i.value=b.dataset.qpl;chkAnswer(R,it,'save')}return}if(b.hasAttribute('data-qsave')){chkAnswer(R,it,'save');return}return}
   const opts=qOpts(it,TF.lang);
   if(b.dataset.qy){await qAnswer(it,'',b.dataset.qy);return}
-  if(b.dataset.qo!=null){const o=opts[+b.dataset.qo];if(!o)return;if(o.then){if(S.canWrite){qKidsAdd(it,'');return}R.txt='kids';R.c=o.v;qDraw();return}await qAnswer(it,o.v,o.v?o.l:(o.r||o.l));return}
+  if(b.dataset.qo!=null){const o=opts[+b.dataset.qo];if(!o)return;if(o.then&&it.k!=='cs'){if(S.canWrite){qKidsAdd(it,'');return}R.txt='kids';R.c=o.v;qDraw();return}await qAnswer(it,o.v,o.v?o.l:(o.r||o.l));return}
   if(b.hasAttribute('data-qsave')){const v=(R.box.querySelector('#qc_in')||{}).value||'';if(!v.trim()){R.box.querySelector('#qc_in')?.focus();return}await qAnswer(it,R.txt==='kids'?R.c:'',v.trim());return}}
 function qKidsAdd(it,pre){const R=QZ.run;TF.multiAdd(it.pid,{pre:pre?TF.kidsPre(it.pid,pre):'',onDone:()=>{R.n++;R.undo=[];R.i++;R.dec=0;R.txt=0;setTimeout(qOpen,350)}})}
 async function qAnswer(it,c,txt,force,spId){const R=QZ.run;const p=P(it.pid);if(!p)return qNext();const at=R.i;let ins=false;
-  const follow=()=>{if(it.k==='alive'&&c==='d'&&!p.dy&&!p.dd){R.list.splice(R.i+1,0,{pid:it.pid,k:'dy',key:it.pid+':dy'});ins=true}};
+  const follow=()=>{/* verheiratet → gleich fragen, mit wem */if(it.k==='cs'&&c==='martuar'&&!p.sp&&!p.spId&&!p.spx){R.list.splice(R.i+1,0,{pid:it.pid,k:'sp',key:it.pid+':sp'});ins=true}if(it.k==='alive'&&c==='d'&&!p.dy&&!p.dd){R.list.splice(R.i+1,0,{pid:it.pid,k:'dy',key:it.pid+':dy'});ins=true}};
   if((it.k==='by'||it.k==='dy')&&c!=='unk'){const y=+(String(txt||c).match(/\b(1[6-9]\d\d|20\d\d)\b/)||[])[1]||0;if(y){const ck=qYearCheck(p,it.k,y);if(ck&&ck.err){qErr(ck.err);return}if(ck&&ck.odd&&!force){qErr(ck.odd,()=>qAnswer(it,c,txt,true));return}}}
   if(it.k==='sp'&&!c){if(QNONE.test(txt||'')){qErr(L5('Nëse askush nuk e di emrin, prek «Askush s’e di».','Wenn niemand den Namen weiss, tippe auf «Weiss niemand».','If nobody knows the name, tap «Nobody knows».','Si personne ne connaît le nom, touchez « Personne ne sait ».','Se nessuno conosce il nome, tocca «Nessuno lo sa».'));return}
     if(S.canWrite&&!spId&&!force&&TF.spMatches){const mm=TF.spMatches(txt,p.id);if(mm.length){qSpPick(it,txt,mm);return}}}
@@ -845,7 +855,7 @@ TF.qItem=(pid,k,lg)=>qItem({pid,k,key:pid+':'+k},lg);
 /* ---- Verwandte fragen: ganzer Trungu oder einzelne Äste, Person, Art der Fragen, Anzahl → ein Link für WhatsApp. Die nächsten Verwandten kommen zuerst. ---- */
 function qNear(rid){const up=new Map();TF.chain(rid).forEach((a,i)=>up.set(a,i));return pid=>{const c=TF.chain(pid);for(let i=0;i<c.length;i++)if(up.has(c[i]))return up.get(c[i])+i+(i&&up.get(c[i])>i?.2:0);return 99}}
 function qAskDlg(kind){let to=null,name='',lg=['sq','de','en'].includes(TF.lang)?TF.lang:'sq',max=Infinity,full=false;const on=new Set([kind||'easy']);const brOn=new Set();let off=new Set();const SHOW=30;
-  const KS=['easy','main','years','fam','places','job','all','idk'];const inBr=x=>!brOn.size||brOn.has(qBr(x.pid));const base=qBuild().filter(x=>{const p=P(x.pid);return p&&!p.hid&&!(TF.isMinor&&TF.isMinor(p))&&!(window.TF_noAsk&&window.TF_noAsk(p.id))});let out=new Map();const isOut=x=>out.has(x.pid+':'+x.k);const nKid=window.TF_noAsk?new Set(qBuild().filter(x=>P(x.pid)&&!P(x.pid).hid&&!TF.isMinor(P(x.pid))&&window.TF_noAsk(x.pid)).map(x=>x.pid)).size:0;
+  const KS=QFS;const inBr=x=>!brOn.size||brOn.has(qBr(x.pid));const base=qBuild().filter(x=>{const p=P(x.pid);return p&&!p.hid&&!(TF.isMinor&&TF.isMinor(p))&&!(window.TF_noAsk&&window.TF_noAsk(p.id))});let out=new Map();const isOut=x=>out.has(x.pid+':'+x.k);const nKid=window.TF_noAsk?new Set(qBuild().filter(x=>P(x.pid)&&!P(x.pid).hid&&!TF.isMinor(P(x.pid))&&window.TF_noAsk(x.pid)).map(x=>x.pid)).size:0;
   const pick=()=>{const nr=to?qNear(to):null;const dist=new Map();const l=base.filter(x=>inBr(x)&&[...on].some(k=>qIn(x,k))&&!(to&&TF.alive(P(to))&&x.pid===to&&x.k==='alive'));const D1=x=>{if(!nr)return 0;if(!dist.has(x.pid))dist.set(x.pid,nr(x.pid));return dist.get(x.pid)};
     return l.map((x,i)=>[x,i]).sort((a,b)=>isOut(a[0])-isOut(b[0])||D1(a[0])-D1(b[0])||a[1]-b[1]).map(x=>x[0])};
   const brL=()=>[...new Set([...D().brs,...base.map(x=>qBr(x.pid))])].map(h=>[h,base.filter(x=>qBr(x.pid)===h&&[...on].some(k=>qIn(x,k))).length]).filter(([h])=>base.some(x=>qBr(x.pid)===h));
