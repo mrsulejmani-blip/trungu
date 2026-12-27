@@ -159,4 +159,8 @@ window.TF_TR={
 "Ist gesendet.":"Gönderildi.",
 "Das ist freiwillig. {A} sieht es zuerst und entscheidet.":"Bu isteğe bağlı. Önce {A} görür ve karar verir.",
 "Eine Erinnerung teilen":"Bir anı paylaş",
+"Vater: ":"Baba: ",
+"Mutter: ":"Anne: ",
+"Tochter von *":"* kızı",
+"Sohn von *":"* oğlu",
 };

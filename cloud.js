@@ -524,14 +524,14 @@ function qHTML(msg){const d=Q.d;if(!d)return shell('');const it=d.items||[],n=it
     const chips=op.length?`<div class="q-grid">${op.map((o,i)=>`<button class="q-b opt${a.c===o.v&&a.v&&(o.v||a.txt===(o.r||o.l))?' on':''}" data-q="opt" data-o="${i}">${esc(qTr(o.l))}</button>`).join('')}${x.other?`<button class="q-b" data-q="other">✎ ${esc(QL(lg,'qOther'))}</button>`:''}</div>`:'';
     const tx=x.kind==='text'||Q.no||a.d;
     return shell(`<div class="q-step"><span>${esc(QL(lg,'qOf',Q.i+1,n))}</span><b><i style="width:${Math.round((Q.i+1)/n*100)}%"></i></b></div>
-    <div class="q-who"><b>${esc(x.who||'')}</b>${x.sub?`<small>${esc(qTr(x.sub))}</small>`:''}</div><h1 class="q-q">${esc(qTr(x.q))}</h1>
+    <div class="q-who"><b>${esc(x.who||'')}</b>${x.sub?`<small>${esc(qSubT(x))}</small>`:''}</div><h1 class="q-q">${esc(qTr(x.q))}</h1>
     ${x.cur?`<div class="q-cur"><b>${esc(qTr(x.cur))}</b></div>`:''}
     <div class="q-btns">${mid}${chips}${tx?`<label class="lg-f q-tx"><textarea id="q_txt" rows="2" maxlength="500" placeholder="${esc(QL(lg,'qType'))}">${esc(a.d||(a.c?'':a.txt||''))}</textarea></label>${DH(a)}<button class="lg-btn" data-q="next">${esc(QL(lg,'qNext'))}</button>`:''}
       <button class="q-b idk${a.v==='idk'?' on':''}" data-q="idk">? ${esc(QL(lg,'qIdk'))}</button></div>
     ${FOOT}<button class="lg-link" data-q="back">${esc(QL(lg,'qBack'))}</button>`)}
   const showTx=!chk||a.v==='no'||Q.no||a.d;
   return shell(`<div class="q-step"><span>${esc(QL(lg,'qOf',Q.i+1,n))}</span><b><i style="width:${Math.round((Q.i+1)/n*100)}%"></i></b></div>
-    <div class="q-who"><b>${esc(x.who||'')}</b>${x.sub?`<small>${esc(qTr(x.sub))}</small>`:''}</div><h1 class="q-q">${esc(qTr(x.q))}</h1>
+    <div class="q-who"><b>${esc(x.who||'')}</b>${x.sub?`<small>${esc(qSubT(x))}</small>`:''}</div><h1 class="q-q">${esc(qTr(x.q))}</h1>
     ${x.cur?`<div class="q-cur"><small>${esc(QL(lg,'qNow'))}</small><b>${esc(qTr(x.cur))}</b></div>`:''}
     <div class="q-btns">${chk?`<button class="q-b yes${a.v==='yes'?' on':''}" data-q="yes">✓ ${esc(QL(lg,'qYes'))}</button><button class="q-b no${a.v==='no'?' on':''}" data-q="no">✎ ${esc(QL(lg,'qNo'))}</button>`:''}
       ${showTx?`<label class="lg-f q-tx"><textarea id="q_txt" rows="${x.k==='kids'||x.k==='own'?4:2}" maxlength="500" placeholder="${esc(QL(lg,'qType'))}">${esc(a.d||a.txt||'')}</textarea></label>${DH(a)}<button class="lg-btn" data-q="next">${esc(QL(lg,'qNext'))}</button>`:''}
@@ -559,7 +559,8 @@ function qClick(e){const b=e.target.closest('[data-q]');if(!b||mode!=='q')return
 const qPush=i0=>{if(Q.i!==i0)try{history.pushState({tfq:Q.i},'')}catch(e){}};
 /* Admin: Fragen stellen */
 const QF=['n','by','dy','cs','sp','kids','res','job'];const QMAX=1000;
-function qWho(p){const TF=window.TF;const par=TF.P(p.p);const fa=p.ft?String(p.ft).split(' ')[0]:par&&par.g!=='f'?par.n:'';const mo=par&&par.g==='f'?par.n:'';return {who:TF.fullName(p),sub:fa?['qFa',fa]:mo?['qMo',mo]:null}}
+const qWho=(p,l)=>({who:TF.fullName(p),sub:TF.whoLine(p,l),subL:TF.whoAll(p)});
+const qSubT=x=>(x.subL&&(x.subL[lang]||x.subL.sq))||qTr(x.sub);
 const QM=['ln','nk','pl','bd','par','sib','dd','bur','story'];
 function askQ(pid){const TF=window.TF;const p=TF.P(pid);if(!p||p.hid||TF.isMinor(p)||window.TF_noAsk(pid))return;let ql=TF.lang;const al=TF.alive(p);const par=TF.P(p.p);const parK=par?(par.g==='f'?'ft':'mt'):'';
   const curOf=k=>k==='n'?TF.fullName(p):k==='by'?(al?'':p.by||''):k==='dy'?(al?'':p.dy||''):k==='sp'?p.sp||'':k==='res'?p.res||'':k==='job'?p.job||'':k==='cs'?(p.cs&&TF.csLabel?TF.csLabel(p.cs,p.g):''):k==='ln'?p.ln||'':k==='nk'?p.nk||'':k==='pl'?p.pl||'':k==='bd'?(al?'':p.bd||''):k==='dd'?p.dd||'':k==='mt'?p.mt||'':k==='ft'?p.ft||'':'';
@@ -574,8 +575,8 @@ function askQ(pid){const TF=window.TF;const p=TF.P(pid);if(!p||p.hid||TF.isMinor
     actions:[{label:TF.t('cancel'),kind:'line'},{label:L('askGo'),icon:'chat',fn:w=>{const sel=[...w.querySelectorAll('[data-aq]:checked')].map(c=>c.dataset.aq);
       const own=w.querySelector('#aq_own').value.split('\n').map(x=>x.trim()).filter(Boolean).map(x=>x.slice(0,300));
       if(!sel.length&&!own.length){TF.toast(L('askNone'));return false}if(sel.length+own.length>QMAX){TF.toast(L('askMax'));return false}
-      const wq=qWho(p);const sub=wq.sub?QL(ql,wq.sub[0],wq.sub[1]):'';
-      const items=sel.map(k=>{if(k==='cs'&&TF.qItem)return TF.qItem(pid,'cs',ql);const c=curOf(k);const tx=['kids','sib','bur','story'].includes(k);return {k,pid,who:wq.who,sub,q:QL(ql,k),cur:tx?'':c,kind:c&&!tx?'check':'text',...(k==='dy'&&!p.dy&&!p.dd&&!p.dec?{opts:[{v:'y',l:{sq:'Po, jeton',de:'Ja, lebt noch',en:'Yes, still alive'}[ql]||'Po, jeton'}]}:{})}});own.forEach(q=>items.push({k:'own',pid,who:wq.who,sub,q,cur:'',kind:'text'}));
+      const wq=qWho(p,ql);const sub=wq.sub;
+      const items=sel.map(k=>{if(k==='cs'&&TF.qItem)return TF.qItem(pid,'cs',ql);const c=curOf(k);const tx=['kids','sib','bur','story'].includes(k);return {k,pid,who:wq.who,sub,subL:wq.subL,q:QL(ql,k),cur:tx?'':c,kind:c&&!tx?'check':'text',...(k==='dy'&&!p.dy&&!p.dd&&!p.dec?{opts:[{v:'y',l:{sq:'Po, jeton',de:'Ja, lebt noch',en:'Yes, still alive'}[ql]||'Po, jeton'}]}:{})}});own.forEach(q=>items.push({k:'own',pid,who:wq.who,sub,subL:wq.subL,q,cur:'',kind:'text'}));
       return qMake(w,{p_person:pid,p_to:w.querySelector('#aq_to').value.trim(),p_lang:ql,p_items:items})}}],
     onMount:w=>{w.querySelector('#aq_l').onclick=e=>{const b=e.target.closest('[data-aql]');if(!b)return;ql=b.dataset.aql;
       w.querySelectorAll('[data-aql]').forEach(x=>x.classList.toggle('on',x===b));keep(w,()=>{w.querySelector('#aq_list').innerHTML=QF.map(row).join('');w.querySelector('#aq_more').innerHTML=more.map(row).join('')})}}})}
@@ -631,7 +632,7 @@ Object.assign(QW,{
 const KCW=[[['djalë','djem'],['vajzë','vajza'],' pa emër'],[['Sohn','Söhne'],['Tochter','Töchter'],' ohne Namen'],[['son','sons'],['daughter','daughters'],' without a name'],[['fils','fils'],['fille','filles'],' sans nom'],[['figlio','figli'],['figlia','figlie'],' senza nome']];
 const kCnt=(lg,m,f)=>{const w=KCW[Math.max(0,LANGS.indexOf(lg))];const pt=(n,x)=>n?n+' '+x[n===1?0:1]:'';return [pt(m,w[0]),pt(f,w[1])].filter(Boolean).join(', ')+w[2]};
 function qItemsFor(ids,ql){const TF=window.TF;const out=[];
-  [...new Set(ids)].forEach(pid=>{const p=TF.P(pid);if(!p||p.hid||TF.isMinor(p)||window.TF_noAsk(pid)||!TF.qNeed)return;const wq=qWho(p);const sub=wq.sub?QL(ql,wq.sub[0],wq.sub[1]):'';const base={pid,who:wq.who,sub,kind:'text'};
+  [...new Set(ids)].forEach(pid=>{const p=TF.P(pid);if(!p||p.hid||TF.isMinor(p)||window.TF_noAsk(pid)||!TF.qNeed)return;const wq=qWho(p,ql);const sub=wq.sub;const base={pid,who:wq.who,sub,subL:wq.subL,kind:'text'};
     TF.qNeed(pid).forEach(n=>{
       if(n.k==='kids'){const un=(n.um||0)+(n.uf||0);out.push({...base,k:'kids',q:un===1?QL(ql,n.uf?'kid1f':'kid1m'):un?QL(ql,'kidsUn'):QL(ql,'kids'),cur:un>1?kCnt(ql,n.um,n.uf):''})}
       else if(n.k==='sp')out.push({...base,k:'sp',q:QL(ql,n.g==='f'?'spF':n.g==='m'?'spM':'sp'),cur:''});
