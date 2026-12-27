@@ -214,6 +214,20 @@
 .path .col{display:grid;justify-items:center;align-content:start;gap:0;width:100%}
 .path .stp{display:grid;justify-items:center;gap:4px;padding:10px 0 0}
 .path .stp::before{content:"";width:2px;height:16px;background:var(--line2)}
+.path .lca{gap:0;padding-bottom:0}
+.path .lca small{margin-bottom:4px}
+.path .lca small:first-child{order:-2}
+.path .lca small.muted{order:-1;margin-bottom:10px}
+.path .lca::after{content:"";width:2px;height:20px;background:var(--gold)}
+.path .col{position:relative}
+.path .col:nth-child(2)::before,.path .col:nth-child(3)::before{content:"";position:absolute;top:0;height:2px;background:var(--gold)}
+.path .col:nth-child(2)::before{left:calc(50% - 1px);right:-9px}
+.path .col:nth-child(3)::before{right:calc(50% - 1px);left:-9px}
+.path .stp{gap:0;padding:0}
+.path .stp::before{height:22px;background:var(--gold)}
+.path .col:empty{display:none}
+.path:has(.col:empty) .col{grid-column:1/-1}
+.path:has(.col:empty) .col::before{display:none}
 .path .stp button{padding:8px 14px;border-radius:999px;border:1px solid var(--line);font-weight:700;font-size:14px}
 .path .stp.end button{background:var(--red);color:#fff;border-color:var(--red)}
 .path .lcab{padding:10px 18px;border-radius:999px;background:var(--ink);color:var(--bg);font-weight:800}
@@ -456,3 +470,6 @@ div.card-b:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
 }
 
 @media (max-width:899px){.tfil .fdone{position:sticky;bottom:-12px;margin:0 -12px -12px;padding:8px 12px 12px;background:var(--bg);z-index:1}}
+
+@media(max-width:899px){.tfil.open{grid-template-columns:repeat(24,minmax(0,1fr));column-gap:0}.tfil .fl{grid-column:span 12}.tfil .fl:nth-child(1){padding-right:10px}.tfil .fl:nth-child(3){grid-column:span 7;padding-right:8px}.tfil .fl:nth-child(4){grid-column:span 8;padding-right:8px}.tfil .fl:nth-child(5){grid-column:span 9}.tfil .fl:nth-child(n+3) select{padding:0 2px 0 8px}.tfil .fchips,.tfil .fdone{grid-column:1/-1!important}.tfil .fdone{grid-template-columns:auto 1fr;gap:8px}.tfil .fdone>:only-child{grid-column:1/-1}}
+.toast button{white-space:nowrap;flex:none}

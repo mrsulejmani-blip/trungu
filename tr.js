@@ -151,9 +151,12 @@ window.TF_TR={
 "Wird gesendet …":"Gönderiliyor …",
 "Nochmals versuchen":"Tekrar dene",
 "Noch nicht gesendet. Alles, was du geschrieben hast, bleibt auf diesem Handy gespeichert.":"Henüz gönderilmedi. Yazdığın her şey bu telefonda kayıtlı kalır.",
-"Wenn der Baum fertig ist, schickt Admin euch den ganzen Link.":"Ağaç hazır olunca yönetici size tam bağlantıyı gönderir.",
+"Wenn der Baum fertig ist, schickt Admin euch den Link zur ganzen App.":"Ağaç hazır olunca yönetici size uygulamanın tamamının bağlantısını gönderir.",
 "{#} Nachkomme":"{#} torun",
 "Jetzt auf «Senden» tippen, damit Admin sie bekommt.":"Şimdi «Gönder»e dokun, yönetici alsın.",
 "Admin sagen, dass alles stimmt":"Yöneticiye her şeyin doğru olduğunu bildir",
 "Verheiratet oder ledig?":"Evli mi, bekâr mı?",
+"Ist gesendet.":"Gönderildi.",
+"Das ist freiwillig. {A} sieht es zuerst und entscheidet.":"Bu isteğe bağlı. Önce {A} görür ve karar verir.",
+"Eine Erinnerung teilen":"Bir anı paylaş",
 };

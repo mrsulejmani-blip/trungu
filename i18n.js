@@ -72,7 +72,7 @@ window.TF_T = {
   po_format:['Formati','Format'], po_texts:['Tekstet','Texte'], po_ttl:['Titulli','Titel'], po_sub:['Nëntitulli','Untertitel'], po_foot:['Poshtë','Fusszeile'], po_footPh:['P.sh. Përgatitur nga Emri Mbiemri','z. B. Erstellt von Vorname Nachname'],
   po_photo:['Foto e familjes','Familienfoto'], po_photoT:['Ngarko një foto të familjes. Del në krye ose si sfond i lehtë. Fotoja mbetet vetëm në këtë pajisje.','Lade ein Familienfoto hoch. Es erscheint oben oder als leichter Hintergrund. Das Foto bleibt nur auf diesem Gerät.'],
   po_photo1:['Ngarko foton','Foto hochladen'], po_photo2:['Ndrysho foton','Foto ändern'], po_head:['Në krye','Oben'], po_bg:['Si sfond','Als Hintergrund'], po_none:['Pa foto','Ohne Foto'],
-  po_font:['Shkronjat në printim','Schrift im Druck'], po_small:['shumë e vogël, zgjidh format më të madh ose më pak breza','zu klein: grösseres Format oder weniger Generationen wählen'], po_wait:['Po përgatitet…','Wird erstellt…'],
+  po_font:['Shkronjat në printim','Schrift im Druck'], po_small:['shumë të vogla, zgjidh format më të madh ose më pak breza','zu klein: grösseres Format oder weniger Generationen wählen'], po_wait:['Po përgatitet…','Wird erstellt…'],
   bk_title:['Libri i familjes','Das Familienbuch'], bk_text:['Kopertinë, kronika e fshatit, çdo brez me emrat, pema si figurë dhe regjistri i emrave. Fillimisht shfletoje, pastaj shkarkoje si PDF lart djathtas.','Umschlag, Chronik des Dorfes, jede Generation mit allen Namen, der Baum als Bild und das Namensregister. Zuerst durchblättern, dann oben rechts als PDF herunterladen.'],
   bk_content:['Përmbajtja e librit','Inhalt des Buchs'], bk_c_village:['Kronika e fshatit','Chronik des Dorfes'], bk_c_about:['Rreth nesh','Über uns'], bk_c_tree:['Pema si figurë','Baum als Bild'], bk_c_index:['Regjistri i emrave','Namensregister'], bk_c_thanks:['Mirënjohje','Dank'],
   bk_author:['Përgatitur nga','Erstellt von'], bk_photo:['Foto në kopertinë','Foto auf dem Umschlag'], bk_toc:['Kapitujt','Kapitel'], bk_dl:['Shkarko librin (PDF)','Buch herunterladen (PDF)'], bk_pages:['faqe','Seiten'],
@@ -80,7 +80,7 @@ window.TF_T = {
   // Lidhja
   r_title:['Si jemi të afërm?','Wie sind wir verwandt?'], r_text:['Zgjidh dy persona. Pema gjen paraardhësin e përbashkët dhe emrin e lidhjes.','Wähle zwei Personen. Der Baum findet den gemeinsamen Vorfahren und den Namen der Verwandtschaft.'],
   r_a:['Personi i parë','Erste Person'], r_b:['Personi i dytë','Zweite Person'], r_pick:['Prek për të zgjedhur','Antippen zum Wählen'], r_swap:['Ndërro','Tauschen'],
-  r_for:['Parë nga {0}, {1} është','Von {0} aus gesehen ist {1}'], r_lca:['Paraardhësi i përbashkët','Gemeinsamer Vorfahre'], r_up:['{0} breza lart nga {1}','{0} Generationen über {1}'],
+  r_for:['Për {0}, {1} është','Von {0} aus gesehen ist {1}'], r_lca:['Paraardhësi i përbashkët','Gemeinsamer Vorfahre'], r_up:['{0} breza mbi {1}','{0} Generationen über {1}'],
   r_none:['Nuk ka lidhje gjaku në këtë pemë.','Keine Blutsverwandtschaft in diesem Baum.'], r_same:['I njëjti person','Dieselbe Person'], r_try:['Provo:','Probier:'],
   r_spouse:['bashkëshorti/ja','Ehepartner/in'],
   // Plotësimi
@@ -168,7 +168,7 @@ window.TF_T = {
   doc_read:['Lexo nga një dokument','Aus Dokument lesen'], doc_wait:['Po lexohet…','Wird gelesen…'], doc_ok:['U plotësua nga dokumenti. Kontrolloje para se ta ruash.','Aus dem Dokument übernommen. Bitte vor dem Speichern prüfen.'], doc_fail:['Dokumenti nuk u lexua dot.','Dokument konnte nicht gelesen werden.'],
   c_village:['Fshati','Dorf'], c_villageT:['Emri i fshatit në libër dhe në kronikë.','Name des Dorfes im Buch und in der Chronik.'], c_authorT:['Del në kopertinën e librit.','Erscheint auf dem Buchumschlag.'],
   c_fams:['Familjet','Familien'], c_famsT:['Çdo trung me paraardhësin e vet. Zgjidh cilin do të shohësh.','Jeder Stamm mit eigenem Stammvater. Wähle, welchen du sehen willst.'], c_open:['e hapur','offen'], c_newfam:['Shto një familje të re','Neue Familie anlegen'],
-  c_role:['Roli yt','Deine Rolle'], c_roleT:['Administratori ndryshon pemën. Kontribuesit dërgojnë të dhëna për shqyrtim.','Admins ändern den Baum. Mitwirkende senden Angaben zur Prüfung.'],
+  c_role:['Roli yt','Deine Rolle'], c_roleT:['Administratori ndryshon pemën. Anëtarët e familjes dërgojnë të dhëna për shqyrtim.','Admins ändern den Baum. Familienmitglieder senden Angaben zur Prüfung.'],
   k_text:['Të afërmit dërgojnë emra dhe të dhëna. Administratori i shqyrton dhe i shton në pemë.','Verwandte senden Namen und Angaben. Der Admin prüft sie und trägt sie in den Baum ein.'],
   k_intro:['Shkruaj atë që di. Fushat bosh nuk janë problem.','Schreib, was du weisst. Leere Felder sind kein Problem.'],
   k_fam:['Familja','Familie'], k_father:['Emri i babait','Name des Vaters'], k_fatherPh:['p.sh. Emri Mbiemri','z. B. Vorname Nachname'], k_fby:['Viti i lindjes së babait','Geburtsjahr des Vaters'],

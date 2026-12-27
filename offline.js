@@ -39,10 +39,10 @@ function familyData(full){
   const persons=[...S.P.values()].map(p=>{const q={...p};delete q.tel;delete q.ph;delete q.hid;delete q.src;
     if(!full&&isKid(p)){const k={hid:true,n:'Fëmijë'};KEEP.forEach(f=>{if(q[f]!==undefined&&q[f]!=='')k[f]=q[f]});return k}
     if(!full&&TF.alive(q)&&q.bd){if(!q.by)q.by=q.bd.slice(0,4);delete q.bd;q.bdk=true}
-    if(q.spBd){if(!full)q.spBd=String(q.spBd).slice(0,4)}
+    if(q.spBd){if(!full)q.spBd=String(q.spBd).slice(0,4)}if(!full&&Array.isArray(q.spOld))q.spOld=q.spOld.map(x=>({n:x.n}));
     if(!full&&q.nt)q.nt=yearOnly(q.nt);return q});
   const fb=((window.TF_K&&window.TF_K().fb)||[]).map(TF.fbView||(f=>f)).filter(f=>f.pub&&f.ok&&String(f.text||'').trim()).map(f=>({id:f.id,stars:+f.stars||0,text:String(f.text),who:String(f.who||'').trim().split(/\s+/)[0]||'',t:f.t||0,reply:f.reply||'',pub:true,ok:true}));
-  const m=S.meta||{};return {persons,zerat:fb,stats:full?null:famStats(),meta:{ownerMe:m.ownerMe||'',title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',appLink:m.appLink||'',mail:m.mail||'',fams:m.fams||[]}};
+  const m=S.meta||{};return {persons,...(full?{full:true}:{}),zerat:fb,stats:full?null:famStats(),meta:{ownerMe:m.ownerMe||'',title:m.title||'',village:m.village||'',author:m.author||'',root:m.root||'',wa:m.wa||'',appLink:m.appLink||'',mail:m.mail||'',fams:m.fams||[]}};
 }
 function shim(date){
   return `window.TF_OFFLINE={date:${JSON.stringify(date)}};
@@ -82,7 +82,7 @@ async function buildOffline(progress,opts){opts=opts||{};const SRC=window.TF_SRC
   const pre=`<script>${opts.check?'window.TF_CHECK=1;':''}window.TF_FILES=${json(files)};window.TF_DATA=${json(data)};${shim(date)}</script>\n`;
   h=h.replace('<script src="i18n.js"></script>',()=>pre+`<script>${js(T['i18n.js'])}</script>`);
   ['i18n_x.js','convert.js','app.js','studio.js','booktext.js','book.js','extra.js','fixes.js','send.js','offline.js'].forEach(f=>{h=h.replace(`<script src="${f}"></script>`,()=>`<script>${js(T[f])}</script>`)});
-  const name=`Trungu Familjar - ${fam.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()} - ${date}.html`;
+  const name=`${opts.full?'PRIVAT - ':''}Trungu Familjar - ${fam.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()} - ${date}.html`;
   return {html:h,name,size:h.length,count:data.persons.length};
 }
 window.TF_buildOffline=buildOffline;

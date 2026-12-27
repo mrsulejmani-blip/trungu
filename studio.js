@@ -197,9 +197,9 @@ function crown(set,root,T,A){
   const minFs=Math.min(...nodes.map(n=>n.fs),base);
   return {kind:'crown',w:W,h:H,A,nodes,edges,trunk,fs:minFs,cx,cy};
 }
-function gens(set,T){
+function gens(set,T,F){if(F&&!F.x){const W0=F.w||4,H0=F.h||3,mn=F.w?Math.min(F.w,F.h):0,fr=F.w?(F.h-0.37*mn)/(F.w-0.138*mn):0.75;let last=null;for(const w of [900,1050,1200,1400,1700,2000,2400]){last=gens(set,T,{x:w});if(last.h/last.w<=fr)break}return last}
   const d=D();const by=new Map();for(const id of set){const g=d.gen.get(id);if(!by.has(g))by.set(g,[]);by.get(g).push(id)}
-  const W=2400,fs=30,lh=46;const rows=[];let y=0;const roman=n=>['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'][n]||String(n);
+  const W=F&&F.x||2400,fs=30,lh=46;const rows=[];let y=0;const roman=n=>['','I','II','III','IV','V','VI','VII','VIII','IX','X','XI','XII','XIII','XIV','XV'][n]||String(n);
   [...by.keys()].sort((a,b)=>a-b).forEach((g,gi)=>{const ids=by.get(g);const groups=new Map();ids.forEach(id=>{const k=P(id).p||'_';if(!groups.has(k))groups.set(k,[]);groups.get(k).push(id)});
     const items=[];for(const [k,arr] of groups){arr.sort((a,b)=>(P(a).o||0)-(P(b).o||0));const head=P(k)?P(k).n+':':'';items.push({head,names:arr.map(id=>label(P(id))+(yearsOf(P(id))?' ('+yearsOf(P(id))+')':''))})}
     rows.push({type:'h',y,g,label:TF.L5('Brezi ','Generation ','Generation ','Génération ','Generazione ')+roman(gi+1),n:ids.length});y+=lh*1.6;
@@ -260,6 +260,7 @@ function contentSVG(C,T,photos){
     o+=`<defs><radialGradient id="amg" cx="50%" cy="50%" r="71%"><stop offset="90%" stop-color="#fff"/><stop offset="100%" stop-color="#000"/></radialGradient><mask id="amk"><rect width="${C.w}" height="${C.h}" fill="url(#amg)"/></mask></defs>`;
     if(!ah){const x=C.cx,y=C.cy,h=C.h*0.97;o+=`<path d="M${x-C.w*0.02} ${h}C${x-C.w*0.012} ${y+(h-y)*0.4} ${x-C.w*0.008} ${y+(h-y)*0.1} ${x} ${y}C${x+C.w*0.008} ${y+(h-y)*0.1} ${x+C.w*0.012} ${y+(h-y)*0.4} ${x+C.w*0.02} ${h}Z" fill="${T.line}" opacity=".55"/>`}
     if(ah)o+=`<image href="${ah}" x="0" y="0" width="${C.w}" height="${C.h}" preserveAspectRatio="none" mask="url(#amk)"/>`;
+    if(ah&&C.bgPh)o+=`<image href="${C.bgPh.h}" x="${C.bgPh.x.toFixed(1)}" y="${C.bgPh.y.toFixed(1)}" width="${C.bgPh.w.toFixed(1)}" height="${C.bgPh.hh.toFixed(1)}" preserveAspectRatio="xMidYMid slice" opacity="0.14" mask="url(#amk)"/>`;
     o+=`<g fill="none" stroke="${T.cline}" stroke-width="${(C.w*0.0011).toFixed(1)}" stroke-linecap="round">`+C.edges.map(e=>`<path d="${e}"/>`).join('')+`</g>`;
     const it=T.italic?' font-style="italic"':'';
     const pill=(x,y,fs,txt,cls,bold)=>{const w=txt.length*fs*0.5+fs*1.25,h=fs*1.5;const me=cls.includes('me'),rt=cls.includes('root')||cls.includes('old');
@@ -292,15 +293,15 @@ function contentSVG(C,T,photos){
     for(const r of C.rows){if(r.type==='h')o+=`<text x="0" y="${r.y+C.fs}" font-size="${C.fs*1.45}" font-weight="700" fill="${T.acc}" font-family='${T.tfont}'>${esc(r.label)}</text><text x="${C.w}" y="${r.y+C.fs}" text-anchor="end" font-size="${C.fs*0.85}" fill="${T.muted}">${r.n}</text><rect x="0" y="${r.y+C.fs*1.75}" width="${C.w}" height="2.5" fill="${T.line}"/>`;
       else r.parts.forEach(pp=>{o+=`<text x="${pp.x}" y="${r.y+C.fs}" font-size="${C.fs}" fill="${T.ink}">${pp.head?`<tspan font-weight="700" fill="${T.muted}">${esc(pp.head)} </tspan>`:''}${esc(pp.names)}</text>`})}
   }else if(C.kind==='list'){
-    C.lines.forEach((l,i)=>{const col=Math.floor(i/C.per),row=i%C.per;const x=col*C.colW+l.dep*26,y=row*C.lh+C.fs;
-      o+=`<rect x="${x}" y="${y-C.fs*0.55}" width="9" height="9" transform="rotate(45 ${x+4.5} ${y-C.fs*0.55+4.5})" fill="${l.dep===0?T.acc:T.br[(D().br.get(l.id)??0)%T.br.length]}"/><text x="${x+20}" y="${y}" font-size="${C.fs}" font-weight="${l.dep<2?700:400}" fill="${T.ink}">${esc(l.t)}</text>`});
+    C.lines.forEach((l,i)=>{const col=Math.floor(i/C.per),row=i%C.per;const x=col*C.colW+l.dep*(C.ind||26),y=row*C.lh+C.fs,q=C.ind?C.fs*0.35:9,mw=C.ind?C.colW-l.dep*C.ind-C.fs*1.4:0,lw=mw?(tw(l.t,C.fs,{family:T.font,weight:l.dep<2?700:400})||l.t.length*C.fs*0.54):0,f=mw&&lw>mw?C.fs*Math.max(.7,mw/lw):C.fs;
+      o+=`<rect x="${x}" y="${y-C.fs*0.55}" width="${q}" height="${q}" transform="rotate(45 ${x+q/2} ${y-C.fs*0.55+q/2})" fill="${l.dep===0?T.acc:T.br[(D().br.get(l.id)??0)%T.br.length]}"/><text x="${x+(C.ind?C.fs*0.8:20)}" y="${y}" font-size="${f}" font-weight="${l.dep<2?700:400}" fill="${T.ink}">${esc(l.t)}</text>`});
   }
   return o;
 }
 async function blobPhotos(){const out={};if(!O.photos)return out;const {set}=scopeSet();
   for(const id of set){const p=P(id);if(!p.ph||out[p.ph])continue;try{const r=await window.TF_phLoad(p.ph);const b=await r.blob();out[p.ph]=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})}catch(e){}}
   return out}
-function build(photos={}){FANCAP=null;
+function build(photos={},page=0){FANCAP=null;let pages=1,paged=false;
   const T0=TPL[O.tpl]||TPL.pema;const T={cline:T0.line,pill:T0.node,pillInk:T0.nodeInk||T0.ink,pillLine:T0.stroke,halo:T0.bg,rad:T0.ink,...T0};const F=FMT[O.fmt]||FMT.a3l;const {set,root}=scopeSet();
   const d=D();const roots=root==='*'?d.roots.filter(r=>set.has(r)):[root,...coIn(root,set)];
   const ratio=F.w?F.w/F.h:1.4;
@@ -311,7 +312,7 @@ function build(photos={}){FANCAP=null;
     ringIds=R.ids||[];if(!rr&&R.root){const up=TF.chain(R.root).slice(1).reverse();if(up.length){const top=up[0];const co=TF.coGroup?TF.coGroup(top).filter(x=>x!==top&&P(x)):[];elders=[top,...co,...up.slice(1)];const nm=x=>(P(x)||{}).n||'';
       const line=[[top,...co].map(nm).join(' · '),...up.slice(1).map(nm),nm(R.root)].join(' → ');var eldTxt=line}}
     C={kind:'ring',w:R.vb[2],h:R.vb[3]+(elders.length?70:0),fs:fss.length?Math.min(...fss):6,raw:`<g transform="translate(${-R.vb[0]} ${-R.vb[1]})">${R.svg}</g>`+(elders.length?`<text x="${R.vb[2]/2}" y="${R.vb[3]+46}" text-anchor="middle" font-size="26" font-weight="700" fill="${T.ink||R.ink||'#2A1A12'}">${TF.esc(eldTxt)}</text>`:'')}}
-  else if(O.lay==='crown')C=crown(set,root,T,ART[T.art]||ART.oak);else if(O.lay==='h'||O.lay==='v'||O.lay==='u')C=tidy(O.lay,set,roots,T);else if(O.lay==='fan')C=fan(set,root,T,false);else if(O.lay==='sun')C=fan(set,root,T,true);else if(O.lay==='gens')C=gens(set,T);else C=listL(set,root,T,ratio);
+  else if(O.lay==='crown')C=crown(set,root,T,ART[T.art]||ART.oak);else if(O.lay==='h'||O.lay==='v'||O.lay==='u')C=tidy(O.lay,set,roots,T);else if(O.lay==='fan')C=fan(set,root,T,false);else if(O.lay==='sun')C=fan(set,root,T,true);else if(O.lay==='gens')C=gens(set,T,F);else C=listL(set,root,T,ratio);
   if(O.bare){const bw=Math.round(C.w),bh=Math.round(C.h);let sv=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${bw}" height="${bh}" viewBox="0 0 ${bw} ${bh}" font-family='${T.font}'>`;if(EMB&&FONTCSS)sv+=`<defs><style>${FONTCSS}</style></defs>`;
     sv+=`<rect width="${bw}" height="${bh}" fill="${T.bg}"/>${contentSVG(C,T,photos)}</svg>`;return {svg:sv,W:bw,H:bh,s:1,pt:(C.fs||26)*0.75,n:set.size}}
   let W=F.w,H=F.h;
@@ -320,8 +321,8 @@ function build(photos={}){FANCAP=null;
   const drawn=ringIds?[...new Set([...ringIds,...elders])]:[...set];const counted=drawn.filter(id=>P(id)&&okF(id));
   const n=counted.length;const genCount=new Set(counted.map(id=>d.gen.get(id))).size;
   const sp=(O.scope==='from'||O.scope==='line')&&P(O.from)?P(O.from):null;
-  const sub=O.sub||`${sp?TF.L5('Nga ','Ab ','From ','À partir de ','Da ')+TF.fullName(sp)+' · ':TF.S.meta.village?(fam?fam+' · ':'')+TF.L5('Fshati ','Dorf ','Village of ','Village de ','Villaggio di ')+TF.S.meta.village+' · ':''}${TF.t('n_people',n).replace(/^(\d+) /,n+' ')} · ${genCount} ${genCount===1?TF.L5('brez','Generation','generation','génération','generazione'):TF.L5('breza','Generationen','generations','générations','generazioni')}`;
-  const dt=new Date();const months=t('months');const foot=(O.foot||'')+(O.showDate?((O.foot?'  ·  ':'')+dt.getDate()+'. '+months[dt.getMonth()]+' '+dt.getFullYear()):'');
+  const sub=O.sub||`${sp?(O.scope==='line'?TF.L5('Linja familjare: ','Familienlinie: ','Family line: ','Lignée familiale : ','Linea familiare: ')+TF.fullName(sp):TF.L5('Nga ','Ab ','From ','À partir de ','Da ')+TF.fullName(sp))+' · ':TF.S.meta.village?(fam?fam+' · ':'')+TF.L5('Fshati ','Dorf ','Village of ','Village de ','Villaggio di ')+TF.S.meta.village+' · ':''}${TF.t('n_people',n).replace(/^(\d+) /,n+' ')} · ${genCount} ${genCount===1?TF.L5('brez','Generation','generation','génération','generazione'):TF.L5('breza','Generationen','generations','générations','generazioni')}`;
+  const dt=new Date();const months=t('months');const foot=(O.foot||'')+(O.showDate?((O.foot?'  ·  ':'')+dt.getDate()+(TF.lang==='de'?'. ':' ')+(TF.lang==='sq'?['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor'][dt.getMonth()]:months[dt.getMonth()])+' '+dt.getFullYear()):'');
   if(!W){const pad=Math.max(C.w,C.h)*0.08+200;W=Math.round(C.w+pad*2);H=Math.round(C.h+pad*2+Math.max(W*0.12,360))}
   const m=Math.round(Math.min(W,H)*0.06);const hasHead=O.photoPos==='head'&&famPhoto;
   let headH=Math.round(Math.min(W,H)*(hasHead?0.2:0.13));
@@ -331,6 +332,10 @@ function build(photos={}){FANCAP=null;
   const TF_=fitLines(ttl0,tMax0,tSz0,{family:T.tfont,weight:700,italic:!!T.italic,ls:tLS,ratio:tLS/tSz0});
   if(TF_.lines.length>1)headH+=Math.round(TF_.size*1.08);const footH=Math.round(Math.min(W,H)*0.045);
   const ax=m*1.15,ay=m*1.1+headH,aw=W-ax*2,ah=H-ay-m*1.1-footH;
+  /* Liste zum Drucken: feste Schriftgrösse, so viele Seiten wie nötig */
+  if(C.kind==='list'&&F.mm&&!['sq','st','wd'].includes(O.fmt)){const big=O.lsz==='g',px=W/(F.mm[0]*72/25.4),fs2=(big?14:10)*px,lh2=fs2*(big?1.72:1.5);const nc=Math.max(1,Math.floor(aw/((big?170:86)/25.4*72*px)));
+    const per=Math.max(1,Math.floor(ah/lh2)),onP=per*nc;pages=Math.ceil(C.lines.length/onP);paged=true;page=Math.min(page,pages-1);const cut=pages>1?C.lines.slice(page*onP,(page+1)*onP):C.lines;
+    C={kind:'list',w:aw,h:ah,lines:cut,per,colW:aw/nc,lh:lh2,fs:fs2,ind:fs2*(big?0.7:0.6)}}
   const s=Math.min(aw/C.w,ah/C.h);const ox=ax+(aw-C.w*s)/2,oy=ay+(ah-C.h*s)/2;
   const tsz=tsz0;
   let svg=`<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" font-family='${T.font}'>`;
@@ -338,6 +343,7 @@ function build(photos={}){FANCAP=null;
   svg+=`<rect width="${W}" height="${H}" fill="${T.bg}"/>`;
   if(T.paper)svg+=`<defs><filter id="ppr" x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency="${(0.6*2480/Math.min(W,H)).toFixed(3)}" numOctaves="3" seed="7"/><feColorMatrix values="0 0 0 0 .42  0 0 0 0 .28  0 0 0 0 .12  0 0 0 .16 0"/></filter><radialGradient id="vig" cx="50%" cy="50%" r="70%"><stop offset="60%" stop-color="#5A3A1A" stop-opacity="0"/><stop offset="100%" stop-color="#5A3A1A" stop-opacity=".28"/></radialGradient></defs><rect width="${W}" height="${H}" filter="url(#ppr)"/><rect width="${W}" height="${H}" fill="url(#vig)"/>`;
   if(famPhoto&&O.photoPos==='bg')svg+=`<image href="${famPhoto}" x="0" y="0" width="${W}" height="${H}" preserveAspectRatio="xMidYMid slice" opacity="0.14"/>`;
+  C.bgPh=C.kind==='crown'&&famPhoto&&O.photoPos==='bg'?{h:famPhoto,x:-ox/s,y:-oy/s,w:W/s,hh:H/s}:null;
   svg+=frameSVG(T,W,H,m);
   let tx=W/2,anchor='middle';
   if(hasHead&&fullPh){const x0=ax+10,y0=m*1.1+headH*0.45-phH/2,rr=phH*0.12;svg+=`<clipPath id="fp"><rect x="${x0}" y="${y0}" width="${phW}" height="${phH}" rx="${rr}"/></clipPath><image href="${famPhoto}" x="${x0}" y="${y0}" width="${phW}" height="${phH}" clip-path="url(#fp)" preserveAspectRatio="xMidYMid slice"/><rect x="${x0}" y="${y0}" width="${phW}" height="${phH}" rx="${rr}" fill="none" stroke="${T.acc}" stroke-width="${W*0.003}"/>`;tx=x0+phW+W*0.03;anchor='start'}
@@ -350,16 +356,17 @@ function build(photos={}){FANCAP=null;
   svg+=`<text x="${tx}" y="${(tEnd+tsz*(T.font===SERIF&&anchor==='middle'?1.18:0.95)*Math.max(.85,Math.min(1,k))).toFixed(1)}" text-anchor="${anchor}" font-size="${sF.size}" fill="${T.muted}" font-family='${SANS}' letter-spacing="${(tsz*0.02).toFixed(1)}">${esc(sF.lines[0]||'')}</text>`;
   if(T.art&&C.kind!=='crown'&&C.kind!=='ring'){const A=ART[T.art];const sc2=Math.min(aw/A.w,ah/A.h);svg+=`<image href="${artHref(T.art)}" x="${(ax+(aw-A.w*sc2)/2).toFixed(1)}" y="${(ay+(ah-A.h*sc2)/2).toFixed(1)}" width="${(A.w*sc2).toFixed(1)}" height="${(A.h*sc2).toFixed(1)}" opacity="${T.watermark||0.12}"/>`}
   svg+=`<g transform="translate(${ox.toFixed(2)} ${oy.toFixed(2)}) scale(${s.toFixed(5)})">${contentSVG(C,T,photos)}</g>`;
-  if(foot){const fF=fitLines(foot,W-2*side,Math.round(tsz*0.3),{family:SANS,weight:400,one:true});svg+=`<text x="${W/2}" y="${H-m*1.1}" text-anchor="middle" font-size="${fF.size}" fill="${T.muted}" font-family='${SANS}'>${esc(fF.lines[0]||'')}</text>`}
+  const foot2=foot+(paged&&pages>1?(foot?'  ·  ':'')+TF.L5('Faqja','Seite','Page','Page','Pagina')+' '+(page+1)+' / '+pages:'');
+  if(foot2){const fF=fitLines(foot2,W-2*side,Math.round(tsz*0.3),{family:SANS,weight:400,one:true});svg+=`<text x="${W/2}" y="${H-m*1.1}" text-anchor="middle" font-size="${fF.size}" fill="${T.muted}" font-family='${SANS}'>${esc(fF.lines[0]||'')}</text>`}
   svg+='</svg>';
   const ptMin=(C.fs||26)*s*(F.mm?F.mm[0]/W*72/25.4:0.75);
-  return {svg,W,H,s,pt:ptMin,n};
+  return {svg,W,H,s,pt:ptMin,n,pages,paged};
 }
 
 /* ---------- Export ---------- */
-async function raster(type){const ph=await blobPhotos();await prepEmbed();EMB=true;let b;try{b=build(ph)}finally{EMB=false}const img=new Image();let url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));
+async function raster(page=0){const ph=await blobPhotos();await prepEmbed();EMB=true;let b;try{b=build(ph,page)}finally{EMB=false}const img=new Image();let url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));
   const load=u=>new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('svg'));img.src=u});
-  try{await load(url)}catch(e){/* manche Handys laden das Bild mit eingebetteten Schriften nicht: ohne Schriften nochmals */URL.revokeObjectURL(url);b=build(ph);url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));await load(url)}
+  try{await load(url)}catch(e){/* manche Handys laden das Bild mit eingebetteten Schriften nicht: ohne Schriften nochmals */URL.revokeObjectURL(url);b=build(ph,page);url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));await load(url)}
   const draw=max=>{const sc=Math.min(1,Math.sqrt(max/(b.W*b.H)));const c=document.createElement('canvas');c.width=Math.round(b.W*sc);c.height=Math.round(b.H*sc);const x=c.getContext('2d');if(!x)return null;x.fillStyle=(TPL[O.tpl]||TPL.pema).bg;x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
     /* leeres Bild? (Gerät zu schwach): Mitte prüfen */try{const d=x.getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;if(d[3]===0)return null}catch(e){}return c};
   let c=rasterMax()>16e6?draw(rasterMax()):null;if(!c)c=draw(16e6);if(!c)c=draw(8e6);if(!c)c=draw(4e6);URL.revokeObjectURL(url);if(!c)throw new Error('canvas');
@@ -374,13 +381,14 @@ async function exportAs(kind,btn){if(TF.shareChoice&&TF.S.canWrite&&!window.TF_O
   const mode=exportAs.go||'';const fname0=fname;const fnameX=ext=>mode==='priv'?TF.privName(fname0(ext)):fname0(ext);const run=async()=>{
   const old=btn.innerHTML;btn.disabled=true;btn.textContent=t('po_wait');
   try{
-    if(kind==='svg'){const ph=await blobPhotos();await prepEmbed();EMB=true;let sv;try{sv=build(ph).svg}finally{EMB=false}await TF.saveFile(fnameX('svg'),sv)}
-    else if(kind==='png'||kind==='jpg'){const {canvas}=await raster();const ty=kind==='png'?'image/png':'image/jpeg';let blob=await new Promise(r=>canvas.toBlob(r,ty,0.92));if(!blob){const d=canvas.toDataURL(ty,0.92);if(d.length>30)blob=await (await fetch(d)).blob()}if(!blob)throw new Error('blob');await TF.saveFile(fnameX(kind),blob)}
-    else if(kind==='pdf'){const [{canvas,b},lib]=await Promise.all([raster(),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];
+    if(kind==='svg'){const ph=await blobPhotos();await prepEmbed();EMB=true;let sv;try{sv=build(ph,PG).svg}finally{EMB=false}await TF.saveFile(fnameX('svg'),sv)}
+    else if(kind==='png'||kind==='jpg'){const {canvas}=await raster(PG);const ty=kind==='png'?'image/png':'image/jpeg';let blob=await new Promise(r=>canvas.toBlob(r,ty,0.92));if(!blob){const d=canvas.toDataURL(ty,0.92);if(d.length>30)blob=await (await fetch(d)).blob()}if(!blob)throw new Error('blob');await TF.saveFile(fnameX(kind),blob)}
+    else if(kind==='pdf'){const [{canvas,b},lib]=await Promise.all([raster(0),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];
       const doc=new lib.jsPDF({orientation:mm[0]>mm[1]?'l':'p',unit:'mm',format:[mm[0],mm[1]]});doc.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,mm[0],mm[1]);
+      for(let k=1;k<(b.pages||1);k++){btn.textContent=t('po_wait')+' '+(k+1)+'/'+b.pages;const r2=await raster(k);doc.addPage([mm[0],mm[1]],mm[0]>mm[1]?'l':'p');doc.addImage(r2.canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,mm[0],mm[1])}
       await TF.saveFile(fnameX('pdf'),doc.output('blob'))}
     else if(kind==='pdfp'){/* für die Druckerei: rundum 3 mm mehr Hintergrund (Randpixel gestreckt), Schnitt im PDF als TrimBox */
-      const [{canvas,b},lib]=await Promise.all([raster(),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];const W=canvas.width,H=canvas.height;
+      const [{canvas,b},lib]=await Promise.all([raster(PG),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];const W=canvas.width,H=canvas.height;
       const px=Math.round(3*W/mm[0]),py=Math.round(3*H/mm[1]);const c2=document.createElement('canvas');c2.width=W+2*px;c2.height=H+2*py;const g=c2.getContext('2d');
       g.drawImage(canvas,px,py);g.drawImage(canvas,0,0,W,1,px,0,W,py);g.drawImage(canvas,0,H-1,W,1,px,H+py,W,py);g.drawImage(canvas,0,0,1,H,0,py,px,H);g.drawImage(canvas,W-1,0,1,H,W+px,py,px,H);
       g.drawImage(canvas,0,0,1,1,0,0,px,py);g.drawImage(canvas,W-1,0,1,1,W+px,0,px,py);g.drawImage(canvas,0,H-1,1,1,0,H+py,px,py);g.drawImage(canvas,W-1,H-1,1,1,W+px,H+py,px,py);
@@ -391,6 +399,28 @@ async function exportAs(kind,btn){if(TF.shareChoice&&TF.S.canWrite&&!window.TF_O
   }catch(e){console.error('export',e);TF.toast(t('dlFail')+(e&&e.message?' ('+String(e.message).slice(0,24)+')':''))}
   btn.disabled=false;btn.innerHTML=old};
   return mode==='share'&&TF.withShare?TF.withShare(run):run()}
+/* Bild gross ansehen: ganzer Bildschirm, zwei Finger, Rad, Doppeltipp */
+function zoomView(){const src=document.querySelector('#pvbox svg');if(!src||document.querySelector('.zview'))return;const vb=(src.getAttribute('viewBox')||'0 0 4 3').split(/[ ,]+/).map(Number),AR=vb[2]/vb[3];
+  const el=document.createElement('div');el.className='zview';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',TF.L5('Fotoja e pemës','Familienbild','Family picture'));
+  el.innerHTML=`<div class="zv-in">${src.outerHTML.replace(/\bid="([^"]+)"/g,'id="zv_$1"').replace(/url\(#([^)]+)\)/g,'url(#zv_$1)').replace(/href="#([^"]+)"/g,'href="#zv_$1"')}</div><div class="zv-t">${esc(TF.L5('Zmadho me dy gishta dhe tërhiqe.','Mit zwei Fingern vergrössern und schieben.','Zoom with two fingers and drag.'))}</div><button type="button" class="zv-b zv-x" aria-label="${esc(TF.t('close'))}">✕</button><button type="button" class="zv-b zv-p" aria-label="${esc(TF.t('zin'))}">+</button><button type="button" class="zv-b zv-m" aria-label="${esc(TF.t('zout'))}">−</button>`;
+  document.body.appendChild(el);const inn=el.firstChild;let bw=0,bh=0,k=1,x=0,y=0,raf=0,tm=0;const vw=()=>el.clientWidth,vh=()=>el.clientHeight;
+  const draw=()=>{raf=0;inn.style.width=bw*k+'px';inn.style.height=bh*k+'px';inn.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px)`};
+  const lim=()=>{const w=bw*k,h=bh*k;x=w<=vw()?(vw()-w)/2:Math.min(24,Math.max(vw()-w-24,x));y=h<=vh()?(vh()-h)/2:Math.min(24,Math.max(vh()-h-24,y));if(!raf)raf=requestAnimationFrame(draw)};
+  const fit=()=>{const h=vw()/AR;if(h<=vh()){bw=vw();bh=h}else{bh=vh();bw=bh*AR}k=Math.max(1,k);lim()};
+  const zoom=(f,cx,cy)=>{const n=Math.min(40,Math.max(1,k*f));f=n/k;x=cx-(cx-x)*f;y=cy-(cy-y)*f;k=n;lim()};
+  const pt=new Map();let last=0,moved=0,hint=()=>{const t=el.querySelector('.zv-t');if(t)t.style.opacity=0};
+  el.addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;el.setPointerCapture(e.pointerId);pt.set(e.pointerId,[e.clientX,e.clientY]);moved=0});
+  el.addEventListener('pointermove',e=>{const o=pt.get(e.pointerId);if(!o)return;const P2=[...pt.values()];if(pt.size===1){x+=e.clientX-o[0];y+=e.clientY-o[1];moved+=Math.abs(e.clientX-o[0])+Math.abs(e.clientY-o[1])}
+    else if(pt.size===2){const a=P2.find(q=>q!==o),d0=Math.hypot(o[0]-a[0],o[1]-a[1]),d1=Math.hypot(e.clientX-a[0],e.clientY-a[1]);x+=(e.clientX-o[0])/2;y+=(e.clientY-o[1])/2;moved=99;if(d0>4){zoom(d1/d0,(e.clientX+a[0])/2,(e.clientY+a[1])/2);hint()}}
+    pt.set(e.pointerId,[e.clientX,e.clientY]);lim()});
+  const up=e=>{if(!pt.delete(e.pointerId))return;if(moved<8&&e.type==='pointerup'){const n=Date.now();if(n-last<320){zoom(k>1.6?.01:4,e.clientX,e.clientY);last=0;hint()}else last=n}};
+  el.addEventListener('pointerup',up);el.addEventListener('pointercancel',up);el.addEventListener('wheel',e=>{e.preventDefault();zoom(Math.exp(-e.deltaY*.0016),e.clientX,e.clientY);hint()},{passive:false});
+  const key=e=>{if(e.key==='Escape'){e.stopPropagation();close()}else if(e.key==='+'||e.key==='=')zoom(1.6,vw()/2,vh()/2);else if(e.key==='-')zoom(1/1.6,vw()/2,vh()/2)};
+  let lay=null,done=false;const rm=()=>{if(done)return;done=true;removeEventListener('resize',fit);document.removeEventListener('keydown',key,true);clearTimeout(tm);el.remove()};const close=()=>{rm();if(lay)lay()};
+  if(TF.layerOpen)lay=TF.layerOpen('zview',()=>{rm();return true});
+  addEventListener('resize',fit);document.addEventListener('keydown',key,true);el.querySelector('.zv-x').onclick=close;el.querySelector('.zv-p').onclick=()=>{zoom(1.8,vw()/2,vh()/2);hint()};el.querySelector('.zv-m').onclick=()=>zoom(1/1.8,vw()/2,vh()/2);
+  fit();tm=setTimeout(hint,6000);el.querySelector('.zv-x').focus({preventScroll:true})}
+window.TF_zoomView=zoomView;
 window.TF_poster={build,raster,O,TPL,FMT,LAY,setPhoto:p=>{famPhoto=p;famHead=null;try{const i=new Image();i.onload=()=>{famAR=i.width/i.height||1;famShape=famAR>1.15?'full':'round'};i.src=p}catch(x){}}};
 
 /* ---------- Seite ---------- */
@@ -406,10 +436,10 @@ const layIco={crown:'<path d="M12 21v-7"/><path d="M12 14c-4 0-7-2.5-7-6a7 7 0 0
 function ctl(){
   const fam=D().roots.length>1;
   return `<div class="ph"><div><h1>${esc(t('po_title'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(window.TF_dlMode==='none'?TF.L5('Provo stilin, pamjen dhe formatin. Shkarkimi është vetëm për anëtarët e familjes.','Probier Stil, Ansicht und Format aus. Herunterladen können Mitglieder der Familie.','Try style, view and format. Family members can download it.'):t('po_text'))}</p>${window.TF_dlMode==='none'&&window.TF_logout&&!document.documentElement.dataset.demo&&!window.TF_OFFLINE?`<button type="button" class="btn line sm" data-relog2 style="margin-top:10px">${esc(TF.L5('Hyr sërish','Neu anmelden','Sign in again'))}</button>`:''}</div></div>
-  <div class="scroll" style="margin-bottom:16px">${PRESETS.map(p=>`<button class="chip" data-pre="${p.k}">${esc(L(p))}</button>`).join('')}</div>
+  <div class="scroll prs" style="margin-bottom:16px">${PRESETS.map(p=>`<button class="chip" data-pre="${p.k}" aria-pressed="false">${esc(L(p))}</button>`).join('')}</div>
   <div class="studio">
     <button type="button" id="pvmini" class="pvmini" hidden aria-label="${esc(TF.L5('Shiko foton të zmadhuar','Bild gross ansehen','View the picture large','Voir l’image en grand','Vedi l’immagine in grande'))}"></button>
-    <div class="pv card"><div id="pvbox"></div><div class="pvinfo"><span id="pvinfo"></span></div>
+    <div class="pv card"><div id="pvbox"></div><button type="button" class="btn line sm pvzoom" onclick="TF_zoomView()">${ico('zin')}${esc(TF.L5('Shiko të madhe','Gross ansehen','View large','Voir en grand','Vedi in grande'))}</button><div class="pvinfo"><span id="pvinfo"></span></div>
       <div class="dl"${window.TF_dlMode==='none'?' hidden':''}><span class="pvread" id="pvread" hidden></span><button class="btn line sm" id="pvbig" hidden>${ico('zin')}${esc(TF.L5('Format më i madh','Grösseres Format','Larger format','Format plus grand','Formato più grande'))}</button>${['png','jpg','pdf','svg'].map((k,i)=>`<button class="btn ${i?'line':''} sm" data-ex="${k}">${ico('download')}${k.toUpperCase()}</button>`).join('')}${`<button class="btn line sm" data-ex="pdfp"${/^a\d/.test(O.fmt)?'':' hidden'} title="${esc(TF.L5('Me 3 mm skaj për prerje','Mit 3 mm Rand zum Schneiden','With 3 mm bleed for trimming'))}">${ico('download')}${esc(TF.L5('PDF për shtypshkronjën','PDF für die Druckerei','PDF for the print shop'))}</button>`}</div></div>
     <div class="ctl">
       <section class="startsec"><h4>${esc(t('po_start'))}</h4><p class="muted" style="font-size:13.5px;margin:0 0 10px">${esc(t('po_startT'))}</p>
@@ -450,9 +480,13 @@ const SWV={crown:['spouses','nick','unnamed'],fan:['spouses','nick','unnamed'],s
 function stVis(v){v=v||document;const ok=new Set([...(SWV[O.lay]||SWV.crown),'showDate']);v.querySelectorAll('[data-ck]').forEach(c=>{const l=c.closest('label');if(l)l.hidden=!ok.has(c.dataset.ck)});
   const nd=v.querySelector('#po_node'),ed=v.querySelector('#po_edge');if(nd)nd.closest('label').hidden=!ok.has('node');if(ed)ed.closest('label').hidden=!ok.has('edge');
   const nm=v.querySelector('[data-names]');if(nm)nm.closest('.seg').hidden=O.lay==='ring'}
-function preview(){clearTimeout(pvT);stVis();pvT=setTimeout(()=>{const box=$('#pvbox');if(!box)return;const b=build({});
+/* gewählte Vorlage rot zeigen und in der Reihe sichtbar halten (nur seitlich schieben) */
+function markPre(){let on=null;document.querySelectorAll('[data-pre]').forEach(b=>{const p=PRESETS.find(x=>x.k===b.dataset.pre);const ok=!!p&&!on&&Object.keys(p.o).every(k=>O[k]===p.o[k]);b.classList.toggle('on',ok);b.setAttribute('aria-pressed',ok);if(ok)on=b});
+  if(on){const r=on.parentNode;if(r.scrollWidth>r.clientWidth+4)r.scrollLeft=on.offsetLeft-r.offsetLeft-(r.clientWidth-on.offsetWidth)/2}}
+let PG=0;
+function preview(){clearTimeout(pvT);stVis();markPre();pvT=setTimeout(()=>{const box=$('#pvbox');if(!box)return;let b=build({},PG);if(PG&&PG>=(b.pages||1)){PG=0;b=build({},0)}
   box.innerHTML=b.svg.replace(/<svg ([^>]*?)width="\d+" height="\d+"/,'<svg $1width="100%" height="100%" preserveAspectRatio="xMidYMid meet"');
-  box.style.aspectRatio=b.W+'/'+b.H;
+  box.style.aspectRatio=b.W+'/'+b.H;box.style.setProperty('--ar',(b.W/b.H).toFixed(4));
   /* kleine Vorschau oben auf dem Handy, solange das grosse Bild nicht zu sehen ist */
   const mini=$('#pvmini');if(mini){mini.innerHTML=box.innerHTML.replace(/\bid="([^"]+)"/g,'id="mv_$1"').replace(/url\(#([^)]+)\)/g,'url(#mv_$1)').replace(/href="#([^"]+)"/g,'href="#mv_$1"');mini.style.aspectRatio=b.W+'/'+b.H}
   const digital=['sq','st','wd'].includes(O.fmt);const small=!digital&&b.pt<4.5;
@@ -461,15 +495,18 @@ function preview(){clearTimeout(pvT);stVis();pvT=setTimeout(()=>{const box=$('#p
   const rd=$('#pvread'),bg=$('#pvbig');if(rd){const lv=digital?'':b.pt>=7?'ok':b.pt>=5?'mid':'bad';rd.hidden=!lv;rd.className='pvread '+lv;
     rd.textContent=lv==='ok'?TF.L5('Emrat lexohen mirë','Gut lesbar','Easy to read','Bien lisible','Ben leggibile'):lv==='mid'?TF.L5('Emrat lexohen me vështirësi','Knapp lesbar','Barely readable','Tout juste lisible','Appena leggibile'):TF.L5('Emrat janë shumë të vegjël','Zu klein','Too small','Trop petit','Troppo piccolo');
     const nx=BIG[O.fmt];if(bg){bg.hidden=!(lv&&lv!=='ok'&&nx);bg.onclick=()=>{O.fmt=nx;save();document.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x.dataset.fmt===nx));preview()}}}
-  $('#pvinfo').innerHTML=`${esc(b.n)} ${esc(b.n===1?TF.L5('anëtar','Person','person','personne','persona'):TF.L5('anëtarë','Personen','people','personnes','persone'))} · ${(()=>{const sc=Math.min(1,Math.sqrt(rasterMax()/(b.W*b.H)));return Math.round(b.W*sc)+'×'+Math.round(b.H*sc)})()} px`+(digital?` · ${esc(t('po_screen'))}`:` · ${esc(t('po_font'))}: <b class="${small?'warn':''}">${b.pt.toFixed(1)} pt</b>${small?' · '+esc(t('po_small')):''}`)+(FANCAP&&FANCAP.hidden?`<br><span class="warn">${esc(TF.L5(`Vetëm ${FANCAP.cap} brezat e para, që çdo emër të ketë vend (${FANCAP.hidden} nuk duken).`,`Nur die ersten ${FANCAP.cap} Generationen, damit jeder Name Platz hat (${FANCAP.hidden} nicht sichtbar).`,`Only the first ${FANCAP.cap} generations, so every name fits (${FANCAP.hidden} not shown).`))}</span> <button type="button" class="btn line sm" id="pv_list">${esc(TF.L5('Të gjithë emrat si listë','Alle Namen als Liste','All names as a list'))}</button>`:'');const pl=$('#pv_list');if(pl)pl.onclick=()=>{O.lay='list';try{save()}catch(e){}TF.renderView(false)}},60)}
+  $('#pvinfo').innerHTML=`${esc(b.n)} ${esc(b.n===1?TF.L5('anëtar','Person','person','personne','persona'):TF.L5('anëtarë','Personen','people','personnes','persone'))} · ${(()=>{const sc=Math.min(1,Math.sqrt(rasterMax()/(b.W*b.H)));return Math.round(b.W*sc)+'×'+Math.round(b.H*sc)})()} px`+(digital?` · ${esc(t('po_screen'))}`:` · ${esc(t('po_font'))}: <b class="${small?'warn':''}">${b.pt.toFixed(1)} pt</b>${small?' · '+esc(t('po_small')):''}`)+(FANCAP&&FANCAP.hidden?`<br><span class="warn">${esc(TF.L5(`Vetëm ${FANCAP.cap} brezat e para, që çdo emër të ketë vend (${FANCAP.hidden} nuk duken).`,`Nur die ersten ${FANCAP.cap} Generationen, damit jeder Name Platz hat (${FANCAP.hidden} nicht sichtbar).`,`Only the first ${FANCAP.cap} generations, so every name fits (${FANCAP.hidden} not shown).`))}</span> <button type="button" class="btn line sm" id="pv_list">${esc(TF.L5('Të gjithë emrat si listë','Alle Namen als Liste','All names as a list'))}</button>`:'')+(b.paged?`<div class="pvpg"><span class="seg2" role="group">${[['n',TF.L5('Normale','Normal','Normal','Normal','Normale')],['g',TF.L5('E madhe','Gross','Large','Grand','Grande')]].map(([k,x])=>`<button type="button" class="btn ${(O.lsz||'n')===k?'':'line '}sm" data-lsz="${k}" aria-pressed="${(O.lsz||'n')===k}">${esc(x)}</button>`).join('')}</span>${b.pages>1?`<span class="pvnav"><button type="button" class="btn line sm" data-pg="-1"${PG?'':' disabled'} aria-label="${esc(TF.L5('Faqja e mëparshme','Seite zurück','Previous page'))}">‹</button><b>${esc(TF.L5('Faqja','Seite','Page','Page','Pagina'))} ${PG+1} / ${b.pages}</b><button type="button" class="btn line sm" data-pg="1"${PG+1<b.pages?'':' disabled'} aria-label="${esc(TF.L5('Faqja tjetër','Seite weiter','Next page'))}">›</button></span>`:''}<small>${esc(b.pages>1?TF.L5(`PDF-ja ka ${b.pages} faqe.`,`Das PDF hat ${b.pages} Seiten.`,`The PDF has ${b.pages} pages.`):TF.L5('PDF-ja ka një faqe.','Das PDF hat eine Seite.','The PDF has one page.'))}</small></div>`:'');
+  document.querySelectorAll('#pvinfo [data-lsz]').forEach(x=>x.onclick=()=>{O.lsz=x.dataset.lsz;PG=0;save();preview()});document.querySelectorAll('#pvinfo [data-pg]').forEach(x=>x.onclick=()=>{PG=Math.max(0,PG+(+x.dataset.pg));preview()});
+  const pl=$('#pv_list');if(pl)pl.onclick=()=>{O.lay='list';try{save()}catch(e){}TF.renderView(false)}},60)}
 const $=s=>document.querySelector(s);
 TF.RV.posteri=()=>{const g=TF.guard();if(g)return g;return ctl()};
 TF.RV.posteri_after=v=>{
+  {const pb=v.querySelector('#pvbox');if(pb){pb.setAttribute('role','button');pb.tabIndex=0;pb.setAttribute('aria-label',TF.L5('Shiko foton të zmadhuar','Bild gross ansehen','View the picture large'));pb.onclick=zoomView;pb.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();zoomView()}}}}
   {const mini=v.querySelector('#pvmini'),pv=v.querySelector('.studio .pv');if(mini&&pv&&'IntersectionObserver' in window){
     const io=new IntersectionObserver(es=>{const e=es[0];mini.hidden=!(innerWidth<1000&&!e.isIntersecting&&e.boundingClientRect.top<0)},{threshold:0.02});io.observe(pv.querySelector('#pvbox')||pv);
     mini.onclick=()=>pv.scrollIntoView({behavior:'smooth',block:'start'})}}
   const re=()=>{save();const y=scrollY;TF.renderView(false);scrollTo(0,y)};
-  v.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=PRESETS.find(x=>x.k===b.dataset.pre);Object.assign(O,p.o);re();TF.toast(L(p))});
+  v.querySelectorAll('[data-pre]').forEach(b=>b.onclick=()=>{const p=PRESETS.find(x=>x.k===b.dataset.pre);const sl=b.parentNode.scrollLeft;PG=0;Object.assign(O,p.o);re();const r2=document.querySelector('.prs');if(r2)r2.scrollLeft=sl;markPre();TF.toast(L(p))});
   v.querySelectorAll('[data-tpl]').forEach(b=>b.onclick=()=>{O.tpl=b.dataset.tpl;O.lay=O.lay==='ring'?'ring':TPL[O.tpl].lay;if(O.lay==='v'||O.lay==='u')O.vert=true;v.querySelectorAll('[data-tpl]').forEach(x=>x.classList.toggle('on',x===b));v.querySelectorAll('[data-lay]').forEach(x=>x.classList.toggle('on',x.dataset.lay===O.lay));save();preview()});
   v.querySelectorAll('[data-lay]').forEach(b=>b.onclick=()=>{const was=O.lay;O.lay=b.dataset.lay;if((was==='ring')!==(O.lay==='ring')){re();return}v.querySelectorAll('[data-lay]').forEach(x=>x.classList.toggle('on',x===b));save();preview()});
   v.querySelectorAll('[data-fmt]').forEach(b=>b.onclick=()=>{O.fmt=b.dataset.fmt;v.querySelectorAll('[data-fmt]').forEach(x=>x.classList.toggle('on',x===b));save();preview()});

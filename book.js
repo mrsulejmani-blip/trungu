@@ -59,7 +59,7 @@ function famCounts(ids){const norm=TF.norm;const eff=id=>{let p=P(id),n=0;while(
 const byYear=(a,b)=>((+P(a).by||9999)-(+P(b).by||9999))||TF.fullName(P(a)).localeCompare(TF.fullName(P(b)),'sq');
 function generations(ids){const d=D();ids=ids.filter(id=>d.gen.has(id));const set=new Set(ids);const by=new Map();ids.forEach(id=>{const g=d.gen.get(id);if(!by.has(g))by.set(g,[]);by.get(g).push(id)});
   return [...by.keys()].sort((a,b)=>a-b).map((g,i)=>{const arr=by.get(g);const groups=new Map();arr.forEach(id=>{const k=set.has(P(id).p)?P(id).p:'_'+id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(id)});
-    groups.forEach(v=>v.sort(byYear));const keys=[...groups.keys()].sort((a,b)=>{const pa=P(a),pb=P(b);return ((pa&&+pa.by)||9999)-((pb&&+pb.by)||9999)||(pa?TF.fullName(pa):'').localeCompare(pb?TF.fullName(pb):'')});
+    groups.forEach((v,k)=>{const o=P(k)?TF.kidsOf(k):null;v.sort(o?(x,y)=>o.indexOf(x)-o.indexOf(y):byYear)});const keys=[...groups.keys()].sort((a,b)=>{const pa=P(a),pb=P(b);return ((pa&&+pa.by)||9999)-((pb&&+pb.by)||9999)||(pa?TF.fullName(pa):'').localeCompare(pb?TF.fullName(pb):'')});
     return {g,no:i+1,ids:arr,groups:keys.map(k=>({parent:P(k)?k:'',ids:groups.get(k)}))}})}
 const GL={sq:['Bashkëshortja: ','Bashkëshorti: '],de:['Ehefrau: ','Ehemann: '],en:['Wife: ','Husband: '],fr:['Épouse : ','Époux : '],it:['Moglie: ','Marito: ']};
 const BF={fr:['Né : ','Née : '],it:['Nato: ','Nata: ']},DF={it:['Morto: ','Morta: ']};
@@ -68,10 +68,13 @@ const dateL=(d,m,y)=>{const M=BX().MON[m-1];return TF.lang==='de'?`${d}. ${M} ${
 window.TF_dateL=dateL;
 const VMT=()=>TF.L5('Fshatrat e martesave','Die Dörfer der Heirat','The marriage villages');
 const vmL=ids=>{const m=new Map();for(const id of ids){const p=P(id);if(!p||p.hid||p.g!=='f'||!String(p.vm||'').trim())continue;const v=String(p.vm).trim(),k=TF.norm(v);if(!m.has(k))m.set(k,{v,l:[]});const pn=TF.parentName(id);m.get(k).l.push(p.n+(pn?` (${pn})`:''))}return [...m.values()].sort((a,b)=>b.l.length-a.l.length||a.v.localeCompare(b.v,'sq'))};
+/* verheiratete Töchter, bei denen das Dorf noch fehlt */
+const vmMiss=ids=>[...ids].map(P).filter(p=>p&&p.g==='f'&&!p.hid&&!String(p.vm||'').trim()&&p.cs!=='ndare'&&p.cs!=='beqar'&&(p.sp||p.spId||p.cs==='martuar'||TF.kidsOf(p.id).length));
 function entry(id){const p=P(id);const par=P(p.p);const fat=par&&par.g==='m'?par.n:(p.ft?p.ft.split(/\s+/)[0]:'');
   const head=TF.tidy([p.n,fat?`(${fat})`:'',p.ln].filter(Boolean).join(' '))+(p.nk?` «${p.nk}»`:'');
-  const lines=[];const born=p.bd?TF.years(p):p.by;const bl=[born?gl(BF,p,BL().born)+(p.bd?dateL(+p.bd.slice(8),+p.bd.slice(5,7),p.bd.slice(0,4)):p.by):'',TF.place(p.pl)].filter(Boolean).join(' · ');if(bl)lines.push(bl);
+  const lines=[];const born=p.bd?TF.years(p):p.by;const bl=[born?gl(BF,p,BL().born)+(p.bd?dateL(+p.bd.slice(8),+p.bd.slice(5,7),p.bd.slice(0,4)):p.by):'',p.pl?(born?'':TF.L5('Vendlindja: ','Geburtsort: ','Place of birth: '))+TF.place(p.pl):''].filter(Boolean).join(' · ');if(bl)lines.push(bl);
   const cp=TF.childPhrase(id);if(cp)lines.push(cp);
+  /* eigene Geschichte aus der Auswanderung, z. B. «1914 – 1918: …» */if(p.fm&&p.fm[TF.lang])lines.push((p.fm.y?p.fm.y+': ':'')+p.fm[TF.lang]);
   let sp=p.spId&&P(p.spId)?TF.fullName(P(p.spId)):TF.tidy(p.sp);
   /* Notiz wiederholt nur den Ehepartner («Bashkëshortja X, lindur më …»): Geburtsangabe in die Zeile, Satz aus der Notiz weg */
   let ntx=p.nt||'';let spBorn='';
@@ -97,9 +100,9 @@ function entry(id){const p=P(id);const par=P(p.p);const fat=par&&par.g==='m'?par
   const plus=TF.L5(', si dhe ',', dazu ',', plus ',', ainsi que ',', inoltre ');
   if(tot){if(!named.length&&!un)lines.push(cnt(hidN));else if(!named.length)lines.push(hidN?cnt(hidN)+plus+un:BL().kids+un);else lines.push((tot===1&&named.length===1?kid1:BL().kids)+named.join(', ')+(hidN?more(hidN):'')+(un?(TF.lang==='fr'?' ; ':'; ')+un:''))}
   /* Töchter: in welches Dorf sie geheiratet haben; gleich wie der Wohnort nur eine Zeile */
-  const vmS=p.g==='f'&&!p.hid?String(p.vm||'').trim():'';if(vmS&&TF.norm(vmS)===TF.norm(p.res||''))lines.push(TF.L5('Vendi i martesës dhe i banimit: ','Heiratsort und Wohnort: ','Married into and lives in: ')+TF.place(vmS));else{if(vmS)lines.push(TF.L5('Vendi i martesës: ','Heiratsort: ','Married into: ')+TF.place(vmS));if(p.res)lines.push(BL().res+TF.place(p.res))}if(p.job)lines.push(BL().job+(TF.trText?TF.trText(p.job):p.job));
+  const vmS=p.g==='f'&&!p.hid?String(p.vm||'').trim():'';if(vmS&&TF.norm(vmS)===TF.norm(p.res||''))lines.push(TF.L5('Vendi i martesës dhe i banimit: ','Heiratsort und Wohnort: ','Place of marriage and residence: ')+TF.place(vmS));else{if(vmS)lines.push(TF.L5('Vendi i martesës: ','Heiratsort: ','Place of marriage: ')+TF.place(vmS));if(p.res)lines.push(BL().res+TF.place(p.res))}if(p.job)lines.push(BL().job+(TF.trText?TF.trText(p.job):p.job));
   if(p.dy||p.dd)lines.push(gl(DF,p,BL().died)+(p.dd?dateL(+p.dd.slice(8),+p.dd.slice(5,7),p.dd.slice(0,4)):p.dy));
-  else if(p.dec||(TF.alive&&!TF.alive(p))){const dt=TF.L5(p.g==='f'?'E ndjerë, viti nuk dihet':p.g==='m'?'I ndjerë, viti nuk dihet':'I/e ndjerë, viti nuk dihet','Verstorben, Jahr unbekannt','Deceased, year unknown',p.g==='f'?'Décédée, année inconnue':'Décédé, année inconnue',p.g==='f'?'Defunta, anno sconosciuto':'Defunto, anno sconosciuto');if(!p.dec&&bl&&lines[0]===bl)lines[0]=bl+' · '+dt;else lines.push(dt)}
+  else if(p.dec||(TF.alive&&!TF.alive(p))){const dt=TF.L5(p.g==='f'?'E ndjerë, viti nuk dihet':p.g==='m'?'I ndjerë, viti nuk dihet':'I/e ndjerë, viti nuk dihet','Verstorben, Jahr unbekannt','Deceased, year unknown',p.g==='f'?'Décédée, année inconnue':'Décédé, année inconnue',p.g==='f'?'Defunta, anno sconosciuto':'Defunto, anno sconosciuto');if(!p.dec&&bl&&born&&lines[0]===bl)lines[0]=bl+' · '+dt;else lines.push(dt)}
   /* Notiz, die nur sagt, was schon darüber steht, weglassen */
   if(ntx&&cp){const W=x=>TF.norm(x).split(/[^a-z0-9]+/).filter(w=>w.length>=3);const nw=W(TF.trText?TF.trText(ntx):ntx),cw=W(cp);if(nw.length&&nw.length<=6&&nw.every(w=>cw.some(c=>w.startsWith(c)||c.startsWith(w))))ntx=''}
   if(ntx){const nt=TF.trText?TF.trText(ntx):ntx;/* bis 1200 Zeichen ganz; ein Eintrag wird nicht auf zwei Seiten verteilt */let tx=nt;if(nt.length>1200){const c=nt.slice(0,1200),i=Math.max(c.lastIndexOf('. '),c.lastIndexOf('! '),c.lastIndexOf('? '));tx=(i>400?c.slice(0,i+1):c.slice(0,c.lastIndexOf(' '))+' …')+' '+TF.L5('Më shumë në profil.','Mehr im Profil.','More in the profile.')}lines.push(tx)}
@@ -143,6 +146,10 @@ async function bleedBook(book){const lib=await window.TF_loadJsPDF();const d=new
       else if(op==='triangle'){for(let j=0;j<6;j++)a[j]+=3}else if(op==='text'){a[1]+=3;a[2]+=3}
       try{d[op](...a)}catch(e){}}
     const pc=d.internal.getCurrentPageInfo().pageContext;pc.trimBox={bottomLeftX:3*k,bottomLeftY:3*k,topRightX:213*k,topRightY:300*k};pc.bleedBox={bottomLeftX:0,bottomLeftY:0,topRightX:216*k,topRightY:303*k}});
+  /* Druckerei: Seitenzahl durch 4 teilbar, zuletzt die Rückseite in der Farbe vom Umschlag */
+  {const st=STY[B.style]||STY.filigran,need=(4-book.rec.length%4)%4;for(let i=0;i<need;i++){d.addPage([216,303],'p');const last=i===need-1;d.setFillColor(...(last?st.cover:st.page));d.rect(0,0,216,303,'F');
+    if(last){d.setDrawColor(...st.coverInk);d.setLineWidth(.5);d.rect(13,13,190,277);d.setLineWidth(.2);d.rect(15.5,15.5,185,272)}
+    const pc=d.internal.getCurrentPageInfo().pageContext;pc.trimBox={bottomLeftX:3*k,bottomLeftY:3*k,topRightX:213*k,topRightY:300*k};pc.bleedBox={bottomLeftX:0,bottomLeftY:0,topRightX:216*k,topRightY:303*k}}}
   return d}
 let LAST=null;window.TF_bookLast=()=>LAST;
 function viewer(book,pdfName,at=0){const LB=BL();const role=TF.S.role||'';const canDl=window.TF_dlMode!=='none';
@@ -380,12 +387,16 @@ async function makeBook(progress){
 
   /* Die Dörfer der Heirat: das Dorf mit den meisten Frauen zuerst, darunter die Namen mit dem Vater */
   if(B.vmk){const VL=vmL(ids);if(VL.length){newPage(VMT());toc.push([VMT(),pageNo]);col(st.ink);doc.setFont(F,'bold');doc.setFontSize(20);T(VMT(),PW/2,top+10,{align:'center'});ornament(top+16);
+    const OP=vmMiss(ids);doc.setFont(F,'normal');doc.setFontSize(8.6);const oN=OP.length?doc.splitTextToSize(SAFE(OP.map(p=>p.n+(TF.parentName(p.id)?` (${TF.parentName(p.id)})`:'')).join(' · ')),PW-2*M):[],oH=OP.length?8+oN.length*3.6:0,bt0=bottom;{const bottom=bt0-oH;
     const n=VL.reduce((a,x)=>a+x.l.length,0);doc.setFont(F,'italic');doc.setFontSize(9.5);col(st.soft);T(TF.L5(`${n} vajza · ${VL.length} fshatra dhe vende`,`${n} Töchter · ${VL.length} Dörfer und Orte`,`${n} daughters · ${VL.length} villages and places`),PW/2,top+23,{align:'center'});
-    const cw=(PW-2*M-12)/3;let c=0,start=top+32,y=start;let LH=4.6;const need=lh=>{let c0=0,y0=start;for(const x of VL){const h=lh*1.5+x.l.length*lh+lh*.6;if(y0+Math.min(h,lh*3.2)>bottom){c0++;y0=start}for(let i=0;i<x.l.length+1.5;i++){y0+=lh;if(y0>bottom){c0++;y0=start}}y0+=lh*.6}return c0};for(const v of [4.6,4.4,4.2,4.0,3.8]){LH=v;if(need(v)<3)break}
+    if(OP.length)T(TF.L5(OP.length===1?'Te 1 vajzë tjetër e martuar mungon ende fshati.':`Te ${OP.length} vajza të tjera të martuara mungon ende fshati.`,OP.length===1?'Bei 1 weiteren verheirateten Tochter fehlt das Dorf noch.':`Bei ${OP.length} weiteren verheirateten Töchtern fehlt das Dorf noch.`,OP.length===1?'For 1 more married daughter the village is still missing.':`For ${OP.length} more married daughters the village is still missing.`),PW/2,top+27.5,{align:'center'});
+    const cw=(PW-2*M-12)/3;let c=0,start=top+(OP.length?36:32),y=start;let LH=4.6;const need=lh=>{let c0=0,y0=start;for(const x of VL){const h=lh*1.5+x.l.length*lh+lh*.6;if(y0+Math.min(h,lh*3.2)>bottom){c0++;y0=start}for(let i=0;i<x.l.length+1.5;i++){y0+=lh;if(y0>bottom){c0++;y0=start}}y0+=lh*.6}return c0};for(const v of [4.6,4.4,4.2,4.0,3.8,3.6]){LH=v;if(need(v)<3)break}
     const nx=()=>{c++;y=start;if(c>2){newPage(VMT());c=0;start=top+6;y=start}};
     for(const x of VL){if(y+LH*3.2>bottom)nx();const xx=()=>M+c*(cw+6);doc.setFont(F,'bold');doc.setFontSize(10.5);col(st.acc);T(TF.place(x.v),xx(),y);doc.setFont(F,'normal');doc.setFontSize(8.6);col(st.soft);T(String(x.l.length),xx()+cw,y,{align:'right'});draw(st.gold);doc.setLineWidth(0.1);doc.line(xx(),y+1.4,xx()+cw,y+1.4);y+=LH*1.4;
       for(const nm of x.l){if(y>bottom)nx();doc.setFont(F,'normal');let fs=8.6;doc.setFontSize(fs);while(fs>6.8&&doc.getTextWidth(SAFE(nm))>cw){fs-=.3;doc.setFontSize(fs)}col(st.ink);T(nm,xx(),y);y+=LH}y+=LH*.7}
-    if(c===0)wm(y)}}
+    if(c===0&&!OP.length)wm(y);
+    if(OP.length){draw(st.gold);doc.setLineWidth(0.1);const y0=bt0-oH+4;doc.line(M,y0-3.6,PW-M,y0-3.6);doc.setFont(F,'bold');doc.setFontSize(9.5);col(st.acc);T(TF.L5('Fshati ende mungon','Dorf fehlt noch','Village still missing'),M,y0);doc.setFont(F,'normal');doc.setFontSize(8.6);col(st.ink);oN.forEach((l,i)=>T(l,M,y0+4+i*3.6))}}
+    }}
 
   /* Namensregister: drei Spalten, Buchstabe bleibt bei seinem ersten Namen */
   if(B.index){progress&&progress(t('bk_index'));newPage(LB.index);toc.push([LB.index,pageNo]);
