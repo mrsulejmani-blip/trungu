@@ -1037,3 +1037,5 @@ button.hbl{width:100%;border:0;background:none;color:inherit;font:inherit;text-a
 button.mo i b.w{color:#fff;text-shadow:none}
 
 .hb.hbl{grid-template-columns:var(--hbl,minmax(84px,120px)) 1fr auto}.hbl .r{white-space:nowrap;min-width:3.4em;text-align:right}.hbc{margin-left:6px}
+
+.pt-c.acc{align-items:flex-start}.pt-c.acc .pt-t b,.pt-c.acc .pt-t small{white-space:normal}.pt-c.acc .pt-t small b{display:inline;font-size:inherit}.pt-c.acc .dgwarn{margin-top:4px;font-weight:600}.pt-c.acc .pt-a{flex-wrap:wrap}@media(max-width:520px){.pt-c.acc .pt-a{justify-content:flex-start}}.pt-l+.autoc{margin-top:16px}
