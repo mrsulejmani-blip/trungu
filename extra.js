@@ -159,16 +159,18 @@ function grpList(){const done=new Set(TF.LS.get('grpDone',[]));const ok=K.list.f
       {label:L5('Dërgo në WhatsApp','Per WhatsApp senden','Send by WhatsApp'),kind:'line',fn:()=>{const v=document.querySelector('#grp_t').value;window.open('https://wa.me/?text='+encodeURIComponent(v),'_blank','noopener');return false}},
       {label:L5('E dërgova','Ist gesendet','Sent'),fn:()=>{TF.LS.set('grpDone',[...done,...ok.map(k=>k.id)].slice(-2000));TF.toast(L5('U shënua. Herën tjetër vijnë vetëm të rejat.','Notiert. Nächstes Mal kommen nur die neuen.','Noted. Next time only new ones.'))}}]:[{label:TF.t('ok')}]})}
 TF.grpList=grpList;
-TF.RV.kontribute=()=>{const g=TF.guard();if(g)return g;const tab=S.ktab||'pending';
-  const pend=K.list.filter(k=>k.st==='pending').sort((a,b)=>b.t-a.t),ok=K.list.filter(k=>k.st==='ok').sort((a,b)=>b.t-a.t),no=K.list.filter(k=>k.st==='no').sort((a,b)=>b.t-a.t);
-  const avg=K.fb.length?K.fb.reduce((a,f)=>a+(+f.stars||0),0)/K.fb.filter(f=>f.stars).length||0:0;
-  const card=k=>{if(k.kind==='msg')return msgCard(k);if(k.kind==='fix')return fixCard(k);const isBd=k.kind==='bd';const fm=k.st==='ok'||isBd?'':fatherMatch(k);const dp=k.st==='ok'||isBd?[]:dupes(k);return `<div class="card kc" data-k="${esc(k.id)}"><div class="kc-h"><span class="av ${k.g==='f'?'f':k.g==='m'?'':'u'}">${esc((k.n[0]||'?').toUpperCase())}</span><div><b>${esc(k.n+' '+k.ln)}</b><small class="muted">${esc(fmtD(k.t))}${k.who?' · '+esc(k.who):''}</small></div>
+/* eine Karte, auch für «Für dich» in der Verwaltung */
+const kCard=k=>{if(k.kind==='msg')return msgCard(k);if(k.kind==='fix')return fixCard(k);const isBd=k.kind==='bd';const fm=k.st==='ok'||isBd?'':fatherMatch(k);const dp=k.st==='ok'||isBd?[]:dupes(k);return `<div class="card kc" data-k="${esc(k.id)}"><div class="kc-h"><span class="av ${k.g==='f'?'f':k.g==='m'?'':'u'}">${esc((k.n[0]||'?').toUpperCase())}</span><div><b>${esc(k.n+' '+k.ln)}</b><small class="muted">${esc(fmtD(k.t))}${k.who?' · '+esc(k.who):''}</small></div>
       <span class="badge${k.st==='pending'?'':' ink'}">${esc(t('k_st_'+k.st))}</span></div>
     ${voteLine(k)}<dl class="kv">${factsOf(k).map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl>
     ${isAdmin()?`${k.st==='ok'?'':isBd?`<div class="kc-an"><span class="badge ink">${esc(bdT())}: ${esc(P(k.pid)?TF.fullName(P(k.pid)):k.n)} · ${esc(k.b)}</span></div>`:`<div class="kc-an">${fm?`<span class="badge ink">${esc(t('k_parentFound'))}: ${esc(TF.fullName(P(fm)))}</span>`:k.ft?`<span class="badge">${esc(t('k_parentNo'))}</span>`:''}${dp.length?`<span class="badge">${esc(t('k_dup'))}: ${dp.map(id=>esc(TF.fullName(P(id)))).join(', ')}</span>`:`<span class="badge ink">${esc(t('k_nodup'))}</span>`}</div>`}
       ${k.kind==='msg'?'':`<label class="f"><span>${esc(L5('Përgjigje për personin','Antwort an die Person','Reply to the person','Réponse à la personne','Risposta alla persona'))} · ${esc(L5('e sheh ai/ajo','sieht sie oder er','they will see it','elle ou il la voit','la vedrà'))}</span><textarea class="k_reply" rows="2" style="min-height:56px">${esc(k.reply||'')}</textarea></label>`}
       <label class="f"><span>${esc(L5('Shënim i brendshëm, vetëm për ty','Interne Notiz, nur für dich','Internal note, only for you','Note interne, seulement pour vous','Nota interna, solo per te'))}</span><textarea class="k_note" rows="2" style="min-height:56px">${esc(noteOf(k))}</textarea></label>
       <div class="ac" style="display:flex;gap:8px;flex-wrap:wrap">${k.st!=='ok'?`<button class="btn sm" data-ka="ok">${ico('plus')}${esc(t('k_approve'))}</button>`:k.pid&&P(k.pid)?`<button class="btn line sm" data-open="${esc(k.pid)}">${ico('arrow')}${esc(TF.fullName(P(k.pid)))}</button>`:''}${k.st==='pending'?`<button class="btn line sm" data-ka="no">${esc(t('k_reject'))}</button>`:''}${k.st!=='pending'?`<button class="btn line sm" data-ka="pending">${esc(t('k_reopen'))}</button>`:''}<button class="danger" data-ka="del">${ico('trash')}${esc(t('delBtn'))}</button></div>`:''}</div>`};
+window.TF_kCard=id=>{const k=K.list.find(x=>String(x.id)===String(id));return k?kCard(k):''};
+TF.RV.kontribute=()=>{const g=TF.guard();if(g)return g;const tab=S.ktab||'pending';
+  const card=kCard;const pend=K.list.filter(k=>k.st==='pending').sort((a,b)=>b.t-a.t),ok=K.list.filter(k=>k.st==='ok').sort((a,b)=>b.t-a.t),no=K.list.filter(k=>k.st==='no').sort((a,b)=>b.t-a.t);
+  const avg=K.fb.length?K.fb.reduce((a,f)=>a+(+f.stars||0),0)/K.fb.filter(f=>f.stars).length||0:0;
   const list=tab==='pending'?pend:tab==='ok'?ok:tab==='no'?no:null;
   return `<div class="ph"><div><h1>${esc(t('nav_kontribute'))}</h1><p class="muted" style="margin-top:8px;max-width:64ch">${esc(t('k_text'))}</p></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap">${isAdmin()?`<button class="btn line" id="k_grp">${ico('chat')}${esc(L5('Lista për grupin','Liste für die Gruppe','List for the group'))}</button>`:''}${canSend()?`${window.TF_CLOUD&&!isAdmin()?`<button class="btn" id="k_fix" data-dgchk="1">${ico('edit')}${esc(L5('Diçka nuk është e saktë te një person','Etwas stimmt nicht bei einer Person','Something is wrong with a person'))}</button><button class="btn line" id="k_new">${ico('plus')}${esc(L5('Mungon një person','Fehlende Person melden','Report a missing person'))}</button>`:`<button class="btn" id="k_new">${ico('kontribute')}${esc(t('k_send'))}</button>`}<button class="btn line" id="f_new">${ico('star')}${esc(t('fb_send'))}</button>`:''}</div></div>
@@ -249,6 +251,9 @@ TF.RV.kontribute_after=v=>{
     actions:[{label:t('cancel'),kind:'line'},{label:L5('Po, trego','Ja, zeigen','Yes, show','Oui, afficher','Sì, mostra'),fn:()=>{const go=()=>fbSave(f,{ok:true,pub:true,seen:1});if(kidHits(f.text+' '+(f.reply||'')).length)setTimeout(()=>kidWarn(go),60);else go();return true}}]})});
   v.querySelectorAll('[data-fread]').forEach(b=>b.onclick=()=>{const f=K.fb.find(x=>x.id===b.dataset.fread);if(f)fbSave(f,window.TF_CLOUD?{seen:1}:{})});
   v.querySelectorAll('[data-fd]').forEach(b=>b.onclick=async()=>{const f=K.fb.find(x=>x.id===b.dataset.fd);if(await delK('pershtypje',f.id))TF.toast(t('deleted',''),async()=>{await putK('pershtypje',f)})});
+  kBind(v);
+};
+function kBind(v){
   v.querySelectorAll('.kc').forEach(c=>{const k=K.list.find(x=>x.id===c.dataset.k);if(!k)return;
     /* Notiz und Antwort werden beim Verlassen des Feldes und zusammen mit jedem Entscheid gespeichert */
     const vals=()=>({reply:(c.querySelector('.k_reply')||{}).value??(k.reply||''),note:(c.querySelector('.k_note')||{}).value??noteOf(k)});
@@ -279,7 +284,8 @@ TF.RV.kontribute_after=v=>{
             dy:k.life==='d'?(dIso?dIso.slice(0,4):((String(k.dd||'').match(/(1[5-9]\d{2}|20\d{2})/)||[])[1]||'')):'',dd:dIso&&dIso.length===10?dIso:'',...(k.life==='d'&&!dIso&&!/(1[5-9]\d{2}|20\d{2})/.test(String(k.dd||''))?{dec:true}:{}),nt:'',src:'kontribut'},info:[bRaw,k.nt,k.kids?t('k_kids')+': '+k.kids:'',t('k_src')+': '+srcL(k.src)+(k.who?' · '+k.who:'')+(k.tel?' · '+k.tel:'')].filter(Boolean).join('\n'),
             onSaved:async p=>{await setNote(k,vals().note);await putK('kontribute',withVals({...k,st:'ok',pid:p.id}));/* mitgemeldete Kinder gleich anbieten */if(k.kids&&!(TF.QNONE&&TF.QNONE.test(k.kids))&&TF.multiAdd&&TF.kidsPre){const pre=TF.kidsPre(p.id,k.kids,true);if(pre)setTimeout(()=>TF.multiAdd(p.id,{pre}),500)}}})};
         if(fm)go(fm);else TF.pickPerson({title:t('k_pickParent'),none:t('fNoParent'),onPick:go})}}finally{setTimeout(()=>{b.disabled=false},400)}})});
-};
+}
+window.TF_kBind=kBind;
 
 /* ---------- Neuigkeiten, Geburtstag senden, Korrekturen mit einem Klick ---------- */
 const L5=TF.L5;
