@@ -1119,6 +1119,7 @@ const _ba=TF.RV.ballina_after;TF.RV.ballina_after=(v,...a)=>{_ba&&_ba(v,...a);v.
   const pBig=([la,lo])=>[(lo-BIG.lo0)/(BIG.lo1-BIG.lo0)*W,(BIG.la1-la)/(BIG.la1-BIG.la0)*H];
   const SM={lo0:21.56,lo1:21.80,la0:42.06,la1:42.35};
   const inSm=([la,lo])=>lo>=SM.lo0&&lo<=SM.lo1&&la>=SM.la0&&la<=SM.la1;
+  window.TF_mapGeo={R:()=>RINGS,p:pBig};/* auch für die Karte im Buch */
   let outlineCache='';
   const outline=()=>outlineCache||(outlineCache=RINGS.map(o=>`<path class="udland${o.c?' '+o.c:''}" d="${o.r.map(r=>'M'+r.map(c=>pBig(c).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z').join('')}"/>`).join(''));
   /* Beschriftungen, die sich nicht überdecken */

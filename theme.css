@@ -1118,7 +1118,7 @@ button.hbl{width:100%;border:0;background:none;color:inherit;font:inherit;text-a
 .qz-go{width:100%;min-height:52px;font-size:16px;justify-content:center}@media(min-width:900px){.qz-go,.qz-row{max-width:440px}}
 .qz-l{display:grid;gap:6px}.qz-l button{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:50px;padding:8px 16px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:600 16px var(--fb);text-align:left;cursor:pointer}.qz-l button b{color:var(--muted);font-weight:600}.qz-l button.on{background:var(--red);border-color:var(--red);color:#FFF3DE}.qz-l button.on b{color:inherit}
 .demobar{z-index:35}.demobar button{flex:none}.demobar span{min-width:0}:root[data-zbig] .demobar{white-space:normal}@media(max-width:380px){.demobar{white-space:normal}}
-@media(max-width:899px){body.hasbar .view{padding-bottom:170px}}
+@media(max-width:899px){body.hasbar .view,html[data-demo] body.hasbar #view{padding-bottom:170px}}
 .banner:not(:has(.bn-go,.btn)){flex-wrap:nowrap;align-items:flex-start}.banner .bn-t{min-width:0}
 #toast.ptop.pz{left:8px;right:auto;width:max-content;max-width:var(--pw);transform:translateY(-20px);flex-wrap:wrap}#toast.ptop.pz.on{transform:none}
 #tfLogin .q-grid .q-b{padding-left:6px;padding-right:6px;min-width:0;overflow-wrap:anywhere;hyphens:auto}.q-cl{margin:14px 0 0;text-align:left;font-size:14px}.q-cl p{margin:6px 0}

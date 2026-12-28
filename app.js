@@ -193,7 +193,7 @@ const place=s=>{s=tidy(s).replace(/Inegjol/g,'Inegöl').replace(/Çikmerhe/g,lan
 /* Französisch: «de» vor Vokal wird «d'» (Fils d'Emrush) */
 const frEl=s=>lang==='fr'?String(s).replace(/\b([Dd])e (?=[AEIOUYÀÂÄÉÈÊËÎÏÔÖÙÛÜaeiouyàâäéèêëîïôöùûü])/g,"$1'"):s;
 /* Notizen und Beruf in der gewählten Sprache; die albanischen Daten bleiben gleich */
-const TRX={'E shkuar në Turqi':['In die Türkei gezogen','Moved to Turkey','Partie en Turquie','Andata in Turchia'],'I shkuar në Turqi':['In die Türkei gezogen','Moved to Turkey','Parti en Turquie','Andato in Turchia'],
+const TRX={'Një vajzë e saj është në Turqi':['Eine Tochter von ihr ist in der Türkei','One of her daughters is in Turkey','Une de ses filles est en Turquie','Una delle sue figlie è in Turchia'],'E shkuar në Turqi':['In die Türkei gezogen','Moved to Turkey','Partie en Turquie','Andata in Turchia'],'I shkuar në Turqi':['In die Türkei gezogen','Moved to Turkey','Parti en Turquie','Andato in Turchia'],
   'Studente e mjekësisë':['Medizinstudentin','Medical student','Étudiante en médecine','Studentessa di medicina'],
   'Amvise':['Hausfrau','Housewife','Femme au foyer','Casalinga','Amvisë'],'Pa pune':['Ohne Arbeit','Not working','Sans emploi','Senza lavoro','Pa punë'],'Minator':['Bergmann','Miner','Mineur','Minatore'],'Rojtar':['Wächter','Guard','Gardien','Guardiano'],'Ndërtim':['Bau','Construction','Bâtiment','Edilizia'],'Menaxher':['Manager','Manager','Manager','Manager'],
   'Schreiner':['Schreiner','Carpenter','Menuisier','Falegname','Marangoz'],'Kaufmann':['Kaufmann','Commercial clerk','Employé de commerce','Impiegato di commercio','Nëpunës tregtar'],'Fachfrau Gesundheit':['Fachfrau Gesundheit','Healthcare assistant','Assistante en soins','Operatrice sociosanitaria','Asistente e kujdesit shëndetësor'],
@@ -206,6 +206,7 @@ const TRJ={"amvisë":["Hausfrau","Housewife"],"pa punë":["Ohne Arbeit","Not wor
 /* Beruf auf Deutsch geschrieben: auf Albanisch das albanische Wort zeigen */
 let TRJD=null;
 function trText(s){s=String(s||'');if(lang==='sq'&&s&&s.length<40&&!TRX[s.trim()]){if(!TRJD){TRJD={};for(const k in TRJ){const d=TRJ[k][0].toLowerCase();if(!TRJD[d])TRJD[d]=k[0].toUpperCase()+k.slice(1)}}const h=TRJD[s.trim().toLowerCase()];if(h)return h}if(lang!=='sq'&&!TRX[s.trim()]){const j=TRJ[s.trim().toLowerCase()];if(j)return lang==='tr'?s:lang==='de'?j[0]:lang==='en'?j[1]:s}if(lang==='sq'||!s){const x=TRX[s.trim()];return x&&x[4]||s}const i={de:0,en:1,fr:2,it:3}[lang];if(i==null)return s;const k=s.trim();if(TRX[k])return TRX[k][i];
+  /* mehrere Sätze: jeden einzeln nachschlagen, aber nur wenn alle bekannt sind */if(/[.!?]\s+\S/.test(k)){const z=k.split(/(?<=[.!?])\s+/).map(q=>{const m=q.match(/^(.*?)([.!?]*)$/),h=TRX[q]||TRX[m[1]];return h?String(h[i]).replace(/[.!?]+$/,'')+(m[2]||'.'):null});if(z.every(Boolean))return z.join(' ')}
   let e=k.match(/^Lindur rreth vitit (\d{4}) \(vlerësim, jo i dokumentuar\)\.?$/);
   if(e)return [`Geboren um ${e[1]} (geschätzt, nicht belegt)`,`Born around ${e[1]} (estimate, not documented)`,`Né vers ${e[1]} (estimation, non documentée)`,`Nato intorno al ${e[1]} (stima, non documentata)`][i];
   let m=k.match(/^Bashkëshort(ja|i) (.+?), lindur (?:më (\d{1,2})\.(\d{1,2})\.(\d{4})|në vitin (\d{4}))\.?$/);
@@ -1730,6 +1731,9 @@ function tryPairs(){const out=[];const MX=D.maxGen||1;const ok=p=>!p.hid;const l
 /* Angeheiratete: «Du bist mit X verheiratet. Von X aus gesehen ist Y: Vater» und das eigene Wort (Schwiegervater …) */
 const spNm=id=>{const p=P(id);return p&&p.sp?String(spouseShort(p)||p.sp).trim().split(/\s+/)[0]:''};
 function inlawW(r,A,B,aSp,bSp){if(!r||r.none)return '';const pB=P(B),pA=P(A);
+  /* beide angeheiratet, A ist Mutter oder Vater: nur wenn im Baum keine andere Mutter / kein anderer Vater steht */
+  if(aSp&&bSp&&A!==B&&r.up===0&&r.dn===1&&pA&&pB){const f3=s=>norm(String(s||'').trim().split(/[\s-]+/)[0]).slice(0,3),o=f3(pA.g==='m'?pB.mt:pB.ft),s=f3(spNm(A));if(o&&s&&o!==s)return '';
+    return pB.g==='m'?L5('nusja','Schwiegertochter','daughter-in-law','belle-fille','nuora'):pB.g==='f'?L5('dhëndri','Schwiegersohn','son-in-law','gendre','genero'):''}
   if(aSp&&!bSp){const g=pB&&pB.g;if(r.up===1&&r.dn===0)return g==='f'?L5('vjehrra','Schwiegermutter','mother-in-law','belle-mère','suocera'):L5('vjehrri','Schwiegervater','father-in-law','beau-père','suocero');
     if(r.up===1&&r.dn===1)return g==='f'?L5('kunata','Schwägerin','sister-in-law','belle-sœur','cognata'):L5('kunati','Schwager','brother-in-law','beau-frère','cognato')}
   if(bSp&&!aSp){const g=pB&&pB.g==='m'?'f':pB&&pB.g==='f'?'m':'';if(r.up===0&&r.dn===1)return g==='f'?L5('nusja','Schwiegertochter','daughter-in-law','belle-fille','nuora'):L5('dhëndri','Schwiegersohn','son-in-law','gendre','genero');
@@ -1751,7 +1755,7 @@ RV.lidhja=()=>{const g=guard();if(g)return g;
       if(bSp&&!aSp&&r.up===1&&r.dn===0){const o=own(P(A),P(B)),s=f3(spNm(B));if(o&&s&&o!==s)return {b:P(B).g==='m'?L5('njerka','Stiefmutter','stepmother'):L5('njerku','Stiefvater','stepfather'),s:of(P(B))}}
       if(aSp&&!bSp&&r.up===0&&r.dn===1){const o=own(P(B),P(A)),s=f3(spNm(A));if(o&&s&&o!==s)return {b:P(B).g==='f'?L5('thjeshtra','Stieftochter','stepdaughter'):L5('thjeshtri','Stiefsohn','stepson'),s:L5((P(B).g==='f'?'vajza e ':'djali i ')+sqGen(P(A).n,P(A).g,P(A).ln),(P(B).g==='f'?'Tochter von ':'Sohn von ')+P(A).n,(P(B).g==='f'?'daughter of ':'son of ')+P(A).n)}}
       if(!aSp&&!bSp&&r.up===1&&r.dn===1&&!r.virt&&P(r.lca)){const l=P(r.lca),x=own(P(A),l),y=own(P(B),l);if(x&&y&&x!==y&&l.g)return {h:l.g==='m'?L5('i njëjti baba, nënë tjetër','gleicher Vater, andere Mutter','same father, different mother'):L5('e njëjta nënë, baba tjetër','gleiche Mutter, anderer Vater','same mother, different father')}}
-      return null})();const big=step&&step.b?step.b:spBig&&!spSub?spBig:inW0||spBig||q.t;const sub=step?step.s||step.h:inW0?(()=>{if(bSp&&!aSp){const m=P(B),w=m.g==='m';return L5((w?'gruaja e ':'burri i ')+sqGen(m.n,m.g,m.ln),(w?'Ehefrau von ':'Ehemann von ')+m.n,(w?'wife of ':'husband of ')+m.n,frEl((w?'épouse de ':'mari de ')+m.n),(w?'moglie di ':'marito di ')+m.n)}
+      return null})();const big=step&&step.b?step.b:spBig&&!spSub?spBig:inW0||spBig||q.t;const sub=step?step.s||step.h:inW0?(()=>{if(bSp){const m=P(B),w=m.g==='m';return L5((w?'gruaja e ':'burri i ')+sqGen(m.n,m.g,m.ln),(w?'Ehefrau von ':'Ehemann von ')+m.n,(w?'wife of ':'husband of ')+m.n,frEl((w?'épouse de ':'mari de ')+m.n),(w?'moglie di ':'marito di ')+m.n)}
       const m=P(A);return L5(q.t+(P(B).g==='f'?' e ':' i ')+sqGen(m.n,m.g,m.ln),`${q.t} von ${m.n}`,`${q.t} of ${m.n}`,frEl(`${q.t} de ${m.n}`),`${q.t} di ${m.n}`)})():spSub;const inW='';const spLine=[aSp?spPre(A):'',bSp&&(B!==A||!aSp)?spPre(B):''].filter(Boolean).join(' ');
     /* kein eigenes Wort wie Schwager: vom Mitglied aus sagen, nicht vom Ehepartner */const aFrom=aSp&&(inW0||(spBig&&!spSub)||r.up===0)?spNm(A):P(A).n;
     const kidIn=[A,B].some(x=>{const p=P(x);return !p||p.hid||p.kid||isMinor(p)});

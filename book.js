@@ -146,8 +146,9 @@ async function bleedBook(book){const lib=await window.TF_loadJsPDF();const d=new
       else if(op==='triangle'){for(let j=0;j<6;j++)a[j]+=3}else if(op==='text'){a[1]+=3;a[2]+=3}
       try{d[op](...a)}catch(e){}}
     const pc=d.internal.getCurrentPageInfo().pageContext;pc.trimBox={bottomLeftX:3*k,bottomLeftY:3*k,topRightX:213*k,topRightY:300*k};pc.bleedBox={bottomLeftX:0,bottomLeftY:0,topRightX:216*k,topRightY:303*k}});
-  /* Druckerei: Seitenzahl durch 4 teilbar, zuletzt die Rückseite in der Farbe vom Umschlag */
-  {const st=STY[B.style]||STY.filigran,need=(4-book.rec.length%4)%4;for(let i=0;i<need;i++){d.addPage([216,303],'p');const last=i===need-1;d.setFillColor(...(last?st.cover:st.page));d.rect(0,0,216,303,'F');
+  /* Druckerei: Seitenzahl durch 4 teilbar, zuletzt immer die Rückseite in der Farbe vom Umschlag, davor Seiten für Notizen */
+  {const st=STY[B.style]||STY.filigran,need=4-book.rec.length%4;for(let i=0;i<need;i++){d.addPage([216,303],'p');const last=i===need-1;d.setFillColor(...(last?st.cover:st.page));d.rect(0,0,216,303,'F');
+    if(!last){d.setDrawColor(...st.gold);d.setLineWidth(.3);d.rect(13,13,190,277);d.setFont(st.font,'bold');d.setFontSize(17);d.setTextColor(...st.ink);d.text(SAFE(TF.L5('Shënime të familjes','Notizen der Familie','Family notes','Notes de la famille','Note di famiglia')),108,40,{align:'center'});d.setLineWidth(.15);for(let y=64;y<276;y+=11)d.line(28,y,188,y)}
     if(last){d.setDrawColor(...st.coverInk);d.setLineWidth(.5);d.rect(13,13,190,277);d.setLineWidth(.2);d.rect(15.5,15.5,185,272)}
     const pc=d.internal.getCurrentPageInfo().pageContext;pc.trimBox={bottomLeftX:3*k,bottomLeftY:3*k,topRightX:213*k,topRightY:300*k};pc.bleedBox={bottomLeftX:0,bottomLeftY:0,topRightX:216*k,topRightY:303*k}}}
   return d}
@@ -204,6 +205,23 @@ function viewer(book,pdfName,at=0){const LB=BL();const role=TF.S.role||'';const 
   let sx=null,sy=null;stage.addEventListener('pointerdown',e=>{if(zoom>1||!e.isPrimary)return;sx=e.clientX;sy=e.clientY});stage.addEventListener('pointerup',e=>{if(sx==null)return;const dx=e.clientX-sx,dy=e.clientY-sy;sx=null;if(Date.now()-pinched<600)return;if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(dy))go(dx<0?1:-1);else if(!wide()&&Math.hypot(dx,dy)<10){const r=stage.getBoundingClientRect();go(e.clientX>r.left+r.width/2?1:-1)}});
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>el.isConnected&&render(),200)});
   render()}
+/* Karte im Buch: Umrisse aus «Unsere Reise», Farben der Vorlage, rund 300 Punkte pro Zoll. Volle Punkte: dorthin ging die Familie, leere Kreise: Herkunft laut Erzählung */
+async function mapPic(st,F,mp,village){const G=window.TF_mapGeo;try{const fam=FAM[F];await Promise.all(['700 30px ','500 30px ','italic 500 30px '].map(x=>document.fonts.load(x+fam,'Shë–')));
+  const k=1.87,cv=document.createElement('canvas');cv.width=1870;cv.height=1122;const c=cv.getContext('2d');c.setTransform(k,0,0,k,0,-15*k);
+  const mx=(a,b,q)=>a.map((v,i)=>Math.round(b[i]+(v-b[i])*q)),rgb=a=>`rgb(${a.join(',')})`;
+  c.fillStyle=rgb(mx(st.soft,st.page,.14));c.fillRect(0,0,1000,640);c.lineJoin='round';c.fillStyle=rgb(mx(st.gold,st.page,.24));c.strokeStyle=rgb(mx(st.gold,st.page,.6));c.lineWidth=.9;
+  G.R().forEach(o=>{const p=new Path2D(o.r.map(r=>'M'+r.map(q=>G.p(q).map(v=>v.toFixed(1)).join(' ')).join('L')+'Z').join(''));c.fill(p);c.stroke(p)});
+  const H=G.p([42.252,21.602]),S0=F==='IN'?.86:1;
+  const tx=(s,x,y,sz,al,w,col)=>{c.font=`${w==='i'?'italic 500':w} ${sz*S0}px ${fam}`;c.textAlign=al;c.lineWidth=5;c.strokeStyle=rgb(mx(st.gold,st.page,.12));c.strokeText(s,x,y);c.fillStyle=rgb(col);c.fillText(s,x,y)};
+  const to=[[50.1,8.7,'m',-34],[47.0,8.2,'m',-34],[48.2,16.37,'r',-32],[41.0,28.97,'m',-38],[40.08,29.51,'m',30]].map(([a,b,al,dy],i)=>{const [x,y]=G.p([a,b]);return {x,y,al,dy,n:mp.n[i],t:i<3?mp.y[0]:i===3?mp.y[1]:''}});
+  c.strokeStyle=rgb(st.gold);c.lineWidth=2.6;to.forEach(o=>{c.beginPath();c.moveTo(H[0],H[1]);const d=Math.abs(o.x-H[0]);c.quadraticCurveTo((H[0]+o.x)/2+(o.x<H[0]?d*.12:0),Math.min(H[1],o.y)-(o.x<H[0]?d*.06:48),o.x,o.y);c.stroke()});
+  to.forEach(o=>{c.beginPath();c.arc(o.x,o.y,6.5,0,7);c.fillStyle=rgb(st.acc);c.fill()});
+  c.beginPath();c.arc(H[0],H[1],10,0,7);c.fillStyle=rgb(st.acc);c.fill();c.strokeStyle=rgb(st.gold);c.lineWidth=2.5;c.stroke();
+  const from=[[42.07,19.51,'e',-13,-2],[42.08,20.42,'m',-4,-15],[40.72,19.56,'e',-13,7]].map(([a,b,al,dx,dy],i)=>{const [x,y]=G.p([a,b]);c.beginPath();c.arc(x,y,6,0,7);c.fillStyle=rgb(st.page);c.fill();c.strokeStyle=rgb(st.acc);c.lineWidth=2.2;c.stroke();return {x:x+dx,y:y+dy,al:al==='e'?'end':'center',n:mp.n[5+i]}});
+  from.forEach(o=>tx(o.n,o.x,o.y,23,o.al,'i',st.ink));
+  to.forEach(o=>{const r=o.al==='r',x=r?o.x+7:Math.max(108,Math.min(o.x,930)),al=r?'left':'center';tx(o.n,x,o.y+o.dy,26,al,700,st.ink);if(o.t)tx(o.t,x,o.y+o.dy+21,20,al,500,mx(st.ink,st.soft,.6))});
+  tx(village,H[0]+16,H[1]+27,30,'left',700,st.ink);
+  return cv.toDataURL('image/jpeg',.92)}catch(e){console.warn('Karte',e);return null}}
 /* Erinnerungen der Familie: nur wer herunterladen darf (Gäste sehen sie nicht) */
 const KUJ=()=>TF.L5('Kujtime','Erinnerungen','Memories');
 const kujL=()=>window.TF_dlMode==='none'?[]:members().map(P).filter(p=>p&&!p.hid&&Array.isArray(p.kujtime)&&p.kujtime.some(k=>k&&String(k.tx||'').trim())).map(p=>({p,l:p.kujtime.filter(k=>k&&String(k.tx||'').trim())}));
@@ -253,7 +271,7 @@ async function makeBook(progress){FIX();
   const oy=30;
   /* eigenes Foto im richtigen Verhältnis, mittig über dem Titel; der Rahmen passt sich an */
   if(coverPhoto){try{const ar=coverAR||1.43;const w=Math.min(120,125*ar),h=w/ar;const x0=PW/2-w/2,y0=oy+8+Math.max(0,(125-h)/2-10);doc.addImage(coverPhoto,'JPEG',x0,y0,w,h);draw(st.coverInk);doc.setLineWidth(0.8);doc.rect(x0,y0,w,h)}catch(e){}}
-  else{try{const im=st.plate?await window.TF_artData(st.art):await window.TF_toData((window.TF_AS||(x=>x))('art/cover_'+st.art+'.jpg'));const ar=st.art==='gold'?1056/1024:st.art==='ink'?1296/1024:1316/1024;const w=st.plate?112:150,h=w/ar;const x0=PW/2-w/2,y0=oy+(st.plate?6:0);
+  else{try{const im=await window.TF_artData(st.art);const ar=st.art==='gold'?1056/1024:st.art==='ink'?1296/1024:1316/1024;const w=st.plate?112:150,h=w/ar;const x0=PW/2-w/2,y0=oy+(st.plate?6:0);
     doc.addImage(im,'JPEG',x0,y0,w,h);if(st.plate){draw(st.coverInk);doc.setLineWidth(0.9);doc.rect(x0-2.5,y0-2.5,w+5,h+5);doc.setLineWidth(0.25);doc.rect(x0-4.2,y0-4.2,w+8.4,h+8.4)}}catch(e){}}
   const LB=BL();const fitSize=(txt,max,minS,w)=>{let z=max;doc.setFontSize(z);while(z>minS&&doc.getTextWidth(SAFE(txt))>w){z-=1;doc.setFontSize(z)}return z};
   col(st.coverInk);doc.setFont(F,'normal');doc.setFontSize(24);T(LB.bookOf,PW/2,180,{align:'center'});
@@ -281,6 +299,9 @@ async function makeBook(progress){FIX();
       const PF=F==='IN'?10.5:11.2,PLH=F==='IN'?5.3:5.7;
       ps.forEach(pp=>{doc.setFont(F,'normal');col(st.ink);doc.setFontSize(PF);const lines=doc.splitTextToSize(SAFE(pp),PW-2*M-12);let i=0;
         while(i<lines.length){need(12);const room=Math.max(1,Math.floor((PH-30-y)/PLH));lines.slice(i,i+room).forEach((l,k)=>doc.text(l,M+6,y+k*PLH));const n=Math.min(room,lines.length-i);y+=n*PLH;i+=n;if(i<lines.length){newPage(ct);y=34}}y+=F==='IN'?2.4:3});y+=F==='IN'?4:5});
+    /* Karte der Wege: nur wenn darunter noch Platz ist */
+    const mw=Math.min(PW-2*M-12,(PH-27-y-21)/.6);if(BX().map&&window.TF_mapGeo&&mw>=125){y+=2;const mp=BX().map;const im=await mapPic(st,F,mp,village);if(im){doc.setFont(F,'bold');doc.setFontSize(14.5);col(st.acc);T(mp.t,M+6,y);draw(st.gold);doc.setLineWidth(0.2);doc.line(M+6,y+2.2,M+6+Math.min(90,doc.getTextWidth(SAFE(mp.t))+6),y+2.2);y+=7;
+      const w=mw,h=w*.6,x0=PW/2-w/2;doc.addImage(im,'JPEG',x0,y,w,h);draw(st.gold);doc.setLineWidth(0.5);doc.rect(x0-1,y-1,w+2,h+2);y+=h+6;doc.setFont(F,'italic');doc.setFontSize(F==='IN'?8.6:9.8);col(st.soft);T(mp.c,x0,y);y+=6}}
     const [hh,hps,hsrc]=BX().halil;newPage(ct);y=36;col(st.acc);doc.setFont(F,'bold');doc.setFontSize(19);T(hh,PW/2,y,{align:'center'});ornament(y+7);y+=16;
     if(HAL){const w=62,h=w*1.25,x0=PW/2-w/2;try{doc.addImage(HAL,'JPEG',x0,y,w,h);draw(st.gold);doc.setLineWidth(0.6);doc.rect(x0-1.6,y-1.6,w+3.2,h+3.2);doc.setLineWidth(0.18);doc.rect(x0-3.2,y-3.2,w+6.4,h+6.4)}catch(e){}
       y+=h+8;doc.setFont(F,'italic');doc.setFontSize(10);col(st.soft);T(LB.photoCap,PW/2,y,{align:'center'});y+=9}
@@ -288,6 +309,21 @@ async function makeBook(progress){FIX();
     doc.setFont(F,'italic');doc.setFontSize(9.5);col(st.soft);need(8);T(hsrc,PW-M-6,y+2,{align:'right'});y+=12;
     if(BX().aboutAdd&&BX().aboutAdd.hal){doc.setFont(F,'normal');col(st.ink);doc.setFontSize(11);doc.splitTextToSize(SAFE(BX().aboutAdd.hal),PW-2*M-12).forEach(l=>{need(6);doc.text(l,M+6,y);y+=5.5});y+=6}
     wm(y)}
+
+  /* Familie und Zeit: links Familie und Dorf, rechts die Welt; voller Punkt = mit Quelle, leerer Kreis = erzählt */
+  if(B.village&&BX().zeit){const Z=BX().zeit,IN=F==='IN',fs=IN?9.4:11.4,lh=IN?4.3:4.7,gx=15,cx=PW/2,wS=PW/2-gx-M-8,zc=famCounts(ids);newPage('');toc.push([Z.t,pageNo]);
+    col(st.ink);doc.setFont(F,'bold');doc.setFontSize(22);T(Z.t,cx,38,{align:'center'});ornament(46);
+    doc.setFont(F,'italic');doc.setFontSize(IN?10:12);col(st.acc);T(Z.h[0],cx-gx-5,57,{align:'right'});T(Z.h[1],cx+gx+5,57);
+    doc.setFontSize(fs);const fl=s=>s.replace('{n}',zc.n).replace('{g}',zc.g);
+    const rows=Z.r.map(([y,a,as,b,bs])=>{const q=(s,k)=>{doc.setFont(F,k<0?'italic':'normal');return s?doc.splitTextToSize(SAFE(fl(s)),wS):[]};doc.setFont(F,'bold');const Y=doc.splitTextToSize(SAFE(y),2*gx-6),l=q(a,as),r=q(b,bs);return {Y,l,r,as,bs,h:Math.max(Y.length,l.length,r.length)*lh}});
+    const y0=66,y1=PH-38,sum=rows.reduce((s,r)=>s+r.h,0),gap=Math.max(1.5,Math.min(8,(y1-y0-sum)/rows.length));let y=y0;
+    rows.forEach((r,i)=>{const Yh=r.Y.length*lh;if(i<rows.length-1){draw(st.gold);doc.setLineWidth(0.3);doc.line(cx,y-lh+Yh+1.4,cx,y+r.h+gap-lh+.4)}
+      doc.setFont(F,'bold');doc.setFontSize(fs);col(st.acc);r.Y.forEach((l,j)=>doc.text(l,cx,y+j*lh,{align:'center'}));
+      const dot=(x,k)=>{if(k<0)return;fill(st.acc);draw(st.acc);doc.setLineWidth(0.35);if(k)doc.circle(x,y-1.2,1.05,'F');else doc.circle(x,y-1.2,1.05,'S')};
+      col(st.ink);if(r.l.length){doc.setFont(F,r.as<0?'italic':'normal');r.l.forEach((l,j)=>doc.text(l,cx-gx-5,y+j*lh,{align:'right'}));dot(cx-gx-1.6,r.as)}
+      if(r.r.length){doc.setFont(F,r.bs<0?'italic':'normal');r.r.forEach((l,j)=>doc.text(l,cx+gx+5,y+j*lh));dot(cx+gx+1.6,r.bs)}
+      y+=r.h+gap});
+    doc.setFont(F,'italic');doc.setFontSize(IN?8.6:10);col(st.soft);{const w0=doc.getTextWidth(SAFE(Z.l[0])),w1=doc.getTextWidth(SAFE(Z.l[1])),tot=w0+w1+18;let x=cx-tot/2;const yy=PH-28;fill(st.acc);draw(st.acc);doc.setLineWidth(0.35);doc.circle(x+1,yy-1.1,1.05,'F');T(Z.l[0],x+4,yy);x+=4+w0+10;doc.circle(x+1,yy-1.1,1.05,'S');T(Z.l[1],x+4,yy)}}
 
   /* Die Familien */
   newPage('');const ftl=LB.trungu+' '+famsTitle();toc.push([ftl,pageNo]);
@@ -327,8 +363,10 @@ async function makeBook(progress){FIX();
      kein Eintrag wird geteilt, eine Überschrift bleibt bei ihrem ersten Namen. Erst wird die Aufteilung geplant (ohne zu zeichnen),
      dann gezeichnet: Seiten, die nur ganze Generationen tragen, werden gleichmässig verteilt. Die Kopfzeile kommt am Schluss pro Seite. */
   const colW=(PW-2*M-8)/2;const top=30,bottom=PH-28;const HEAD0=32,GAP=16;/* Zeile zu den Kindern: 5 mm mehr bis zum ersten Namen */const headOf=G=>HEAD0+(G.ids.some(id=>P(id)&&P(id).hid)?5:0);
-  const measure=e=>{doc.setFont(F,'bold');doc.setFontSize(10.5);const hl=doc.splitTextToSize(SAFE(e.head),colW);doc.setFont(F,'normal');doc.setFontSize(8.8);
-    const bl=e.lines.flatMap(l=>doc.splitTextToSize(SAFE(l),colW-3));return {hl,bl,h:hl.length*4.6+bl.length*3.9+3.4}};
+  /* gedruckt gut lesbar: Cormorant ist fein, darum grösser und dunkler; Inter reicht so */
+  const ES=F==='CG'?{n:11.5,l:10.2,nh:4.9,lh:4.2,gap:2.6,c:mix(st.ink,st.soft,.75)}:{n:10.5,l:8.8,nh:4.6,lh:3.9,gap:3.4,c:st.soft};
+  const measure=e=>{doc.setFont(F,'bold');doc.setFontSize(ES.n);const hl=doc.splitTextToSize(SAFE(e.head),colW);doc.setFont(F,'normal');doc.setFontSize(ES.l);
+    const bl=e.lines.flatMap(l=>doc.splitTextToSize(SAFE(l),colW-3));return {hl,bl,h:hl.length*ES.nh+bl.length*ES.lh+ES.gap}};
   const fill2=(blocks,from,lim)=>{let j=from,hmax=0;for(let k=0;k<2;k++){let h=0;while(j<blocks.length&&(h===0||h+blocks[j].h<=lim)){h+=blocks[j].h;j++}hmax=Math.max(hmax,h)}return {done:j>=blocks.length,h:hmax}};
   const balH=(blocks,avail)=>{let tot=0;blocks.forEach(b=>tot+=b.h);for(let lim=Math.ceil(tot/2);lim<=avail;lim+=0.5){const r=fill2(blocks,0,lim);if(r.done)return r.h}return Infinity};
   const GB=gens.map(G=>{const blocks=[];for(const grp of G.groups)grp.ids.filter(id=>!P(id).hid).forEach((id,k,arr)=>{const m=measure(entry(id));const gh=k===0&&grp.parent?(TF.lang==='sq'?`Fëmijët e ${TF.fullGen(P(grp.parent))}`:(TF.frEl?TF.frEl(LB.kidsOf.replace('{0}',TF.fullName(P(grp.parent)))):LB.kidsOf.replace('{0}',TF.fullName(P(grp.parent))))):null;
@@ -336,10 +374,10 @@ async function makeBook(progress){FIX();
   const hdr={};
   const drawEntry=(b,x,y,G)=>{
     if(b.gh){doc.setFont(F,'italic');doc.setFontSize(9.5);col(st.acc);T(b.gh,x,y);draw(st.acc);doc.setLineWidth(0.15);doc.line(x,y+1.4,x+colW,y+1.4);y+=6}
-    const {hl,bl}=b.m;doc.setFont(F,'bold');doc.setFontSize(10.5);col(st.ink);hl.forEach((l,i)=>doc.text(l,x,y+i*4.6));const yy=y+hl.length*4.6;
-    doc.setFont(F,'normal');doc.setFontSize(8.8);col(st.soft);bl.forEach((l,i)=>doc.text(l,x+3,yy+i*3.9-0.6));
-    fill(st.acc);doc.rect(x-2.2,y-2.6,0.7,hl.length*4.6+bl.length*3.9-1,'F');
-    {const hb={x:x-3,y:y-5,w:76,h:hl.length*4.6+bl.length*3.9+2};index.push([TF.fullName(P(b.id)),G.no,pageNo,hb,b.id]);const pp=P(b.id);if(pp&&pp.sp&&!pp.spId&&!pp.hid){const sn=(TF.tidy?TF.tidy(pp.sp):String(pp.sp)).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])}if(pp&&!pp.hid&&window.TF_dlMode!=='none'&&Array.isArray(pp.spOld))pp.spOld.forEach(o=>{const sn=TF.tidy(String((o||{}).n||'')).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])})}};
+    const {hl,bl}=b.m;doc.setFont(F,'bold');doc.setFontSize(ES.n);col(st.ink);hl.forEach((l,i)=>doc.text(l,x,y+i*ES.nh));const yy=y+hl.length*ES.nh;
+    doc.setFont(F,'normal');doc.setFontSize(ES.l);col(ES.c);bl.forEach((l,i)=>doc.text(l,x+3,yy+i*ES.lh-0.6));
+    fill(st.acc);doc.rect(x-2.2,y-2.6,0.7,hl.length*ES.nh+bl.length*ES.lh-1,'F');
+    {const hb={x:x-3,y:y-5,w:76,h:hl.length*ES.nh+bl.length*ES.lh+2};index.push([TF.fullName(P(b.id)),G.no,pageNo,hb,b.id]);const pp=P(b.id);if(pp&&pp.sp&&!pp.spId&&!pp.hid){const sn=(TF.tidy?TF.tidy(pp.sp):String(pp.sp)).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])}if(pp&&!pp.hid&&window.TF_dlMode!=='none'&&Array.isArray(pp.spOld))pp.spOld.forEach(o=>{const sn=TF.tidy(String((o||{}).n||'')).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])})}};
   const lay=(dry,extra)=>{let vp=0,fy=0;const plan=[];
     const gp=()=>{vp++;if(!dry){newPage('');hdr[pageNo]=[]}};
     const cols=(blocks,start,G)=>{let i=0,colTop=start,bot=start;
@@ -403,8 +441,8 @@ async function makeBook(progress){FIX();
     col(st.ink);doc.setFont(F,'bold');doc.setFontSize(20);T(LB.index,PW/2,top+10,{align:'center'});ornament(top+16);
     if(nHid){doc.setFont(F,'italic');doc.setFontSize(8.6);col(st.soft);T(hidS(nHid),PW/2,top+22,{align:'center'})}
     const hasSp=index.some(e=>e[5]);if(hasSp){doc.setFont(F,'italic');doc.setFontSize(8.6);col(st.soft);T(TF.L5('* bashkëshort/e','* Ehepartner','* spouse'),PW/2,nHid?top+25.6:top+22,{align:'center'})}const S0=hasSp?top+32:top+28;
-    /* gleiche Namen unterscheiden: Vater oder Mutter in Klammern, wenn nötig auch die Generation */
-    {const cnt=new Map();index.forEach(e=>cnt.set(e[0],(cnt.get(e[0])||0)+1));index.forEach(e=>{if(e[5]||cnt.get(e[0])<2)return;const p=P(e[4]);const par=p&&P(p.p);if(p&&par&&par.n)e[0]=TF.tidy?TF.tidy(`${p.n} (${par.n}) ${p.ln||''}`):`${p.n} (${par.n}) ${p.ln||''}`.trim()});
+    /* gleiche Namen und Namen ohne Nachnamen unterscheiden: Vater oder Mutter in Klammern, wenn nötig auch die Generation */
+    {const cnt=new Map();index.forEach(e=>cnt.set(e[0],(cnt.get(e[0])||0)+1));index.forEach(e=>{const p=P(e[4]);if(e[5]||(cnt.get(e[0])<2&&p&&p.ln))return;const par=p&&P(p.p);if(p&&par&&par.n)e[0]=TF.tidy?TF.tidy(`${p.n} (${par.n}) ${p.ln||''}`):`${p.n} (${par.n}) ${p.ln||''}`.trim()});
       const c2=new Map();index.forEach(e=>c2.set(e[0],(c2.get(e[0])||0)+1));index.forEach(e=>{if(c2.get(e[0])>1)e[0]=e[0]+' · '+ROM(e[1])})}
     index.sort((a,b)=>a[0].localeCompare(b[0],'sq'));const cw=(PW-2*M-12)/3;
     const sim=lh=>{let c=0,st0=S0,y=st0,L='',pages=1,last=0;for(const [n] of index){const l=(n[0]||'?').toUpperCase();const hh=l!==L?lh*1.55:0;if(y+hh+lh>bottom){c++;y=st0;if(c>2){pages++;c=0;st0=top+4;y=st0;last=0}}if(l!==L){L=l;y+=lh*1.55}y+=lh;last++}return {pages,last}};
@@ -448,7 +486,7 @@ TF.RV.libri=()=>{const g=TF.guard();if(g)return g;
       <details class="bksec"${innerWidth<=600?'':' open'}><summary><h4>${esc(t('bk_content'))}</h4></summary><section>
         <ul class="bkfix">${[['village','bk_c_village'],['about','bk_c_about'],['tree','bk_c_tree'],...(kujL().length?[['kuj','']]:[]),...(vmL([...S.P.keys()]).length?[['vmk','']]:[]),['index','bk_c_index'],['thanks','bk_c_thanks']].map(([k,l])=>`<li><i aria-hidden="true">✓</i><span>${esc(k==='kuj'?KUJ():k==='vmk'?VMT():t(l))}</span></li>`).join('')}</ul>
         <p class="bkby"><span>${esc(t('bk_author'))}</span><b>${esc(B.author)}</b></p></section></details>
-      <details class="bksec"${innerWidth<=600?'':' open'}><summary><h4>${esc(t('bk_toc'))}</h4></summary><section><ol class="toc">${[B.village?BL().chron+' '+(S.meta.village||''):'',BL().trungu+' '+famsTitle(),B.about?BL().about:'',B.tree?BL().tree:'',...gens.map(G=>`${BL().gen} ${ROM(G.no)} · ${G.ids.length}`),B.kuj&&kujL().length?KUJ():'',B.vmk&&vmL([...S.P.keys()]).length?VMT():'',B.index?BL().index:'',B.thanks?BL().thanks:''].filter(Boolean).map(x=>`<li>${esc(x.trim())}</li>`).join('')}</ol></section></details>
+      <details class="bksec"${innerWidth<=600?'':' open'}><summary><h4>${esc(t('bk_toc'))}</h4></summary><section><ol class="toc">${[B.village?BL().chron+' '+(S.meta.village||''):'',B.village&&BX().zeit?BX().zeit.t:'',BL().trungu+' '+famsTitle(),B.about?BL().about:'',B.tree?BL().tree:'',...gens.map(G=>`${BL().gen} ${ROM(G.no)} · ${G.ids.length}`),B.kuj&&kujL().length?KUJ():'',B.vmk&&vmL([...S.P.keys()]).length?VMT():'',B.index?BL().index:'',B.thanks?BL().thanks:''].filter(Boolean).map(x=>`<li>${esc(x.trim())}</li>`).join('')}</ol></section></details>
       <button class="btn" id="bk_go" style="min-height:56px;font-size:16px">${ico('book')}${esc(BL().view)}</button><p class="muted" id="bk_st" style="font-size:14px;text-align:center"></p>
     </div>
   </div>`};
