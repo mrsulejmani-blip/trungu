@@ -87,7 +87,10 @@ function entry(id){const p=P(id);const par=P(p.p);const fat=par&&par.g==='m'?par
   {const sb=String(p.spBd||'').trim();if(sb&&!p.spId){const f=p.g==='m';let m;
     if((m=sb.match(/^(\d{4})-(\d{2})-(\d{2})$/)))spBorn=TF.L5('lindur më ',f?'geboren am ':'geboren am ','born on ',f?'née le ':'né le ',f?'nata il ':'nato il ')+dateL(+m[3],+m[2],m[1]);
     else if((m=sb.match(/^(\d{4})$/)))spBorn=TF.L5('lindur në vitin ','geboren ','born in ',f?'née en ':'né en ',f?'nata nel ':'nato nel ')+m[1]}}
-  if(sp)lines.push(((p.g==='m'?GL[TF.lang]?.[0]:p.g==='f'?GL[TF.lang]?.[1]:'')||BL().spouse)+sp+spX+(spBorn?', '+spBorn:''));
+  /* gleiche Wörter wie im Profil: erste Ehe, geschieden, verwitwet; für Gäste nicht */const oth=window.TF_dlMode!=='none';
+  if(oth&&Array.isArray(p.spOld)){const so=p.spOld.filter(o=>o&&String(o.n||'').trim()),mm=p.g!=='f';so.forEach(o=>lines.push((so.length>1?TF.L5(mm?'Ish-bashkëshortja: ':'Ish-bashkëshorti: ',mm?'Frühere Ehefrau: ':'Früherer Ehemann: ',mm?'Former wife: ':'Former husband: ',mm?'Ancienne épouse : ':'Ancien époux : ',mm?'Ex moglie: ':'Ex marito: '):TF.L5(mm?'Bashkëshortja e parë: ':'Bashkëshorti i parë: ',mm?'Erste Ehefrau: ':'Erster Ehemann: ',mm?'First wife: ':'First husband: ',mm?'Première épouse : ':'Premier époux : ',mm?'Prima moglie: ':'Primo marito: '))+TF.tidy(o.n)))}
+  const exL=oth&&p.cs==='ndare'&&p.g?TF.L5(p.g==='m'?'Ish-bashkëshortja: ':'Ish-bashkëshorti: ',p.g==='m'?'Frühere Ehefrau: ':'Früherer Ehemann: ',p.g==='m'?'Former wife: ':'Former husband: ',p.g==='m'?'Ancienne épouse : ':'Ancien époux : ',p.g==='m'?'Ex moglie: ':'Ex marito: '):'',wid=oth&&p.cs==='ve'&&!(p.spId&&P(p.spId))?TF.L5(p.g==='m'?' (e ndjerë)':' (i ndjerë)',' (verstorben)',' (deceased)',p.g==='m'?' (décédée)':' (décédé)',p.g==='m'?' (defunta)':' (defunto)'):'';
+  if(sp)lines.push((exL||(p.g==='m'?GL[TF.lang]?.[0]:p.g==='f'?GL[TF.lang]?.[1]:'')||BL().spouse)+sp+spX+(spBorn?', '+spBorn:'')+wid);
   /* Kinder: Einzahl bei einem Kind; ausgeblendete Kinder nur als Zahl in der gewählten Sprache */
   const kAll=TF.kidsOf(id).map(k=>P(k));const named=kAll.filter(k=>!k.hid).map(k=>k.n);const hidN=kAll.length-named.length;const un=TF.unnamedText(p);const tot=kAll.length+(+p.um||0)+(+p.uf||0);
   const one=kAll.length===1?kAll[0]:null;const kid1=TF.L5(one&&one.g==='f'?'Bija: ':one&&one.g==='m'?'Djali: ':'Fëmija: ',one&&one.g==='f'?'Tochter: ':one&&one.g==='m'?'Sohn: ':'Kind: ',one&&one.g==='f'?'Daughter: ':one&&one.g==='m'?'Son: ':'Child: ',one&&one.g==='f'?'Fille : ':one&&one.g==='m'?'Fils : ':'Enfant : ',one&&one.g==='f'?'Figlia: ':'Figlio: ');
@@ -175,7 +178,7 @@ function viewer(book,pdfName,at=0){const LB=BL();const role=TF.S.role||'';const 
   el.addEventListener('click',async e=>{const b=e.target.closest('[data-bv]');if(!b)return;const a=b.dataset.bv;
     if(a==='x')close();if(a==='n')go(1);if(a==='p')go(-1);if(a==='toc'&&book.tocPage){i=book.tocPage-1;render(-1)}if(a==='zi'){zoom=Math.min(3,zoom+.5);render(0,true)}if(a==='zo'){zoom=Math.max(1,zoom-.5);render(0,true)}
     /* Handy: ein Knopf, danach wählen (normales PDF oder Druckerei) */
-    if(a==='dl'&&innerWidth<=700&&!e.tfPick){TF.dialog({title:TF.L5('Cilin skedar do?','Welche Datei möchtest du?','Which file do you want?'),stack:true,body:`<p class="muted" style="margin:0">${esc(TF.L5('PDF: A4, për ta lexuar ose printuar në shtëpi. Shtypshkronja: me 3 mm skaj për prerje.','PDF: A4, zum Lesen oder zu Hause drucken. Druckerei: mit 3 mm Rand zum Schneiden.','PDF: A4, to read or print at home. Print shop: with 3 mm bleed for trimming.'))}</p>`,
+    if(a==='dl'&&innerWidth<=1199&&!e.tfPick){TF.dialog({title:TF.L5('Cilin skedar do?','Welche Datei möchtest du?','Which file do you want?'),stack:true,body:`<p class="muted" style="margin:0">${esc(TF.L5('PDF: A4, për ta lexuar ose printuar në shtëpi. Shtypshkronja: me 3 mm skaj për prerje.','PDF: A4, zum Lesen oder zu Hause drucken. Druckerei: mit 3 mm Rand zum Schneiden.','PDF: A4, to read or print at home. Print shop: with 3 mm bleed for trimming.'))}</p>`,
       actions:[{label:TF.L5('PDF për shtypshkronjën','PDF für die Druckerei','PDF for the print shop'),kind:'line',icon:'download',fn:()=>{setTimeout(()=>dl('dlp',b),80)}},{label:TF.L5('Shkarko PDF','PDF herunterladen','Download PDF'),icon:'download',fn:()=>{setTimeout(()=>dl('dl',b),80)}}]});return}
     if(a==='dl'||a==='dlp')dl(a,b)});
   function dl(a,b){
@@ -336,7 +339,7 @@ async function makeBook(progress){FIX();
     const {hl,bl}=b.m;doc.setFont(F,'bold');doc.setFontSize(10.5);col(st.ink);hl.forEach((l,i)=>doc.text(l,x,y+i*4.6));const yy=y+hl.length*4.6;
     doc.setFont(F,'normal');doc.setFontSize(8.8);col(st.soft);bl.forEach((l,i)=>doc.text(l,x+3,yy+i*3.9-0.6));
     fill(st.acc);doc.rect(x-2.2,y-2.6,0.7,hl.length*4.6+bl.length*3.9-1,'F');
-    {const hb={x:x-3,y:y-5,w:76,h:hl.length*4.6+bl.length*3.9+2};index.push([TF.fullName(P(b.id)),G.no,pageNo,hb,b.id]);const pp=P(b.id);if(pp&&pp.sp&&!pp.spId&&!pp.hid){const sn=(TF.tidy?TF.tidy(pp.sp):String(pp.sp)).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])}}};
+    {const hb={x:x-3,y:y-5,w:76,h:hl.length*4.6+bl.length*3.9+2};index.push([TF.fullName(P(b.id)),G.no,pageNo,hb,b.id]);const pp=P(b.id);if(pp&&pp.sp&&!pp.spId&&!pp.hid){const sn=(TF.tidy?TF.tidy(pp.sp):String(pp.sp)).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])}if(pp&&!pp.hid&&window.TF_dlMode!=='none'&&Array.isArray(pp.spOld))pp.spOld.forEach(o=>{const sn=TF.tidy(String((o||{}).n||'')).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])})}};
   const lay=(dry,extra)=>{let vp=0,fy=0;const plan=[];
     const gp=()=>{vp++;if(!dry){newPage('');hdr[pageNo]=[]}};
     const cols=(blocks,start,G)=>{let i=0,colTop=start,bot=start;
