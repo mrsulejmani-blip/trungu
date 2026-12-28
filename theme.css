@@ -594,7 +594,7 @@ html[data-demo] #banner,html[data-demo] .fbcard,html[data-demo] #h_fb,html[data-
 #tfLogin .q-b{width:100%;min-height:56px;border-radius:16px;border:1.5px solid #e2d4bd;background:#fff;color:#2a1a12;font:700 16.5px Inter,system-ui,sans-serif;text-align:left;padding:12px 16px;cursor:pointer}
 #tfLogin .q-b.yes{border-color:#2f7a4b;color:#1f5a35}#tfLogin .q-b.yes.on{background:#2f7a4b;color:#fff}
 #tfLogin .q-b.no.on{background:#7a1424;border-color:#7a1424;color:#fff}#tfLogin .q-b.idk{color:#7b6656;font-weight:600}#tfLogin .q-b.idk.on{background:#eadfcb}
-#tfLogin .q-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#tfLogin .q-grid .q-b{min-height:52px;text-align:center}#tfLogin .q-b.on{background:#7a1424;border-color:#7a1424;color:#fff}
+#tfLogin .q-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#tfLogin .q-grid .q-b{min-height:52px;text-align:center}#tfLogin .q-b.on{background:#7a1424;border-color:#7a1424;color:#fff}#tfLogin .q-b.idk.on{background:#eadfcb;border-color:#b99b6b;color:#4a3626}
 #tfLogin .q-tx{margin:0}#tfLogin .q-tx textarea{width:100%;border-radius:14px;border:1.5px solid #e2d4bd;background:#fff;padding:12px 14px;font:17px/1.4 Inter,system-ui,sans-serif;color:#2a1a12;resize:vertical}
 #tfLogin .q-tx textarea:focus{outline:none;border-color:#7a1424;box-shadow:0 0 0 3px rgba(122,20,36,.15)}
 #tfLogin .q-fis{font:italic 600 19px "Cormorant Garamond",Georgia,serif;color:#7a1424;margin:-2px 0 8px}
