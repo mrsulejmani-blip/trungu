@@ -1130,3 +1130,7 @@ button.hbl{width:100%;border:0;background:none;color:inherit;font:inherit;text-a
 .chksp .row{display:flex;flex-wrap:wrap;gap:10px;margin:0}.rl .rl-btn{padding:8px 12px;line-height:1.25}
 
 /* grosse Schrift: Startknopf zuoberst; im Inhalt eingerückte Zeilen */@media(max-width:899px){:root[style*="zoom"] .qz-top .qz-go{order:-1}}.toc .sub{margin-left:18px}
+
+/* Buch: Seite zum Ausfüllen, auf Wunsch */
+.bkerin{display:grid;gap:10px;margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px}.bkerin h4{margin:0}
+.bkerin-l{display:flex;gap:12px;align-items:flex-start;min-height:48px;cursor:pointer}.bkerin-l input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:#7a1424}.bkerin-l span{display:grid;gap:3px}.bkerin-l small{font-size:14px;line-height:1.4;opacity:.8}.bkerin .btn{justify-self:start;min-height:46px}
