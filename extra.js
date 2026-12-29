@@ -601,7 +601,7 @@ const sqDat=n=>/[bcçdfghjklmnpqrstvxz]$/i.test(n)?n+'it':n;
 const admWa=()=>String((window.TF_CHECK&&S.meta&&S.meta.wa)||'').replace(/[^\d]/g,'');
 function admWaHTML(){const d=admWa();if(d.length<8)return'';const a=admFirst();
   return `<a class="btn line" target="_blank" rel="noopener" href="https://wa.me/${d}">${ico('chat')}${esc(L5('Shkruaji '+sqDat(a)+' në WhatsApp','Schreib '+a+' auf WhatsApp','Message '+a+' on WhatsApp'))}</a>`}
-TF.admWaHTML=admWaHTML;
+TF.admWaHTML=admWaHTML;TF.admTo=()=>{const a=admFirst();return {n:a,dat:sqDat(a),nom:sqNom(a),acc:TF.sqAcc?TF.sqAcc(a):a}};
 function who3HTML(px){const v=WHO3()||{};const me=v.pid&&P(v.pid)?P(v.pid):null,spo=v.spOf&&P(v.spOf)?P(v.spOf):null;const picked=me||spo;
   const man=!picked&&(v.man||v.f);
   return `<div class="who3" data-w3="${px}"><p class="sm muted" style="margin:0">${esc(L5(sqNom(admFirst())+' dëshiron të dijë kush je ti.',admFirst()+' möchte wissen, wer du bist.',admFirst()+' would like to know who you are.'))}</p>
