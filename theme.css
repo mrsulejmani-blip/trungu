@@ -1222,3 +1222,5 @@ button.hbn,.hbn{min-height:40px;display:inline-flex;align-items:center}
 @media (min-width:900px){#view:has(>.hubn),#view:has(.hubn){position:relative;padding-left:348px;min-height:1010px}.hubn{position:absolute;left:clamp(18px,3vw,36px);top:26px;width:290px}.hubn .hub{gap:18px}.hubn .vk{min-height:92px;padding:10px 8px;border-radius:16px}.hubn .vk-i{display:none}.hubn .vk-n{font-size:28px;margin-top:0}.hubn .vk>span:last-child{font-size:12px;letter-spacing:-.01em;hyphens:auto}.hubn .hr{min-height:48px;padding:7px 10px}.hubn .hr-t small,.hubn .hr-a{display:none}.hubn .hr-i{width:32px;height:32px;border-radius:10px}.hubn .hr-t b{font-size:15px}.hubn .hr-v{font-size:12.5px}}
 @media (max-width:600px){.qr[data-ptk] .qr-t b,.qr[data-ptk] .qr-t small{white-space:normal!important;overflow:visible}}
 @media (max-width:360px){.vk{padding:12px 9px}.vk>span:last-child{font-size:12.5px}}
+
+/*32*/html[data-nosearch] #srch,html[data-nosearch] #qbtn{display:none!important}.carec{border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}.carec.on{background:color-mix(in srgb,var(--gold) 16%,var(--bg))}.rw details .rex-h{margin-top:10px}

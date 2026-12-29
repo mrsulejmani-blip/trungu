@@ -310,7 +310,7 @@ window.TF_kBind=kBind;
 const L5=TF.L5;
 if(S.seenPrev==null){S.seenPrev=+TF.LS.get('seen',0)||0;TF.LS.set('seen',Date.now())}
 const guestView=()=>window.TF_dlMode==='none';
-function newsHTML(){if(guestView())return '';const since=S.seenPrev||Date.now()-30*864e5;const all=[...S.P.values()];
+function newsHTML(){if(window.TF_sw&&!window.TF_sw('news'))return '';if(guestView())return '';const since=S.seenPrev||Date.now()-30*864e5;const all=[...S.P.values()];
   const nw=all.filter(p=>p.c&&p.c>since).sort((a,b)=>b.c-a.c);const ch=all.filter(p=>p.t&&p.t>since&&!(p.c&&p.c>since)).length;
   const bdw=(TF.upcoming?TF.upcoming():[]).filter(e=>e.k==='b'&&!e.sp&&e.days<=7&&P(e.id)&&TF.alive(P(e.id)));
   const d=new Date(since);const ds=`${d.getDate()}.${d.getMonth()+1}.${d.getFullYear()}`;
@@ -329,7 +329,7 @@ function newsHTML(){if(guestView())return '';const since=S.seenPrev||Date.now()-
     ${rows.length?`<div class="plist" style="margin-top:12px">${first.join('')}${rest.length?`<div class="nw-x" hidden>${rest.join('')}</div><button type="button" class="btn line sm nw-all" data-nwall>${esc(L5(`Shfaq të gjitha (${rows.length})`,`Alle zeigen (${rows.length})`,`Show all (${rows.length})`,`Tout afficher (${rows.length})`,`Mostra tutti (${rows.length})`))}</button>`:''}</div>`:`<p class="muted" style="margin-top:10px">${esc(L5('Asgjë e re këtë herë.','Diesmal nichts Neues.','Nothing new this time.','Rien de nouveau cette fois.','Niente di nuovo questa volta.'))}</p>`}</section>`}
 const bdT0=()=>L5('Ditëlindje','Geburtstag','Birthday');
 const bdT=()=>L5('Dërgo ditëlindjen','Geburtstag senden','Send a birthday','Envoyer un anniversaire','Invia un compleanno');
-function bdHTML(){if(guestView())return '';const miss=[...S.P.values()].filter(p=>TF.alive(p)&&!p.bd&&!p.bdk&&!p.hid).length;if(!miss)return '';
+function bdHTML(){if(window.TF_sw&&!window.TF_sw('bday'))return '';if(guestView())return '';const miss=[...S.P.values()].filter(p=>TF.alive(p)&&!p.bd&&!p.bdk&&!p.hid).length;if(!miss)return '';
   return `<section class="sec"><div class="card bdcard"><div><h3>${esc(bdT())}</h3><p class="muted">${esc(L5(`${miss} anëtarë nuk kanë ende datë lindjeje. E di ndonjërën? Dërgoje me një klik.`,`${miss} Personen haben noch kein Geburtsdatum. Kennst du eines? Schick es mit einem Klick.`,`${miss} members have no date of birth yet. Do you know one? Send it with one tap.`,`${miss} membres n'ont pas encore de date de naissance. Vous en connaissez une ? Envoyez-la d'un clic.`,`${miss} membri non hanno ancora la data di nascita. Ne conosci una? Inviala con un clic.`))}</p></div><button class="btn" id="h_bd">${ico('datat')}${esc(bdT())}</button></div></section>`}
 const MNL=()=>TF.lang==='sq'?['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','shtator','tetor','nëntor','dhjetor']:TF.t('months').map((x,i)=>new Date(2000,i,1).toLocaleDateString({de:'de-CH',en:'en-GB',fr:'fr-CH',it:'it-CH',tr:'tr-TR'}[TF.lang]||'de-CH',{month:'long'}));
 function bdSend(){const ex=new Set([...S.P.values()].filter(p=>p.hid||TF.isMinor&&TF.isMinor(p)).map(p=>p.id));

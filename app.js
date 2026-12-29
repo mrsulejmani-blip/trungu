@@ -696,7 +696,7 @@ function nameList(k){const ps=[...S.P.values()].filter(p=>!p.hid&&nameGKey(p)===
   const forms=[...new Set(ps.map(p=>p.n))];let cg=0;
   dialog({title:forms.join(' / ')+' · '+ps.length,body:`${forms.length>1?`<p class="muted" style="margin:0 0 10px;font-size:14px">${esc(L5('Shkrime të ngjashme numërohen bashkë.','Ähnliche Schreibweisen werden zusammen gezählt.','Similar spellings are counted together.','Les orthographes proches sont comptées ensemble.','Le grafie simili sono contate insieme.'))}</p>`:''}<div class="pick">${ps.map(p=>{const g=D.gen.get(p.id);const h=g!==cg?`<div class="gh">${esc(t('gen',g))}</div>`:'';cg=g;return h+`<button data-pid="${esc(p.id)}">${av(p.id,40)}<span><b>${esc(fullName(p))}${p.by?' · '+esc(p.by):''}</b><small>${esc(childPhrase(p.id)||t('rootP'))}</small></span></button>`}).join('')}</div>`,
     onMount:w=>w.addEventListener('click',e=>{const b=e.target.closest('[data-pid]');if(b){const id=b.dataset.pid;closeDlg();setTimeout(()=>openProfile(id),40)}})})}
-function upcoming(){const now=new Date();now.setHours(0,0,0,0);const ev=[];
+function upcoming(){if(window.TF_sw&&!window.TF_sw('bday'))return [];const now=new Date();now.setHours(0,0,0,0);const ev=[];
   for(const p of S.P.values()){[['bd','b'],['dd','d']].forEach(([f,k])=>{const v=p[f];if(!/^\d{4}-\d{2}-\d{2}$/.test(v||''))return;const [Y,M,Dd]=v.split('-').map(Number);
     let nx=new Date(now.getFullYear(),M-1,Dd);if(nx<now)nx=new Date(now.getFullYear()+1,M-1,Dd);const days=Math.round((nx-now)/864e5);
     if(k==='b'&&!alive(p))return;ev.push({id:p.id,k,date:nx,days,years:nx.getFullYear()-Y,M,D:Dd})});
@@ -827,7 +827,7 @@ ${names.length?`<section class="sec"><div class="sec-h"><div><h2>${esc(t('namesT
 </section>
 ${recentHTML()}
 <div class="foot-band">${band()}<p class="src">${esc(t('srcNote'))}</p></div>`};
-function recentHTML(){if(TF.newsHTML&&TF.newsHTML())return '';const a=[...S.P.values()].filter(p=>p.t).sort((x,y)=>y.t-x.t).slice(0,6);if(!a.length)return '';const fmt=ms=>{const d=Math.floor((Date.now()-ms)/864e5);return d<=0?t('e_today'):d===1?L5('dje','gestern','yesterday','hier','ieri'):L5(`para ${d} ditësh`,`vor ${d} Tagen`,`${d} days ago`,`il y a ${d} jours`,`${d} giorni fa`)};
+function recentHTML(){if(window.TF_sw&&!window.TF_sw('news'))return '';if(TF.newsHTML&&TF.newsHTML())return '';const a=[...S.P.values()].filter(p=>p.t).sort((x,y)=>y.t-x.t).slice(0,6);if(!a.length)return '';const fmt=ms=>{const d=Math.floor((Date.now()-ms)/864e5);return d<=0?t('e_today'):d===1?L5('dje','gestern','yesterday','hier','ieri'):L5(`para ${d} ditësh`,`vor ${d} Tagen`,`${d} days ago`,`il y a ${d} jours`,`${d} giorni fa`)};
   return `<section class="sec"><div class="sec-h"><div><h2>${esc(t('act_title'))}</h2><p>${esc(t('act_text'))}</p></div></div><div class="plist">${a.map(p=>`<button class="prow" data-open="${esc(p.id)}">${av(p.id)}<span class="tx"><b>${esc(fullName(p))}</b><small>${esc((p.c&&Math.abs(p.t-p.c)<5000?t('act_new'):t('act_edit'))+' · '+fmt(p.t))}</small></span></button>`).join('')}</div></section>`}
 RV.ballina_after=v=>{
   v.querySelector('[data-nwall]')?.addEventListener('click',e=>{const x=v.querySelector('.nw-x');if(x){x.hidden=false;x.style.display='contents'}e.currentTarget.remove()});
