@@ -916,7 +916,7 @@ function sunSVG(){const au=sunAuto();const ZK=SUN_EXP||!S.stf?1:Math.max(1,S.stf
         const st=tpl==='sonnenrad'||tpl==='facher'?`fill:${col};fill-opacity:${dead?.25:op};stroke:var(--bg);stroke-width:.8`:tpl==='blute'?`fill:${col};fill-opacity:${dead?.08:.2};stroke:${col};stroke-width:1.3`:tpl==='jahresringe'?`fill:transparent;stroke:#7a5230;stroke-width:.7;stroke-opacity:.7`:`fill:transparent;stroke:#b08d3c;stroke-width:1`;
         arcs+=`<path class="arc${k===S.sel?' sel':''}" data-arc="${esc(k)}" d="${d0}" style="${st}"/>`;if(k===S.me)meArc=d0}
       // Beschriftung
-      const rs=tpl==='stern'?(r0+Math.min(RW,r1-r0)*.12+7):r0+4;const w=span*rs;const room=r1-rs-6;const tc=tpl==='blute'||tpl==='filigran'||tpl==='jahresringe'?txtCol:(dead?'var(--ink)':(tpl==='sonnenrad'||tpl==='facher')?ctCol(col,op):txtCol);
+      const rs=tpl==='stern'?(r0+Math.min(RW,r1-r0)*.12+7):r0+4;const w=span*rs;const room=r1-rs-6;const tc=tpl==='stern'?(dead?'#aab4d4':txtCol):tpl==='blute'||tpl==='filigran'||tpl==='jahresringe'?txtCol:(dead?'var(--ink)':(tpl==='sonnenrad'||tpl==='facher')?ctCol(col,op):txtCol);
       const rm=(r0+Math.min(r1,r0+RW))/2;
       if(!leaf&&span*rm>RW*1.9&&tpl!=='stern'){let fs=Math.min(Math.max(17*ZF,MCAP),RW*.34);let nm=lbl(k);const room2=span*rm*.92;let mx=Math.floor(room2/(fs*.56));
         if(ZM&&nm.length>mx){const g=n=>room2/(n*.56);let f2=g(nm.length);if(f2<Math.min(ZM,fs)){nm=(P(k)||{}).n||nm;f2=g(nm.length)}fs=Math.min(fs,Math.max(f2,Math.min(fs,ZM*.8)));mx=Math.floor(room2/(fs*.56)+.01)}

@@ -1224,3 +1224,14 @@ button.hbn,.hbn{min-height:40px;display:inline-flex;align-items:center}
 @media (max-width:360px){.vk{padding:12px 9px}.vk>span:last-child{font-size:12.5px}}
 
 /*32*/html[data-nosearch] #srch,html[data-nosearch] #qbtn{display:none!important}.carec{border-color:color-mix(in srgb,var(--gold) 60%,var(--line))}.carec.on{background:color-mix(in srgb,var(--gold) 16%,var(--bg))}.rw details .rex-h{margin-top:10px}
+
+/* Familienbild: Form, Vorlagen, Farben in drei klaren Schritten */
+.stp{display:grid;gap:10px;min-width:0}.sth{display:flex;align-items:center;gap:9px;margin:8px 0 0;font:700 17px/1.25 var(--fb)}.sth:first-child{margin-top:0}.sth em{flex:none;display:grid;place-items:center;width:27px;height:27px;border-radius:50%;background:var(--red);color:#FFF8EC;font:700 14px/1 var(--fb)}
+.stf{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.stf button{display:grid;justify-items:center;gap:4px;min-height:70px;padding:9px 2px 8px;border:1.5px solid var(--line2);border-radius:14px;background:var(--bg);color:var(--ink);font:600 14px/1.2 var(--fb);cursor:pointer}.stf .ico{width:30px;height:30px;color:var(--muted)}
+.stf button.on{background:var(--red);border-color:var(--red);color:#FFF8EC}.stf button.on .ico{color:inherit}
+.stt{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}.stt button{position:relative;display:flex;flex-direction:column;text-align:left;padding:0 0 9px;border:0;box-shadow:inset 0 0 0 1.5px var(--line2);border-radius:14px;overflow:hidden;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer;min-width:0}.stt .tmi{display:block;width:100%;aspect-ratio:4/3;overflow:hidden}.stt .tmi svg{display:block;width:100%;height:100%}
+.stt b{margin:7px 9px 1px;font:700 14px/1.2 var(--fb);overflow-wrap:break-word;hyphens:auto}.stt small{margin:0 9px;font-size:13px;line-height:1.25;color:var(--muted)}.stt i{position:absolute;top:6px;right:6px;padding:3px 8px;border-radius:10px;background:#D99A2B;color:#24140A;font:700 12px/1.1 var(--fb)}
+.stt button.on{background:var(--red-soft)}.stt button.on::after{content:"";position:absolute;inset:0;border-radius:14px;box-shadow:inset 0 0 0 3px var(--red);pointer-events:none}
+.stc{display:flex;flex-wrap:wrap;gap:8px}.stc button{display:flex;align-items:center;gap:8px;min-height:46px;padding:0 15px 0 9px;border:0;box-shadow:inset 0 0 0 1.5px var(--line2);border-radius:23px;background:var(--bg);color:var(--ink);font:600 14px/1.15 var(--fb);cursor:pointer}.stc span{flex:none;width:28px;height:28px;border-radius:50%;box-shadow:0 0 0 1px rgba(0,0,0,.25)}.stc button.on{box-shadow:inset 0 0 0 3px var(--red);background:var(--red-soft)}
+.stcb{margin-top:2px}.studio .ctl{min-width:0}
+@media(hover:hover){.stf button:not(.on):hover,.stt button:hover,.stc button:hover{background:var(--soft)}}
