@@ -722,7 +722,7 @@ function heroNames(){
   for(let lv=1;lv<L;lv++){const xs=LV[lv][1];if(!xs.length)continue;
     const cand=[...D.gen.keys()].filter(id=>!used.has(id)&&level(D.gen.get(id))===lv).sort((a,b)=>dn(b)-dn(a)||(P(a).n||'').localeCompare(P(b).n||''));
     xs.forEach((x,i)=>{const c=cand[i];if(!c)return;used.add(c);out.push({id:c,lv,x,cls:(c===S.me?'me ':'')+((x<16||x>84)?'far':'')})})}
-  return out.map(o=>({...o,y:LV[o.lv][0]}));
+  /* wer für Gäste versteckt ist, bekommt kein Schild am Baum */return out.filter(o=>!(P(o.id)&&P(o.id).hid&&P(o.id).adu)).map(o=>({...o,y:LV[o.lv][0]}));
 }
 const orn=()=>`<svg class="orn" viewBox="0 0 240 24" aria-hidden="true"><path d="M4 12H90M150 12H236"/><path d="M94 12c6-9 13-9 18 0 5 9 12 9 18 0 6-9 13-9 18 0M94 12c6 9 13 9 18 0 5-9 12-9 18 0 6 9 13 9 18 0" style="stroke-width:1.1"/><circle cx="112" cy="12" r="2"/><circle cx="130" cy="12" r="2"/><circle class="r" cx="121" cy="12" r="1.6"/><circle cx="94" cy="12" r="2.4"/><circle cx="148" cy="12" r="2.4"/></svg>`;
 const famsJoin=()=>{const f=(S.meta.fams&&S.meta.fams.length?S.meta.fams:[]);return f.length>1?f.slice(0,-1).join(', ')+' '+t('w_and')+' '+f[f.length-1]:f[0]};
