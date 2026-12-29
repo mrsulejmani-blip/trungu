@@ -169,12 +169,12 @@ function viewer(book,pdfName,at=0){const LB=BL();const role=TF.S.role||'';const 
   const bk=el.querySelector('.bv-book'),stage=el.querySelector('.bv-stage');
   const spread=()=>wide()&&zoom===1?(i===0?[0]:[i%2?i:i-1,i%2?i+1:i].filter(x=>x<n)):[i];
   /* Vergrössern: in der Mitte bleiben; Blättern: oben links anfangen */
-  const render=async(dir,keepC)=>{const ids=spread();const sw=stage.clientWidth-24,sh=stage.clientHeight-24;const per=ids.length===2?2:1;
+  let rNo=0;const render=async(dir,keepC)=>{const my=++rNo;const ids=spread();const sw=stage.clientWidth-24,sh=stage.clientHeight-24;const per=ids.length===2?2:1;
     const cx=stage.scrollWidth>stage.clientWidth?(stage.scrollLeft+stage.clientWidth/2)/stage.scrollWidth:.5,cy=stage.scrollHeight>stage.clientHeight?(stage.scrollTop+stage.clientHeight/2)/stage.scrollHeight:0;
     /* Handy quer: Seite breit zeigen und nach unten schieben lassen, wie ein Dokument */
     let scale=low()?Math.min(sw,560)/210*zoom:Math.max(1,Math.min(sw/(210*per),sh/297)*zoom);const dpr=Math.min(2.5,window.devicePixelRatio||1);
     const box=document.createElement('div');box.className='bv-sp2'+(dir?' flip-'+(dir>0?'n':'p'):'');
-    for(const k of ids){const cv=document.createElement('canvas');cv.className='bv-pg';cv.dataset.k=k;cv.style.width=(210*scale)+'px';cv.style.height=(297*scale)+'px';box.appendChild(cv);await drawPage(book.rec[k],cv,scale*dpr)}
+    for(const k of ids){const cv=document.createElement('canvas');cv.className='bv-pg';cv.dataset.k=k;cv.style.width=(210*scale)+'px';cv.style.height=(297*scale)+'px';box.appendChild(cv);await drawPage(book.rec[k],cv,scale*dpr);if(my!==rNo)return}
     bk.replaceChildren(box);el.querySelector('.bv-n').innerHTML=`<span class="bv-pw">${esc(LB.page)} </span>${ids.map(x=>x+1).join('–')} / ${n}`;el.querySelector('.bv-r').value=i;stage.classList.toggle('zoomed',zoom>1||low());stage.classList.toggle('low',low());
     if(low()&&zoom===1&&!keepC){stage.scrollTop=0;stage.scrollLeft=0}
     if(zoom>1){if(keepC){stage.scrollLeft=Math.max(0,cx*stage.scrollWidth-stage.clientWidth/2);stage.scrollTop=Math.max(0,cy*stage.scrollHeight-(cy?stage.clientHeight/2:0))}else{stage.scrollLeft=0;stage.scrollTop=0}}};
@@ -408,7 +408,7 @@ async function makeBook(progress){FIX();
     const {hl,bl}=b.m;doc.setFont(F,'bold');doc.setFontSize(ES.n);col(st.ink);hl.forEach((l,i)=>doc.text(l,x,y+i*ES.nh));const yy=y+hl.length*ES.nh;
     doc.setFont(F,'normal');doc.setFontSize(ES.l);col(ES.c);bl.forEach((l,i)=>doc.text(l,x+3,yy+i*ES.lh-0.6));
     fill(st.acc);doc.rect(x-2.2,y-2.6,0.7,hl.length*ES.nh+bl.length*ES.lh-1,'F');
-    {const hb={x:x-3,y:y-5,w:76,h:hl.length*ES.nh+bl.length*ES.lh+2};index.push([TF.fullName(P(b.id)),G.no,pageNo,hb,b.id]);const pp=P(b.id);if(pp&&pp.sp&&!pp.spId&&!pp.hid){const sn=(TF.tidy?TF.tidy(pp.sp):String(pp.sp)).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])}if(pp&&!pp.hid&&window.TF_dlMode!=='none'&&Array.isArray(pp.spOld))pp.spOld.forEach(o=>{const sn=TF.tidy(String((o||{}).n||'')).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])})}};
+    {const hb={x:x-3,y:y-5,w:colW+3,h:hl.length*ES.nh+bl.length*ES.lh+2};index.push([TF.fullName(P(b.id)),G.no,pageNo,hb,b.id]);const pp=P(b.id);if(pp&&pp.sp&&!pp.spId&&!pp.hid){const sn=(TF.tidy?TF.tidy(pp.sp):String(pp.sp)).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])}if(pp&&!pp.hid&&window.TF_dlMode!=='none'&&Array.isArray(pp.spOld))pp.spOld.forEach(o=>{const sn=TF.tidy(String((o||{}).n||'')).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])})}};
   const lay=(dry,extra)=>{let vp=0,fy=0;const plan=[];
     const gp=()=>{vp++;if(!dry){newPage('');hdr[pageNo]=[]}};
     const cols=(blocks,start,G)=>{let i=0,colTop=start,bot=start;

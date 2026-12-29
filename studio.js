@@ -47,7 +47,7 @@ const FMT={
   auto:{sq:'Sa duhet (automatik)',de:'Automatisch passend',w:0,h:0,mm:null}
 };
 const PRESETS=[
-  {k:'ring',sq:'Rrethi A2',de:'Kreis A2',en:'Circle A2',fr:'Cercle A2',it:'Cerchio A2',o:{tpl:'minimal',lay:'ring',fmt:'a2p',names:'first'}},
+  {k:'ring',sq:'Rrethi A0',de:'Kreis A0',en:'Circle A0',fr:'Cercle A0',it:'Cerchio A0',o:{tpl:'minimal',lay:'ring',fmt:'a0p',names:'first'}},
   {k:'wall',sq:'Poster për mur',de:'Wandposter',o:{tpl:'pema',lay:'crown',fmt:'a2l',names:'first'}},
   {k:'wa',sq:'Për WhatsApp',de:'Für WhatsApp',o:{tpl:'pema',lay:'crown',fmt:'sq',names:'first'}},
   {k:'gold',sq:'Ar për kornizë',de:'Gold zum Einrahmen',o:{tpl:'filigran',lay:'crown',fmt:'a3l',names:'first'}},
@@ -313,7 +313,7 @@ function build(photos={},page=0){FANCAP=null;let pages=1,paged=false;
   /* «Meine Linie» und sehr kleine Äste: ganzer Kreis mit grossen Namen; die gewählte Ansicht bleibt gemerkt */
   const LY=O.lay==='ring'&&(O.scope==='line'||set.size<=12)?'sun':O.lay;if(LY!==O.lay&&Array.isArray(T.br))T.br=['#8A1C2B',...T.br.filter(c=>c.toUpperCase()!=='#8A1C2B')];
   let ringIds=null,elders=[];
-  let C;if(LY==='ring'){const rr=(O.scope==='from'||O.scope==='line')&&P(O.from||S.me)?(O.from||S.me):'';const R=TF.sunExport({root:rr,depth:O.depth,tpl:O.ringTpl,colorBy:O.colorBy,fam:O.fam,alive:O.alive,spouses:O.spouses});
+  let C;if(LY==='ring'){const rr=(O.scope==='from'||O.scope==='line')&&P(O.from||S.me)?(O.from||S.me):'';const R=TF.sunExport({root:rr,depth:rr||!O.depth?O.depth:Math.max(2,O.depth-ringOff()),tpl:O.ringTpl,colorBy:O.colorBy,fam:O.fam,alive:O.alive,spouses:O.spouses});
     const fss=[...R.svg.matchAll(/font-size:([\d.]+)px/g)].map(m=>+m[1]).filter(x=>x>0);
     ringIds=R.ids||[];if(!rr&&R.root){const up=TF.chain(R.root).slice(1).reverse();if(up.length){const top=up[0];const co=TF.coGroup?TF.coGroup(top).filter(x=>x!==top&&P(x)):[];elders=[top,...co,...up.slice(1)];const nm=x=>(P(x)||{}).n||'';
       const line=[[top,...co].map(nm).join(' · '),...up.slice(1).map(nm),nm(R.root)].join(' → ');var eldTxt=line}}
@@ -444,9 +444,11 @@ const layIco={crown:'<path d="M12 21v-7"/><path d="M12 14c-4 0-7-2.5-7-6a7 7 0 0
 /* «einfach einstellen»: fünf Zeilen mit dem gewählten Wert, ein Tipp öffnet die Auswahl */
 let OPN='';
 /* wie viele Generationen die Auswahl hat; mehr zu wählen bringt nichts */
+/* Generationen über der Mitte des Kreises zählen mit */
+const ringOff=()=>{const d=D();if(O.lay!=='ring'||['from','line'].includes(O.scope))return 0;try{SUNR=SUNR&&P(SUNR)?SUNR:TF.sunExport({root:'',depth:2}).root}catch(e){}const g=id=>d.gen.get(id)||1;return SUNR?Math.max(0,g(SUNR)-g(d.root)):0};
 let SUNR='';const scGen=()=>{const d=D(),g=id=>d.gen.get(id)||1;if(O.scope==='from'&&O.from&&P(O.from)||O.scope==='line'&&P(O.from||S.me)){const r=O.scope==='from'?O.from:O.from||S.me;return Math.max(g(r),...TF.descOf(r).map(g))-g(O.scope==='line'?TF.chain(r).slice(-1)[0]:r)+1}
-  const all=Math.max(1,...d.gen.values());if(O.scope==='village')return all;let r=d.root;if(O.lay==='ring'){try{SUNR=SUNR&&P(SUNR)?SUNR:TF.sunExport({root:'',depth:2}).root;r=SUNR||r}catch(e){}}return all-g(r)+1};
-const depN=()=>{const m=scGen();return [0,...Array.from({length:Math.max(0,m-2)},(_,i)=>i+2)]};
+  const all=Math.max(1,...d.gen.values());if(O.scope==='village')return all;return all-g(d.root)+1};
+const depN=()=>{const m=scGen(),o=ringOff();return [0,...Array.from({length:Math.max(0,m-2)},(_,i)=>i+2).filter(x=>x>=o+2)]};
 const rowVal=k=>k==='who'?((O.scope==='from'||O.scope==='line')&&P(O.from)?(O.scope==='line'?t('po_line')+' · ':'')+P(O.from).n:O.scope==='village'?t('po_village'):t('po_whole'))+(O.fam&&O.fam!=='all'?' · '+O.fam:'')+(O.alive?' · '+t('f_alive'):'')+(O.depth&&O.depth<scGen()?' · '+t('t_depth',O.depth):''):k==='style'?L(TPL[O.tpl]).split(' (')[0]:k==='view'?L(LAY[O.lay]):k==='size'?L(FMT[O.fmt]||FMT.a3l):t(O.names==='full'?'po_full':'po_first')+(famPhoto&&O.photoPos!=='none'?' · '+t('po_photo'):'');
 const ROWS=()=>[['who','anetaret',TF.L5('Personat','Personen','People')],['style','posteri',t('po_style')],['view','pema',t('po_layout')],['size','zin',TF.L5('Madhësia','Grösse','Size')],['text','edit',TF.L5('Emrat, tekstet, fotoja','Namen, Texte, Foto','Names, texts, photo')]];
 const rowsPaint=()=>document.querySelectorAll('[data-orv]').forEach(e=>{e.textContent=rowVal(e.dataset.orv)});
@@ -463,12 +465,12 @@ function ctl(){
       ${orow('who')}<div class="osh" data-osh="who"${OPN==='who'?'':' hidden'}><div class="osh-h"><b>${esc(ROWS().find(r=>r[0]==='who')[2])}</b><button type="button" class="btn sm" data-ocl>${esc(TF.L5('Gati','Fertig','Done'))}</button></div><div class="osh-b">
       <section class="startsec"><h4>${esc(t('po_start'))}</h4><p class="muted" style="font-size:13.5px;margin:0 0 10px">${esc(t('po_startT'))}</p>
         ${(()=>{const sid=(O.scope==='from'||O.scope==='line')&&P(O.from)?O.from:'';const d=D();const r=P(d.root);
-          return `<button class="selbtn big" id="po_pick">${sid?TF.av(sid,40):(r?TF.av(r.id,40):'')}<span><b>${esc(sid?TF.fullName(P(sid)):t('po_whole'))}</b><small class="muted">${esc(sid?(O.scope==='line'?t('po_line'):(TF.descOf(sid).length+' '+(TF.L5('pasardhës','Nachkommen','descendants','descendants','discendenti')))):(r?TF.fullName(r):''))}</small></span><i class="chg">${esc(t('po_other'))}</i></button>`})()}
+          return `<button class="selbtn big" id="po_pick">${sid?TF.av(sid,40):(r?TF.av(r.id,40):'')}<span><b>${esc(sid?TF.fullName(P(sid)):O.scope==='village'&&O.lay!=='ring'?t('po_village'):t('po_whole'))}</b><small class="muted">${esc(sid?(O.scope==='line'?t('po_line'):(TF.descOf(sid).length+' '+(TF.L5('pasardhës','Nachkommen','descendants','descendants','discendenti')))):(r?TF.fullName(r):''))}</small></span><i class="chg">${esc(t('po_other'))}</i></button>`})()}
         <div class="scroll" style="margin-top:10px">${(()=>{const d=D();const sid=(O.scope==='from'||O.scope==='line')&&P(O.from)?O.from:'';const chips=[[ 'all',t('po_whole'),O.scope==='all']];
           if(S.me&&P(S.me))chips.push(['line:'+S.me,t('po_line'),O.scope==='line'&&O.from===S.me],['from:'+S.me,t('po_me')+' · '+P(S.me).n,O.scope==='from'&&O.from===S.me]);
           const top=new Set(TF.chain(d.split||d.root));const heads=[...S.P.keys()].filter(id=>!top.has(id)&&d.gen.has(id)).map(id=>[id,TF.descOf(id).length]).filter(x=>x[1]>=3).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
           heads.forEach(id=>chips.push(['from:'+id,P(id).n,O.scope==='from'&&O.from===id]));
-          if(d.roots.length>1)chips.push(['village',t('po_village'),O.scope==='village']);
+          if(d.roots.length>1&&O.lay!=='ring')chips.push(['village',t('po_village'),O.scope==='village']);
           if(sid&&!chips.some(c=>c[2]))chips.push(['from:'+sid,P(sid).n,true]);
           return chips.map(([k,l,on])=>`<button class="chip${on?' on':''}" data-st="${esc(k)}">${esc(l)}</button>`).join('')})()}</div>
         <div class="g2" style="margin-top:10px"><label class="f"><span>${esc(t('f_fam'))}</span><select id="po_fam">${[['all',t('f_famAll')],...TF.famList().map(x=>[x,x])].map(([k,l])=>`<option value="${esc(k)}"${(O.fam||'all')===k?' selected':''}>${esc(l)}</option>`).join('')}</select></label>
