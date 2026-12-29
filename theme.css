@@ -1134,3 +1134,23 @@ button.hbl{width:100%;border:0;background:none;color:inherit;font:inherit;text-a
 /* Buch: Seite zum Ausfüllen, auf Wunsch */
 .bkerin{display:grid;gap:10px;margin:0 0 14px;padding:14px;border:1px solid var(--line);border-radius:14px}.bkerin h4{margin:0}
 .bkerin-l{display:flex;gap:12px;align-items:flex-start;min-height:48px;cursor:pointer}.bkerin-l input{width:24px;height:24px;flex:none;margin:2px 0 0;accent-color:#7a1424}.bkerin-l span{display:grid;gap:3px}.bkerin-l small{font-size:14px;line-height:1.4;opacity:.8}.bkerin .btn{justify-self:start;min-height:46px}
+
+/* Runde 27: «Wer darf was?» */
+html[data-nofix] :is([data-chk],[data-dgchk],#k_fix,#k_new,[data-kuj],.qc-more,[data-fx]),html[data-nofb] :is(.fbcard,#f_new,#ab_fb){display:none!important}
+html[data-nofix] .chkf>p:not(.chkme){display:none}
+.rw{max-width:720px;display:grid;gap:16px;margin-top:6px}
+.rw-who{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.rw-who button{min-height:60px;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:700 16px/1.2 var(--fb,inherit);padding:8px 6px;cursor:pointer}
+.rw-who button[aria-pressed=true]{border-color:#1f8a4c;background:#1f8a4c;color:#fff}
+.rw-st{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;justify-content:space-between}.rw-st p{margin:0;flex:1 1 220px}
+.rw .card{padding:16px 18px}.rw h3{font-size:19px;margin:0 0 2px}.rw .card>.muted{font-size:14.5px;margin:0 0 8px}
+.rw .rwl{border-top:1px solid var(--line);padding:10px 0}.rw .rwl:first-of-type{border-top:0}
+.rw .rwl>b{display:block;font-size:16px;margin-bottom:8px}
+.rw .swt{border-top:1px solid var(--line);min-height:58px;flex-direction:row-reverse;justify-content:space-between;padding:8px 0}.rw .swt:first-of-type{border-top:0}
+.rw3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.rw3.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rw3 button{min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:600 14.5px/1.15 var(--fb,inherit);padding:6px 4px;cursor:pointer;overflow-wrap:anywhere;hyphens:auto}
+.rw3 button[aria-pressed=true]{background:#1f8a4c;border-color:#1f8a4c;color:#fff}.rw3 button.no[aria-pressed=true]{background:#6d635b;border-color:#6d635b}
+.rw3 button:disabled,.rw-who button:disabled{opacity:.6;cursor:default}
+/* Pfeil zeigt, dass man es öffnen kann */.rw details.card>summary::after{content:'›';margin-left:auto;font-size:26px;line-height:1;color:var(--muted);transition:transform .2s}.rw details.card[open]>summary::after{transform:rotate(90deg)}
+.rw details.card>summary{list-style:none;cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:700;font-size:17px}
+.rw .rex{border-top:1px solid var(--line);padding:12px 0}.rw .rex-h{display:flex;align-items:center;justify-content:space-between;gap:10px}

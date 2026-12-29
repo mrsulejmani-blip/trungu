@@ -419,7 +419,7 @@ const qBrName=h=>{if(!h)return L5('Trungu kryesor','Hauptstamm','Main trunk','Tr
 /* «Weiss nicht» und «Überspringen» nehmen keine Frage weg: sie bleibt in der Liste und kommt nur später dran. Weg ist nur, was beantwortet ist. */
 function qBuild(){const d=D();const idk=qSkip(),far=Date.now()+400*864e5;const sk=qAnsM();const sp=new Set(d.issues.spouse);const out=[];
   for(const p of S.P.values()){if(p.hid)continue;const sc=qScope(p.id);if(!sc.ok)continue;const age=qAge(p),al=TF.alive(p),minor=age!=null&&age<18,adult=age!=null&&age>=18,dk=sc.dk;
-    const has=new Set();const add=(k,ez)=>{if(k==='alive'&&p.id===S.me&&!S.meSp)return;const key=p.id+':'+k;if(sk[key]||idk[key]>far)return;out.push({pid:p.id,k,key,...(ez?{ez:1}:{}),...(idk[key]?{idk:1}:{})});has.add(k)};
+    const has=new Set();const add=(k,ez)=>{if(k==='alive'&&p.id===S.me&&!S.meSp)return;if((window.TF_hidF||[]).includes(k))return;const key=p.id+':'+k;if(sk[key]||idk[key]>far)return;out.push({pid:p.id,k,key,...(ez?{ez:1}:{}),...(idk[key]?{idk:1}:{})});has.add(k)};
     if(!p.g)add('g');
     if(al&&!(+p.alv&&QY-(+p.alv)<2)&&(age!=null?age>=85:(d.gen.get(p.id)||9)<=5))add('alive');
     if(!p.by&&!p.bd)add('by');
@@ -694,7 +694,7 @@ function chkCur(p,f){const dead=!!(p.dy||p.dd||p.dec);
   if(f==='sib'){const sb=(TF.siblings?TF.siblings(p.id):[]).map(P).filter(Boolean);return sb.map(k=>k.hid?L5('Fëmijë','Kind','Child'):k.n).join(', ')}
   return ''}
 function chkList(pid,o){o=o||{};const p=P(pid);if(!p)return [];const dead=!!(p.dy||p.dd||p.dec);const minor=TF.isMinor?TF.isMinor(p):false;const walk=!!window.TF_CHECK;const path=o.path||[pid];
-  const l=CHK.map(x=>x[0]).filter(f=>!(f==='dy'&&!dead)&&!(f==='res'&&dead)&&!((f==='sp'||f==='job')&&minor)&&!(f==='alive'&&dead)&&!(f==='sib'&&!chkCur(p,'sib'))&&!(walk&&f==='kids')&&!(o.from&&(f==='par'||f==='sib'))&&!(gOn()&&(['pl','res','sp','job'].includes(f)||(f==='b'&&!dead)))).map(f=>({pid,k:'chk',f,key:pid+':chk:'+f,chk:1,path}));
+  const l=CHK.map(x=>x[0]).filter(f=>!(window.TF_hidF||[]).includes(f)).filter(f=>!(f==='dy'&&!dead)&&!(f==='res'&&dead)&&!((f==='sp'||f==='job')&&minor)&&!(f==='alive'&&dead)&&!(f==='sib'&&!chkCur(p,'sib'))&&!(walk&&f==='kids')&&!(o.from&&(f==='par'||f==='sib'))&&!(gOn()&&(['pl','res','sp','job'].includes(f)||(f==='b'&&!dead)))).map(f=>({pid,k:'chk',f,key:pid+':chk:'+f,chk:1,path}));
   /* Prüf-Link: alles auf einer Karte, ein Tipp auf eine Zeile öffnet nur diese Frage */
   if(walk&&!o.seq&&l.length>1){const fs=l.map(x=>x.f);l.splice(0,l.length,{pid,k:'chk',f:'card',key:pid+':chk:card',chk:1,path,fs})}
   /* Prüf-Link: nach der Person ihre Kinder, dann «Mit wem machen wir weiter?» – so geht man eine ganze Linie hinunter */

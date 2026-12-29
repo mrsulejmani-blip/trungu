@@ -5,6 +5,7 @@ window.TF_TR={
 "Namen suchen…":"İsim ara…","Baum wird geladen…":"Ağaç yükleniyor…","Schliessen":"Kapat","Abbrechen":"Vazgeç","Senden":"Gönder","Speichern":"Kaydet","Rückgängig":"Geri al","Hinzufügen":"Ekle","Mitwirkende/r":"Katkıda bulunan",
 "Wird geöffnet…":"Açılıyor…","Suchen":"Ara","Zurück":"Geri","Weiter":"İleri","Ja":"Evet","Nein":"Hayır","OK":"Tamam",
 // Prüf-Banner
+"Unser Familienbaum":"Aile ağacımız","Hier könnt ihr den Baum anschauen. Korrekturen sind im Moment ausgeschaltet.":"Burada ağaca bakabilirsiniz. Düzeltmeler şu anda kapalı.",
 "Das ist die Version zum Prüfen":"Bu, kontrol için hazırlanmış sürümdür",
 "Der Baum ist noch nicht ganz fertig. Bitte prüft die Namen und Daten unter «Anëtarët» und schickt Korrekturen.":"Ağaç henüz tamamlanmadı. Lütfen «Üyeler» bölümündeki isimleri ve bilgileri kontrol edin ve düzeltmeleri gönderin.",
 "Bitte noch nichts herunterladen.":"Lütfen henüz hiçbir şey indirmeyin.",
