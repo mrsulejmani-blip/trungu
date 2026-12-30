@@ -2028,15 +2028,19 @@ const isIOSdev=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platfo
 const mimeOf=n=>({png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',pdf:'application/pdf',svg:'image/svg+xml',json:'application/json',ics:'text/calendar',html:'text/html',txt:'text/plain'})[String(n).split('.').pop().toLowerCase()]||'application/octet-stream';
 /* iPhone/iPad (eigene Seite, nicht im Artefakt): Herunterladen über «Teilen», denn ein Download-Link tut dort oft nichts */
 async function iosSave(name,data){const b=data instanceof Blob&&data.type?data:new Blob([data],{type:mimeOf(name)});let f=null;try{f=new File([b],name,{type:b.type})}catch(e){}
-  if(f&&navigator.canShare&&navigator.canShare({files:[f]})){
-    try{await navigator.share({files:[f]});return true}catch(e){if(e&&e.name==='AbortError')return true}
-    /* zu lange gerechnet: iOS will einen neuen Tipp */
-    await new Promise(res=>{dialog({title:L5('Skedari është gati','Die Datei ist bereit','The file is ready','Le fichier est prêt','Il file è pronto'),body:`<p class="muted" style="word-break:break-word">${esc(name)}</p><p>${esc(L5('Prek «Ruaj», pastaj «Ruaj imazhin» ose «Ruaj te Skedarët».','Tippe auf «Speichern», dann «Bild sichern» oder «In Dateien sichern».','Tap «Save», then «Save Image» or «Save to Files».','Touchez «Enregistrer», puis «Enregistrer l’image» ou «Enregistrer dans Fichiers».','Tocca «Salva», poi «Salva immagine» o «Salva su File».'))}</p>`,
-      actions:[{label:L5('Ruaj','Speichern','Save','Enregistrer','Salva'),icon:'download',fn:()=>{navigator.share({files:[f]}).catch(()=>{});res()}}],onClose:res})});return true}
-  const u=URL.createObjectURL(b);const w=window.open(u,'_blank');if(!w)location.href=u;setTimeout(()=>URL.revokeObjectURL(u),60000);return true}
-async function saveFile(name,data){if(!S.dl){toast(t('dlFail'));return}
-  if(isIOSdev()&&window.top===window&&!window.TFAndroid){try{await iosSave(name,data);return}catch(e){console.warn('iosSave',e)}}
-  try{await S.dl.save({filename:name,data})}catch(e){if(e&&e.code!=='declined')toast(t('dlFail'))}}
+  const can=!!(f&&navigator.canShare&&navigator.canShare({files:[f]}));
+  /* kurz gerechnet: das Teilen-Fenster geht noch direkt auf */
+  if(can&&!(navigator.userActivation&&!navigator.userActivation.isActive)){try{await navigator.share({files:[f]});return true}catch(e){if(e&&e.name==='AbortError')return true}}
+  /* sonst will iOS einen neuen Tipp: Fenster mit Vorschau, «Speichern» und einem zweiten Weg */
+  const u=URL.createObjectURL(b),pic=/^image\//.test(b.type);
+  await new Promise(res=>{let w=null;const link=`<a class="btn ${can?'line':''}" href="${u}" download="${esc(name)}" data-ios-dl>${ico('download')}${esc(can?L5('Shkarko si skedar','Als Datei laden','Download as file','Télécharger le fichier','Scarica come file'):L5('Ruaj','Speichern','Save','Enregistrer','Salva'))}</a>`;
+    w=dialog({title:L5('Skedari është gati','Die Datei ist bereit','The file is ready','Le fichier est prêt','Il file è pronto'),onClose:res,body:`${pic?`<img src="${u}" alt="" class="iosprev">`:''}<p class="muted" style="word-break:break-word;margin:8px 0">${esc(name)}</p><p style="margin:0 0 10px">${esc(can?L5('Prek «Ruaj», pastaj «Ruaj imazhin» ose «Ruaj te Skedarët».','Tippe auf «Speichern», dann «Bild sichern» oder «In Dateien sichern».','Tap «Save», then «Save Image» or «Save to Files».','Touchez «Enregistrer», puis «Enregistrer l’image» ou «Enregistrer dans Fichiers».','Tocca «Salva», poi «Salva immagine» o «Salva su File».'):L5('Prek «Ruaj».','Tippe auf «Speichern».','Tap «Save».','Touchez «Enregistrer».','Tocca «Salva».'))}</p>${pic?`<p class="muted" style="font-size:14px;margin:0 0 10px">${esc(L5('Ose mbaje gishtin mbi foto dhe zgjidh «Ruaj te Fotografitë».','Oder halte den Finger auf das Bild und wähle «In Fotos sichern».','Or press and hold the picture and choose «Save to Photos».','Ou gardez le doigt sur l’image et choisissez «Enregistrer dans Photos».','Oppure tieni premuta l’immagine e scegli «Salva in Foto».'))}</p>`:''}<p class="phsmall" id="ios_er" hidden></p>${link}`,
+      actions:can?[{label:L5('Ruaj','Speichern','Save','Enregistrer','Salva'),icon:'download',fn:async()=>{try{await navigator.share({files:[f]})}catch(e){if(!e||e.name!=='AbortError'){const p=w.querySelector('#ios_er');if(p){setTimeout(()=>w.querySelector('[data-ios-dl]').scrollIntoView({block:'end'}),30);p.hidden=false;p.textContent=L5('Nuk u hap. Provo «Shkarko si skedar».','Das ging nicht auf. Nimm «Als Datei laden».','That did not open. Use «Download as file».','Impossible à ouvrir. Prenez «Télécharger le fichier».','Non si è aperto. Usa «Scarica come file».')}}return false}res();return true}}]:[]});
+    w.querySelector('[data-ios-dl]').addEventListener('click',()=>setTimeout(res,400))});
+  setTimeout(()=>URL.revokeObjectURL(u),120000);return true}
+async function saveFile(name,data){if(!S.dl){toast(t('dlFail'));return false}
+  if(isIOSdev()&&window.top===window&&!window.TFAndroid){try{await iosSave(name,data);return true}catch(e){console.warn('iosSave',e)}}
+  try{await S.dl.save({filename:name,data});return true}catch(e){if(e&&e.code==='declined')return false;toast(t('dlFail'));return false}}
 function exportSVG(){const cs=getComputedStyle(document.documentElement);const col=v=>cs.getPropertyValue(v).trim();
   const saveC=S.collapsed,saveD=S.depth,saveS=S.sel;S.collapsed=new Set();S.depth=0;S.sel='';sizeNodes(false);const L=layoutDeg();const {ed,nd}=degSVG(L,true);S.collapsed=saveC;S.depth=saveD;S.sel=saveS;
   const pad=40,top=110,W=L.w+pad*2,H=L.h+top+pad;const title=S.meta.title||'';
@@ -2049,7 +2053,7 @@ function exportSVG(){const cs=getComputedStyle(document.documentElement);const c
 async function exportPNG(){try{const s=exportSVG();const m=s.match(/width="(\d+(?:\.\d+)?)" height="(\d+(?:\.\d+)?)"/);const w=+m[1],h=+m[2];const sc=Math.min(2,Math.sqrt(14e6/(w*h)));
   const img=new Image();const url=URL.createObjectURL(new Blob([s],{type:'image/svg+xml'}));await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url});
   const c=document.createElement('canvas');c.width=Math.round(w*sc);c.height=Math.round(h*sc);const x=c.getContext('2d');x.scale(sc,sc);x.drawImage(img,0,0);URL.revokeObjectURL(url);
-  const blob=await new Promise(r=>c.toBlob(r,'image/png'));await saveFile('Trungu Familjar.png',blob)}catch(e){toast(t('dlFail'))}}
+  const blob=await new Promise(r=>c.toBlob(r,'image/png'));c.width=c.height=0;await saveFile('Trungu Familjar.png',blob)}catch(e){toast(t('dlFail'))}}
 
 /* ---------- Start: Daten laden ---------- */
 function bootData(){

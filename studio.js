@@ -581,42 +581,50 @@ function build(photos={},page=0){FANCAP=null;let pages=1,paged=false;
 }
 
 /* ---------- Export ---------- */
-async function raster(page=0){const ph=await blobPhotos();await prepEmbed();EMB=true;let b;try{b=build(ph,page)}finally{EMB=false}const img=new Image();let url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));
+/* grosse Zeichenflächen sofort wieder freigeben: sonst ist auf dem iPhone nach ein paar Bildern der Speicher voll */
+let BIGC=[];const freeC=()=>{BIGC.forEach(c=>{try{c.width=c.height=0}catch(e){}});BIGC=[]};const pauseMs=ms=>new Promise(ok=>setTimeout(ok,ms));
+async function raster(page=0,lim=0){freeC();const ph=await blobPhotos();await prepEmbed();EMB=true;let b;try{b=build(ph,page)}finally{EMB=false}const img=new Image();let url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));
   const load=u=>new Promise((ok,no)=>{img.onload=ok;img.onerror=()=>no(new Error('svg'));img.src=u});
   try{await load(url)}catch(e){/* manche Handys laden das Bild mit eingebetteten Schriften nicht: ohne Schriften nochmals */URL.revokeObjectURL(url);b=build(ph,page);url=URL.createObjectURL(new Blob([b.svg],{type:'image/svg+xml'}));await load(url)}
-  const draw=max=>{const sc=Math.min(1,Math.sqrt(max/(b.W*b.H)));const c=document.createElement('canvas');c.width=Math.round(b.W*sc);c.height=Math.round(b.H*sc);const x=c.getContext('2d');if(!x)return null;x.fillStyle=theme().bg;x.fillRect(0,0,c.width,c.height);x.drawImage(img,0,0,c.width,c.height);
-    /* leeres Bild? (Gerät zu schwach): Mitte prüfen */try{const d=x.getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data;if(d[3]===0)return null}catch(e){}return c};
-  let c=rasterMax()>16e6?draw(rasterMax()):null;if(!c)c=draw(16e6);if(!c)c=draw(8e6);if(!c)c=draw(4e6);URL.revokeObjectURL(url);if(!c)throw new Error('canvas');
+  if(img.decode)try{await img.decode()}catch(e){}
+  /* iPhone: Schriften und Fotos im Bild sind beim ersten Zeichnen manchmal noch nicht da, darum einmal klein vorzeichnen */
+  if(isIOS()){const q=document.createElement('canvas');q.width=300;q.height=Math.max(1,Math.round(300*b.H/b.W));try{q.getContext('2d').drawImage(img,0,0,q.width,q.height)}catch(e){}await pauseMs(350);q.width=q.height=0}
+  const draw=max=>{const sc=Math.min(1,Math.sqrt(max/(b.W*b.H)));const c=document.createElement('canvas');BIGC.push(c);try{c.width=Math.floor(b.W*sc);c.height=Math.floor(b.H*sc);const x=c.getContext('2d');if(!x)throw 0;x.drawImage(img,0,0,c.width,c.height);
+    /* leeres Bild? (Gerät zu schwach): an mehreren Stellen prüfen, erst danach den Hintergrund darunterlegen */
+    for(const [u,v] of [[.5,.5],[.02,.02],[.98,.98]])if(x.getImageData(Math.floor(c.width*u),Math.floor(c.height*v),1,1).data[3]===0)throw 0;
+    x.globalCompositeOperation='destination-over';x.fillStyle=theme().bg;x.fillRect(0,0,c.width,c.height);x.globalCompositeOperation='source-over';return c}catch(e){c.width=c.height=0;return null}};
+  let c=null;const top=Math.min(rasterMax(),lim||1e9);for(const m of [top,16e6,12e6,8e6,4e6,2e6]){if(m>top)continue;c=draw(m);if(c)break;await pauseMs(200)}
+  URL.revokeObjectURL(url);if(!c)throw new Error('canvas');
   return {canvas:c,b}}
-const rasterMax=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1)?16e6:4e7;
+const isIOS=()=>/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);const rasterMax=()=>isIOS()?16e6:/Android/.test(navigator.userAgent)?24e6:4e7;
 let jsPDFp=null;
 function loadJsPDF(){if(window.jspdf)return Promise.resolve(window.jspdf);if(jsPDFp)return jsPDFp;
   jsPDFp=new Promise((ok,no)=>{const s=document.createElement('script');s.src=(window.TF_AS||(x=>x))('vendor/jspdf.umd.min.js');s.onload=()=>window.jspdf?ok(window.jspdf):no(new Error('jspdf'));s.onerror=()=>{jsPDFp=null;no(new Error('jspdf'))};document.head.appendChild(s)});return jsPDFp}
 window.TF_loadJsPDF=loadJsPDF;
 const fname=ext=>{const fam=(TF.S.meta.title||'Familja').replace(/[^\p{L}\p{N} _.-]/gu,'').trim();const who=(O.scope==='from'||O.scope==='line')&&P(O.from)?(O.scope==='line'?' - '+t('po_line'):' - '+TF.L5('Nga','Ab','From')+' '+P(O.from).n):'';return `Trungu Familjar - ${fam}${who} - ${L(FMT[O.fmt]||FMT.a3l).replace(/\s*\(.*?\)/g,'')} - ${(()=>{const m=tmOf(),c=colsOf(m).find(x=>x[4]);return tmName(m)+(c?' - '+c[1]:'')})()}.${ext}`.replace(/&/g,TF.L5('dhe','und','and')).replace(/[^\p{L}\p{N} _.-]/gu,'')};
 async function exportAs(kind,btn){if(TF.shareChoice&&TF.askShare&&TF.askShare()&&!exportAs.go){TF.shareChoice(()=>{exportAs.go='share';exportAs(kind,btn).finally(()=>{exportAs.go=''})},()=>{exportAs.go='priv';exportAs(kind,btn).finally(()=>{exportAs.go=''})});return}
-  const mode=exportAs.go||'';const fname0=fname;const fnameX=ext=>mode==='priv'?TF.privName(fname0(ext)):fname0(ext);const run=async()=>{
+  const mode=exportAs.go||'';const fname0=fname;const fnameX=ext=>mode==='priv'?TF.privName(fname0(ext)):fname0(ext);let out=null;const run=async()=>{
   const old=btn.innerHTML;btn.disabled=true;btn.textContent=t('po_wait');
   try{
-    if(kind==='svg'){const ph=await blobPhotos();await prepEmbed();EMB=true;let sv;try{sv=build(ph,PG).svg}finally{EMB=false}await TF.saveFile(fnameX('svg'),sv)}
-    else if(kind==='png'||kind==='jpg'){const {canvas}=await raster(PG);const ty=kind==='png'?'image/png':'image/jpeg';let blob=await new Promise(r=>canvas.toBlob(r,ty,0.92));if(!blob){const d=canvas.toDataURL(ty,0.92);if(d.length>30)blob=await (await fetch(d)).blob()}if(!blob)throw new Error('blob');await TF.saveFile(fnameX(kind),blob)}
+    if(kind==='svg'){const ph=await blobPhotos();await prepEmbed();EMB=true;let sv;try{sv=build(ph,PG).svg}finally{EMB=false}out=[fnameX('svg'),sv]}
+    else if(kind==='png'||kind==='jpg'){const {canvas}=await raster(PG);const ty=kind==='png'?'image/png':'image/jpeg';let blob=await new Promise(r=>canvas.toBlob(r,ty,0.92));if(!blob){const d=canvas.toDataURL(ty,0.92);if(d.length>30)blob=await (await fetch(d)).blob()}if(!blob)throw new Error('blob');out=[fnameX(kind),blob]}
     else if(kind==='pdf'){const [{canvas,b},lib]=await Promise.all([raster(0),loadJsPDF()]);const F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];
       const doc=new lib.jsPDF({orientation:mm[0]>mm[1]?'l':'p',unit:'mm',format:[mm[0],mm[1]]});doc.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,mm[0],mm[1]);
       for(let k=1;k<(b.pages||1);k++){btn.textContent=t('po_wait')+' '+(k+1)+'/'+b.pages;const r2=await raster(k);doc.addPage([mm[0],mm[1]],mm[0]>mm[1]?'l':'p');doc.addImage(r2.canvas.toDataURL('image/jpeg',0.92),'JPEG',0,0,mm[0],mm[1])}
-      await TF.saveFile(fnameX('pdf'),doc.output('blob'))}
+      out=[fnameX('pdf'),doc.output('blob')]}
     else if(kind==='pdfp'){/* für die Druckerei: rundum 3 mm mehr Hintergrund (Randpixel gestreckt), Schnitt im PDF als TrimBox */
-      const [r0,lib]=await Promise.all([raster(0),loadJsPDF()]);const b=r0.b,F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];const pw=mm[0]+6,ph=mm[1]+6,k=72/25.4;const doc=new lib.jsPDF({orientation:pw>ph?'l':'p',unit:'mm',format:[pw,ph]});
-      for(let q=0;q<(b.pages||1);q++){if(q){btn.textContent=t('po_wait')+' '+(q+1)+'/'+b.pages;doc.addPage([pw,ph],pw>ph?'l':'p')}const canvas=q?(await raster(q)).canvas:r0.canvas;const W=canvas.width,H=canvas.height;
-      const px=Math.round(3*W/mm[0]),py=Math.round(3*H/mm[1]);const c2=document.createElement('canvas');c2.width=W+2*px;c2.height=H+2*py;const g=c2.getContext('2d');
+      const [r0,lib]=await Promise.all([raster(0,isIOS()?14e6:0),loadJsPDF()]);const b=r0.b,F=FMT[O.fmt];const mm=F.mm||[b.W/300*25.4,b.H/300*25.4];const pw=mm[0]+6,ph=mm[1]+6,k=72/25.4;const doc=new lib.jsPDF({orientation:pw>ph?'l':'p',unit:'mm',format:[pw,ph]});
+      for(let q=0;q<(b.pages||1);q++){if(q){btn.textContent=t('po_wait')+' '+(q+1)+'/'+b.pages;doc.addPage([pw,ph],pw>ph?'l':'p')}const canvas=q?(await raster(q,isIOS()?14e6:0)).canvas:r0.canvas;const W=canvas.width,H=canvas.height;
+      const px=Math.round(3*W/mm[0]),py=Math.round(3*H/mm[1]);const c2=document.createElement('canvas');BIGC.push(c2);c2.width=W+2*px;c2.height=H+2*py;const g=c2.getContext('2d');
       g.drawImage(canvas,px,py);g.drawImage(canvas,0,0,W,1,px,0,W,py);g.drawImage(canvas,0,H-1,W,1,px,H+py,W,py);g.drawImage(canvas,0,0,1,H,0,py,px,H);g.drawImage(canvas,W-1,0,1,H,W+px,py,px,H);
       g.drawImage(canvas,0,0,1,1,0,0,px,py);g.drawImage(canvas,W-1,0,1,1,W+px,0,px,py);g.drawImage(canvas,0,H-1,1,1,0,H+py,px,py);g.drawImage(canvas,W-1,H-1,1,1,W+px,H+py,px,py);
       doc.addImage(c2.toDataURL('image/jpeg',0.92),'JPEG',0,0,pw,ph);
       const pc=doc.internal.getCurrentPageInfo().pageContext;pc.trimBox={bottomLeftX:3*k,bottomLeftY:3*k,topRightX:(pw-3)*k,topRightY:(ph-3)*k};pc.bleedBox={bottomLeftX:0,bottomLeftY:0,topRightX:pw*k,topRightY:ph*k}}
-      await TF.saveFile(fnameX('pdf').replace(/\.pdf$/i,' - '+TF.L5('shtypshkronja','Druckerei','print shop')+'.pdf'),doc.output('blob'))}
-    TF.confetti();
+      out=[fnameX('pdf').replace(/\.pdf$/i,' - '+TF.L5('shtypshkronja','Druckerei','print shop')+'.pdf'),doc.output('blob')]}
   }catch(e){console.error('export',e);TF.toast(t('dlFail')+(e&&e.message?' ('+String(e.message).slice(0,24)+')':''))}
-  btn.disabled=false;btn.innerHTML=old};
-  return mode==='share'&&TF.withShare?TF.withShare(run):run()}
+  freeC();btn.disabled=false;btn.innerHTML=old};
+  await (mode==='share'&&TF.withShare?TF.withShare(run):run());
+  if(out){if(await TF.saveFile(...out)!==false)TF.confetti()}}
 /* Bild gross ansehen: ganzer Bildschirm, zwei Finger, Rad, Doppeltipp */
 function zoomView(){const src=document.querySelector('#pvbox svg');if(!src||document.querySelector('.zview'))return;const vb=(src.getAttribute('viewBox')||'0 0 4 3').split(/[ ,]+/).map(Number),AR=vb[2]/vb[3];
   const el=document.createElement('div');el.className='zview';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label',TF.L5('Fotoja e pemës','Familienbild','Family picture'));
