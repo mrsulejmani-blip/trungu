@@ -1237,3 +1237,10 @@ button.hbn,.hbn{min-height:40px;display:inline-flex;align-items:center}
 .stcb{margin-top:2px}.studio .ctl{min-width:0}
 @media(hover:hover){.stf button:not(.on):hover,.stt button:hover,.stc button:hover,.sts button:not(.on):hover{background:var(--soft)}}
 .iosprev{display:block;margin:0 auto;max-width:100%;max-height:38vh;border-radius:10px;box-shadow:0 4px 16px rgba(0,0,0,.22);-webkit-touch-callout:default}
+/* Familienbild: Normal oder 3D */
+.d3s{display:flex;width:max-content;max-width:100%;margin:14px auto 0;padding:4px;border-radius:26px;background:var(--soft);box-shadow:inset 0 0 0 1.5px var(--line2)}
+.d3s button{min-height:44px;min-width:104px;padding:0 22px;border:0;border-radius:22px;background:none;color:var(--ink);font:700 16px var(--sans,system-ui);cursor:pointer}
+.d3s button.on{background:var(--red,#7A1424);color:#fff}
+#pvbox{position:relative}.zview .zv-in .d3i,#pvbox .d3i,.pvmini .d3i{position:absolute;inset:0;width:100%;height:100%;display:block;object-fit:fill}
+.d3w{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);z-index:3;padding:9px 16px;border-radius:20px;background:rgba(20,8,10,.86);color:#fff;font:600 14px/1.2 system-ui,sans-serif;white-space:nowrap;pointer-events:none}
+.zview .d3w{bottom:calc(env(safe-area-inset-bottom,0px) + 74px)}

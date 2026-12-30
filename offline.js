@@ -3,7 +3,7 @@
 {
 'use strict';
 const TF=window.TF;const {S,P,t,esc,ico}=TF;
-const TXT=['fonts.css','app.css','views.css','theme.css','i18n.js','i18n_x.js','convert.js','app.js','kunst.js','studio.js','booktext.js','book.js','extra.js','fixes.js','send.js','offline.js'];
+const TXT=['fonts.css','app.css','views.css','theme.css','i18n.js','i18n_x.js','convert.js','app.js','kunst.js','relief.js','studio.js','booktext.js','book.js','extra.js','fixes.js','send.js','offline.js'];
 const BIN=['art/poster_oak.jpg','art/tree_gold_hero.jpg','art/poster_gold.jpg','art/poster_ink.jpg','art/poster_aquarel.jpg','art/thumb_oak.jpg','art/thumb_gold.jpg','art/thumb_ink.jpg','art/thumb_aquarel.jpg','art/adler.webp','art/tuchr.jpg','art/tuchb.jpg','art/tuchg.jpg','art/thumb_adler.jpg','art/wm_ink.png','art/cover_oak.jpg','art/cover_gold.jpg','art/halil_color.jpg','art/halil_sepia.jpg','art/jeton.jpg',
   'fonts/CormorantGaramond_500Medium.sub.ttf','fonts/CormorantGaramond_700Bold.sub.ttf','fonts/CormorantGaramond_500Medium_Italic.sub.ttf','fonts/Inter_400Regular.sub.ttf','fonts/Inter_600SemiBold.sub.ttf','vendor/jspdf.umd.min.js','vendor/three.min.js','art/map_world.jpg','art/map_eu.jpg','art/map_loc.jpg'];
 const toData=async u=>{let r=null;for(let i=0;i<3;i++){try{r=await fetch(u);if(r.ok||r.status<500)break}catch(e){r=null}await new Promise(ok=>setTimeout(ok,400*(i+1)))}if(!r||r.status>=500)throw new Error('net:'+u);if(!r.ok)throw new Error(u);const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})};
@@ -81,7 +81,7 @@ async function buildOffline(progress,opts){opts=opts||{};const SRC=window.TF_SRC
   ['app.css','views.css','theme.css'].forEach(f=>{h=h.replace(`<link rel="stylesheet" href="${f}">`,()=>`<style>${T[f]}</style>`)});
   const pre=`<script>${opts.check?'window.TF_CHECK=1;':''}window.TF_FILES=${json(files)};window.TF_DATA=${json(data)};${shim(date)}</script>\n`;
   h=h.replace('<script src="i18n.js"></script>',()=>pre+`<script>${js(T['i18n.js'])}</script>`);
-  ['i18n_x.js','convert.js','app.js','kunst.js','studio.js','booktext.js','book.js','extra.js','fixes.js','send.js','offline.js'].forEach(f=>{h=h.replace(`<script src="${f}"></script>`,()=>`<script>${js(T[f])}</script>`)});
+  ['i18n_x.js','convert.js','app.js','kunst.js','relief.js','studio.js','booktext.js','book.js','extra.js','fixes.js','send.js','offline.js'].forEach(f=>{h=h.replace(`<script src="${f}"></script>`,()=>`<script>${js(T[f])}</script>`)});
   const name=`${opts.full?'PRIVAT - ':''}Trungu Familjar - ${fam.replace(/[^\p{L}\p{N} _.-]/gu,'').trim()} - ${date}.html`;
   return {html:h,name,size:h.length,count:data.persons.length};
 }

@@ -369,7 +369,7 @@ async function makeBook(progress){FIX();
 
   /* Baum als Bild: A4 hoch, Baum oben, Übersicht der Generationen unten */
   if(B.tree&&window.TF_poster){progress&&progress(t('bk_tree'));try{
-    const PO=window.TF_poster.O;const keep={...PO};Object.assign(PO,{lay:'crown',tpl:st.tree,names:'first',years:false,fam:'all',alive:false,scope:B.scope==='village'?'village':'all',depth:5,photoPos:'none',photos:false,unnamed:true,bare:true});
+    const PO=window.TF_poster.O;const keep={...PO};Object.assign(PO,{d3:false,lay:'crown',tpl:st.tree,names:'first',years:false,fam:'all',alive:false,scope:B.scope==='village'?'village':'all',depth:5,photoPos:'none',photos:false,unnamed:true,bare:true});
     let canvas;try{canvas=(await window.TF_poster.raster()).canvas}finally{Object.keys(PO).forEach(k=>delete PO[k]);Object.assign(PO,keep)}
     newPage(`${LB.bookOf} · ${LB.tree}`);toc.push([LB.tree,pageNo]);
     col(st.ink);doc.setFont(F,'bold');doc.setFontSize(22);T(LB.tree,PW/2,34,{align:'center'});ornament(41);
