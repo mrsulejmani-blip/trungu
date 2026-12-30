@@ -30,6 +30,7 @@ const ART={
   ink:{src:TF.AS?TF.AS('art/poster_ink.jpg'):'art/poster_ink.jpg',th:TF.AS?TF.AS('art/thumb_ink.jpg'):'art/thumb_ink.jpg',w:1296,h:1024,cx:.487,cy:.835,rx:.47,ry:.79,a0:Math.PI+.28,a1:2*Math.PI-.28,r0:.2,bg:'#EEDDBA'},
   aquarel:{src:TF.AS?TF.AS('art/poster_aquarel.jpg'):'art/poster_aquarel.jpg',th:TF.AS?TF.AS('art/thumb_aquarel.jpg'):'art/thumb_aquarel.jpg',w:1316,h:1024,cx:.515,cy:.83,rx:.47,ry:.78,a0:Math.PI+.3,a1:2*Math.PI-.3,r0:.2,bg:'#FDFDFD'}
 };
+['adler','tuchr','tuchb','tuchg'].forEach(k=>{const f='art/'+k+(k==='adler'?'.webp':'.jpg');ART[k]={src:TF.AS?TF.AS(f):f}});
 const LAY={
   crown:{sq:'Në kurorën e pemës',de:'In der Baumkrone'},
   h:{sq:'Degë anash',de:'Äste quer'}, v:{sq:'Degë poshtë',de:'Äste nach unten'}, u:{sq:'Pemë që rritet',de:'Baum wächst nach oben'},
@@ -95,7 +96,7 @@ const artHref=k=>{if(!k||!ART[k])return '';return EMB&&ARTD[k]?ARTD[k]:ART[k].sr
 const toData=async url=>{let r=null;for(let i=0;i<3;i++){try{r=await fetch(url);if(r.ok||r.status<500)break}catch(e){r=null}await new Promise(ok=>setTimeout(ok,400*(i+1)))}
   if(!r||r.status>=500){window.TF_miss=(window.TF_miss||0)+1;throw new Error(url)}if(!r.ok)throw new Error(url);const b=await r.blob();return await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})};
 const FONTS=[['Cormorant Garamond',600,'normal','fonts/cormorant-garamond-latin-600-normal.woff2'],['Cormorant Garamond',700,'normal','fonts/cormorant-garamond-latin-700-normal.woff2'],['Cormorant Garamond',600,'italic','fonts/cormorant-garamond-latin-500-italic.woff2'],['Cormorant Garamond',700,'italic','fonts/cormorant-garamond-latin-500-italic.woff2'],['Inter',400,'normal','fonts/inter-latin-400-normal.woff2'],['Inter',600,'normal','fonts/inter-latin-600-normal.woff2'],['Inter',700,'normal','fonts/inter-latin-600-normal.woff2']];
-async function prepEmbed(){const T=theme();const need=[T.art].filter(Boolean);
+async function prepEmbed(){const T=theme();const need=[T.art,...(T.arts||[])].filter(Boolean);
   await Promise.all(need.map(async k=>{if(!ARTD[k])ARTD[k]=await toData(ART[k].src)}));
   if(!FONTCSS){const parts=await Promise.all(FONTS.map(async([f,w,st,u])=>{try{return `@font-face{font-family:'${f}';font-weight:${w};font-style:${st};src:url(${await toData(u)}) format('woff2')}`}catch(e){return ''}}));FONTCSS=parts.join('')}}
 window.TF_artSrc=k=>ART[k]&&ART[k].src;window.TF_prepEmbed=prepEmbed;window.TF_artData=async k=>{if(!ARTD[k])ARTD[k]=await toData(ART[k].src);return ARTD[k]};window.TF_toData=toData;
@@ -263,7 +264,7 @@ function discText(lines,R,cx,cy,ink,acc){const n=lines.length;let f=R*.44;const 
   for(;f>3;f*=.95){const hs=lines.map((_,i)=>f*(i===n-1?big:1)*1.12),H=hs.reduce((a,b)=>a+b,0);if(H>R*1.75)continue;let y=-H/2,ok=true;for(let i=0;i<n;i++){const s=f*(i===n-1?big:1);const e=Math.max(Math.abs(y+hs[i]*.12),Math.abs(y+hs[i]*.88));if(e>=R*.96||w1(lines[i],SERIF,700)*s>2*Math.sqrt(R*R*.92-e*e)){ok=false;break}y+=hs[i]}if(ok)break}
   const hs=lines.map((_,i)=>f*(i===n-1?big:1)*1.12);let y=cy-hs.reduce((a,b)=>a+b,0)/2,o='';lines.forEach((l,i)=>{o+=TX(cx,y+hs[i]/2,l,f*(i===n-1?big:1),i===n-1?acc:ink,`font-weight="700" font-family='${SERIF}'`);y+=hs[i]});return o}
 /* weitere Vorlagen aus kunst.js */
-const KU=window.TF_KUNST({base2,P,kidsIn,label,labelNoSp,esc,w1,onC,mixC,lumC,discText,SERIF,SANS,L5:TF.L5});KU.keys.forEach(k=>{NEW[k]={pal:KU.PAL[k]};NLAY.push(k)});
+const KU=window.TF_KUNST({base2,P,kidsIn,label,labelNoSp,esc,w1,onC,mixC,lumC,discText,SERIF,SANS,L5:TF.L5,art:artHref,setCap:c=>{FANCAP=c},coIn,gen:id=>D().gen.get(id),thumb:TF.AS?TF.AS('art/thumb_adler.jpg'):'art/thumb_adler.jpg'});KU.keys.forEach(k=>{NEW[k]={pal:KU.PAL[k]};NLAY.push(k)});
 if(!TPL[O.tpl]){O.tpl='pema';O.lay='crown'}if(!LAY[O.lay]&&!NLAY.includes(O.lay))O.lay=TPL[O.tpl].lay;
 function roseta(set,root,T,half){
   const RO=478,B0=base2(set,root),R0=B0.md<0?300:half?120:94,Z=1060,cx=Z/2,cy=half?524:Z/2;
