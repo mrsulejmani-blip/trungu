@@ -963,7 +963,7 @@ let SUN_EXP=0;
 function sunExport(o){SUN_EXP=1;setTimeout(()=>SUN_EXP=0,0);/* Bild immer in den hellen Farben, auch wenn die App dunkel ist */const dE=document.documentElement,tf0=dE.dataset.tf,cs0=dE.style.colorScheme;dE.dataset.tf='light';dE.style.colorScheme='light';const keep={sun:S.sun,start:S.start,depth:S.depth,sunTpl:S.sunTpl,colorBy:S.colorBy,fam:S.fam,alive:S.alive,spouses:S.spouses,sunAll:S.sunAll,sel:S.sel};
   try{Object.assign(S,{sun:'',start:o.root&&S.P.has(o.root)?o.root:'',depth:+o.depth||0,sunTpl:SUNT.includes(o.tpl)?o.tpl:'sonnenrad',colorBy:o.colorBy==='gen'?'gen':'br',fam:o.fam||'all',alive:!!o.alive,spouses:o.spouses!==false,sunAll:true,sel:''});VK=null;
     const r=sunSVG();const cs=getComputedStyle(document.documentElement);
-    const cv=n=>{const v=cs.getPropertyValue('--'+n).trim();const m=v.match(/^light-dark\(\s*([^,]+?)\s*,/);return (m?m[1]:v)||'#2A1A12'};
+    const cv=n=>{const v=cs.getPropertyValue('--'+n).trim();const m=v.match(/^light-dark\(\s*([^,]+?)\s*,/);/* Safari gibt Schriftnamen mit doppelten Anführungszeichen zurück, das macht das Bild ungültig */return ((m?m[1]:v)||'#2A1A12').replace(/"/g,"'")};
     const inner=r.svg.replace(/var\(--([a-z0-9-]+)\)/g,(m,n)=>cv(n)).replace(/ class="[^"]*"/g,'').replace(/ data-[a-z]+="[^"]*"/g,'');
     const vb=r.fan?[-505,-520,1010,548]:[-512,-512,1024,1024];
     return {svg:`<g font-family="${cv('fb').replace(/"/g,"'")}" font-weight="700">${inner}</g>`,vb,root:r.root,fan:r.fan,ids:r.ids||[],ink:cv('ink')}}
