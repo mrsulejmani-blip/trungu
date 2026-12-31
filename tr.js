@@ -1,5 +1,6 @@
 /* Türkçe – nur für den Prüf-Link. Schlüssel: deutscher Text. Zahlen als #, Vorname des Admins als {A}, beliebiger Text (z. B. ein Name) als * */
 window.TF_TR={
+"Alle, auf der Startseite":"Herkes, ana sayfada","Tippe auf einen Ast.":"Bir dala dokun.","Deine Anfrage wartet noch":"İsteğin hâlâ bekliyor","Den Baum ändert der Admin.":"Ağacı yönetici değiştirir.",
 // Menü und Kopf
 "Start":"Ana sayfa","Mitglieder":"Üyeler","Mehr":"Daha fazla","Sprache":"Dil","Grösse":"Boyut","Hell / dunkel":"Açık / koyu","Dunkel":"Koyu","Hell":"Açık",
 "Namen suchen…":"İsim ara…","Baum wird geladen…":"Ağaç yükleniyor…","Schliessen":"Kapat","Abbrechen":"Vazgeç","Senden":"Gönder","Speichern":"Kaydet","Rückgängig":"Geri al","Hinzufügen":"Ekle","Mitwirkende/r":"Katkıda bulunan",

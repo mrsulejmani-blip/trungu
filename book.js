@@ -61,9 +61,9 @@ function fisName(){return (S.meta.title||'').replace(/^Fisi\s+/,'')}
 function famCounts(ids){const norm=TF.norm;const eff=id=>{let p=P(id),n=0;while(p&&n<40){if(p.ln)return p.ln;p=P(p.p);n++}return ''};let sul=0,ram=0;ids.forEach(id=>{const l=norm(P(id).ln||'');if(l.startsWith('sulejm'))sul++;else if(l.startsWith('ramada'))ram++});
   const d=D();const r=P(d.root);return {n:ids.length,sul,ram,g:new Set(ids.map(x=>d.gen.get(x))).size,root:r?r.n:''}}
 const byYear=(a,b)=>((+P(a).by||9999)-(+P(b).by||9999))||TF.fullName(P(a)).localeCompare(TF.fullName(P(b)),'sq');
-function generations(ids){const d=D();ids=ids.filter(id=>d.gen.has(id));const set=new Set(ids);const by=new Map();ids.forEach(id=>{const g=d.gen.get(id);if(!by.has(g))by.set(g,[]);by.get(g).push(id)});
+function generations(ids){let ord=new Map(),nO=0;const d=D();ids=ids.filter(id=>d.gen.has(id));const set=new Set(ids);const by=new Map();ids.forEach(id=>{const g=d.gen.get(id);if(!by.has(g))by.set(g,[]);by.get(g).push(id)});
   return [...by.keys()].sort((a,b)=>a-b).map((g,i)=>{const arr=by.get(g);const groups=new Map();arr.forEach(id=>{const k=set.has(P(id).p)?P(id).p:'_'+id;if(!groups.has(k))groups.set(k,[]);groups.get(k).push(id)});
-    groups.forEach((v,k)=>{const o=P(k)?TF.kidsOf(k):null;v.sort(o?(x,y)=>o.indexOf(x)-o.indexOf(y):byYear)});const keys=[...groups.keys()].sort((a,b)=>{const pa=P(a),pb=P(b);return ((pa&&+pa.by)||9999)-((pb&&+pb.by)||9999)||(pa?TF.fullName(pa):'').localeCompare(pb?TF.fullName(pb):'')});
+    groups.forEach((v,k)=>{const o=P(k)?TF.kidsOf(k):null;v.sort(o?(x,y)=>o.indexOf(x)-o.indexOf(y):byYear)});/* Familien in der Reihenfolge der Eltern: so bleiben die Äste beisammen */const keys=[...groups.keys()].sort((a,b)=>{const x=ord.get(a),y=ord.get(b);if(x!=null&&y!=null)return x-y;if(x!=null)return -1;if(y!=null)return 1;const pa=P(a),pb=P(b);return ((pa&&+pa.by)||9999)-((pb&&+pb.by)||9999)||(pa?TF.fullName(pa):'').localeCompare(pb?TF.fullName(pb):'')});keys.forEach(k=>groups.get(k).forEach(id=>ord.set(id,nO++)));
     return {g,no:i+1,ids:arr,groups:keys.map(k=>({parent:P(k)?k:'',ids:groups.get(k)}))}})}
 const GL={sq:['Bashkëshortja: ','Bashkëshorti: '],de:['Ehefrau: ','Ehemann: '],en:['Wife: ','Husband: '],fr:['Épouse : ','Époux : '],it:['Moglie: ','Marito: ']};
 const BF={fr:['Né : ','Née : '],it:['Nato: ','Nata: ']},DF={it:['Morto: ','Morta: ']};
@@ -74,14 +74,14 @@ const VMT=()=>TF.L5('Fshatrat e martesave','Die Dörfer der Heirat','The marriag
 const vmL=ids=>{const m=new Map();for(const id of ids){const p=P(id);if(!p||p.hid||p.g!=='f'||!String(p.vm||'').trim())continue;const v=String(p.vm).trim(),k=TF.norm(v);if(!m.has(k))m.set(k,{v,l:[]});const pn=TF.parentName(id);m.get(k).l.push(p.n+(pn?` (${pn})`:''))}return [...m.values()].sort((a,b)=>b.l.length-a.l.length||a.v.localeCompare(b.v,'sq'))};
 /* verheiratete Töchter, bei denen das Dorf noch fehlt */
 const vmMiss=ids=>[...ids].map(P).filter(p=>p&&p.g==='f'&&!p.hid&&!String(p.vm||'').trim()&&p.cs!=='ndare'&&p.cs!=='beqar'&&(p.sp||p.spId||p.cs==='martuar'||TF.kidsOf(p.id).length));
-function entry(id){const p=P(id);const par=P(p.p);const fat=par&&par.g==='m'?par.n:(p.ft?p.ft.split(/\s+/)[0]:'');
+function entry(id){const p=P(id);const par=P(p.p);const adP=!!(par&&par.hid&&par.adu),fat=adP?'':par&&par.g==='m'?par.n:(p.ft?p.ft.split(/\s+/)[0]:'');
   const head=TF.tidy([p.n,fat?`(${fat})`:'',p.ln].filter(Boolean).join(' '))+(p.nk?` «${p.nk}»`:'');
-  const lines=[];const born=p.bd?TF.years(p):p.by;const bl=[born?gl(BF,p,BL().born)+(p.bd?dateL(+p.bd.slice(8),+p.bd.slice(5,7),p.bd.slice(0,4)):p.by):'',p.pl?(born?'':TF.L5('Vendlindja: ','Geburtsort: ','Place of birth: '))+TF.place(p.pl):''].filter(Boolean).join(' · ');if(bl)lines.push(bl);
-  const cp=TF.childPhrase(id);if(cp)lines.push(cp);
+  const lines=[];const born=p.bd?TF.years(p):p.by;const est=!born&&/^Lindur rreth vitit \d{4} \(vlerësim, jo i dokumentuar\)\.?$/.test(String(p.nt||'').trim());if(est)lines.push(TF.trText(p.nt));const bl=[born?gl(BF,p,BL().born)+(p.bd?dateL(+p.bd.slice(8),+p.bd.slice(5,7),p.bd.slice(0,4)):p.by):'',p.pl?(born?'':TF.L5('Vendlindja: ','Geburtsort: ','Place of birth: '))+TF.place(p.pl):''].filter(Boolean).join(' · ');if(bl)lines.push(bl);
+  const cp=adP?(p.g==='f'?TF.L5('Bija e një anëtari të familjes','Tochter von einem Familienmitglied','Daughter of a family member'):p.g==='m'?TF.L5('Djali i një anëtari të familjes','Sohn von einem Familienmitglied','Son of a family member'):TF.L5('Fëmija i një anëtari të familjes','Kind von einem Familienmitglied','Child of a family member')):TF.childPhrase(id);if(cp)lines.push(cp);
   /* eigene Geschichte aus der Auswanderung, z. B. «1914 – 1918: …» */if(p.fm&&p.fm[TF.lang])lines.push((p.fm.y?p.fm.y+': ':'')+p.fm[TF.lang]);
   let sp=p.spId&&P(p.spId)?TF.fullName(P(p.spId)):TF.tidy(p.sp);
   /* Notiz wiederholt nur den Ehepartner («Bashkëshortja X, lindur më …»): Geburtsangabe in die Zeile, Satz aus der Notiz weg */
-  let ntx=p.nt||'';let spBorn='';
+  let ntx=est?'':p.nt||'';let spBorn='';
   if(sp&&ntx){const nn=x=>TF.norm(x).replace(/\(.*?\)/g,' ').replace(/\s+/g,' ').trim();const ss=ntx.replace(/\.\s+/g,'.\u0001').split('\u0001');const keep=[];
     for(const z of ss){const m=z.trim().match(/^Bashkëshort(ja|i)\s+(.+?),\s*lindur(?:\s+më)?\s+(\d{1,2})\.(\d{1,2})\.(\d{4})\.?$|^Bashkëshort(ja|i)\s+(.+?),\s*lindur(?:\s+më)?\s+(?:rreth\s+vitit\s+|në\s+vitin\s+)?(\d{4})\.?$/);
       if(m&&!spBorn&&nn(sp).startsWith(nn(m[2]||m[7]))){const f=(m[1]||m[6])==='ja';
@@ -241,7 +241,7 @@ async function makeBook(progress){FIX();
   const fam=famName();const village=S.meta.village||'';const vg=village.replace(/ë$/,'ës').replace(/([^s])$/,'$1');
   const ids=members();const gens=generations(ids);const toc=[];const index=[];let pageNo=1;const links=[];
   /* ohne Namen: Kinder unter 18 und, solange der Jahrgang fehlt, Junge ab Generation 7 */
-  const hidS=n=>TF.L5(n===1?'1 fëmijë ose i ri pa vit lindjeje nuk tregohet me emër.':`${n} fëmijë dhe të rinj pa vit lindjeje nuk tregohen me emër.`,n===1?'1 Kind oder junge Person ohne Jahrgang steht nicht mit Namen da.':`${n} Kinder und junge Personen ohne Jahrgang stehen nicht mit Namen da.`,n===1?'1 child or young person without a birth year is not shown by name.':`${n} children and young people without a birth year are not shown by name.`,n===1?'1 enfant ou jeune sans année de naissance n’est pas nommé.':`${n} enfants et jeunes sans année de naissance ne sont pas nommés.`,n===1?'1 bambino o giovane senza anno di nascita non è indicato per nome.':`${n} bambini e giovani senza anno di nascita non sono indicati per nome.`);
+  const hidS=(n,l)=>(l||ids).some(id=>P(id)&&P(id).hid&&P(id).adu)?TF.L5(n===1?'1 person nuk tregohet këtu me emër, për mbrojtje.':`${n} persona nuk tregohen këtu me emër, për mbrojtje.`,n===1?'1 Person steht hier zum Schutz nicht mit Namen.':`${n} Personen stehen hier zum Schutz nicht mit Namen.`,n===1?'1 person is not named here, for privacy.':`${n} people are not named here, for privacy.`):TF.L5(n===1?'1 fëmijë ose i ri pa vit lindjeje nuk tregohet me emër.':`${n} fëmijë dhe të rinj pa vit lindjeje nuk tregohen me emër.`,n===1?'1 Kind oder junge Person ohne Jahrgang steht nicht mit Namen da.':`${n} Kinder und junge Personen ohne Jahrgang stehen nicht mit Namen da.`,n===1?'1 child or young person without a birth year is not shown by name.':`${n} children and young people without a birth year are not shown by name.`,n===1?'1 enfant ou jeune sans année de naissance n’est pas nommé.':`${n} enfants et jeunes sans année de naissance ne sont pas nommés.`,n===1?'1 bambino o giovane senza anno di nascita non è indicato per nome.':`${n} bambini e giovani senza anno di nascita non sono indicati per nome.`);
   const nHid=ids.filter(id=>P(id)&&P(id).hid).length;
   let curCol=null;const col=c=>{curCol=c;doc.setTextColor(c[0],c[1],c[2])};const fill=c=>doc.setFillColor(c[0],c[1],c[2]);const draw=c=>doc.setDrawColor(c[0],c[1],c[2]);
   const T=(s,x,y,o)=>doc.text(SAFE(s),x,y,o);
@@ -335,10 +335,10 @@ async function makeBook(progress){FIX();
     wm(y)}
 
   /* Familie und Zeit: links Familie und Dorf, rechts die Welt; voller Punkt = mit Quelle, leerer Kreis = erzählt */
-  if(B.village&&BX().zeit){const Z=BX().zeit,IN=F==='IN',fs=IN?9.4:11.4,lh=IN?4.3:4.7,gx=15,cx=PW/2,wS=PW/2-gx-M-8,zc=famCounts(ids);newPage('');toc.push([Z.t,pageNo]);
+  if(B.village&&BX().zeit){const Z=BX().zeit,IN=F==='IN',fs=IN?9.4:11.4,lh=IN?4.3:4.7,gx=15,cx=PW/2,wS=PW/2-gx-M-2,zc=famCounts(ids);newPage('');toc.push([Z.t,pageNo]);
     col(st.ink);doc.setFont(F,'bold');doc.setFontSize(22);T(Z.t,cx,38,{align:'center'});ornament(46);
     doc.setFont(F,'italic');doc.setFontSize(IN?10:12);col(st.acc);T(Z.h[0],cx-gx-5,57,{align:'right'});T(Z.h[1],cx+gx+5,57);
-    doc.setFontSize(fs);const fl=s=>s.replace('{n}',zc.n).replace('{g}',zc.g);
+    doc.setFontSize(fs);const fl=s=>FILL(s).replace('{n}',zc.n).replace('{g}',zc.g);
     const rows=Z.r.map(([y,a,as,b,bs])=>{const q=(s,k)=>{doc.setFont(F,k<0?'italic':'normal');return s?doc.splitTextToSize(SAFE(fl(s)),wS):[]};doc.setFont(F,'bold');const Y=doc.splitTextToSize(SAFE(y),2*gx-6),l=q(a,as),r=q(b,bs);return {Y,l,r,as,bs,h:Math.max(Y.length,l.length,r.length)*lh}});
     const y0=66,y1=PH-38,sum=rows.reduce((s,r)=>s+r.h,0),gap=Math.max(1.5,Math.min(8,(y1-y0-sum)/rows.length));let y=y0;
     rows.forEach((r,i)=>{const Yh=r.Y.length*lh;if(i<rows.length-1){draw(st.gold);doc.setLineWidth(0.3);doc.line(cx,y-lh+Yh+1.4,cx,y+r.h+gap-lh+.4)}
@@ -376,12 +376,12 @@ async function makeBook(progress){FIX();
     const ar=canvas.width/canvas.height;let w=PW-2*M,h=w/ar;if(h>140){h=140;w=h*ar}const ix=PW/2-w/2,iy=48;
     doc.addImage(canvas.toDataURL('image/jpeg',0.92),'JPEG',ix,iy,w,h);draw(st.gold);doc.setLineWidth(0.5);doc.rect(ix-1.5,iy-1.5,w+3,h+3);doc.setLineWidth(0.15);doc.rect(ix-3,iy-3,w+6,h+6);
     /* nur fünf Generationen im Bild, damit man die Namen lesen kann */
-    const mxG=Math.max(...gens.map(G=>G.no));let y=iy+h+7;if(mxG>5){doc.setFont(F,'italic');doc.setFontSize(9.5);col(st.soft);T(TF.L5(`Në pemë janë brezat I–V. Brezat VI–${ROM(mxG)} ${nHid?'vijojnë':'janë të plotë'} në faqet e tjera.`,`Im Bild stehen die Generationen I–V. Die Generationen VI–${ROM(mxG)} ${nHid?'folgen':'stehen vollständig'} auf den nächsten Seiten.`,`The picture shows generations I–V. Generations VI–${ROM(mxG)} ${nHid?'follow':'are listed in full'} on the next pages.`,`L’image montre les générations I à V. Les générations VI à ${ROM(mxG)} ${nHid?'figurent':'figurent en entier'} dans les pages suivantes.`,`L’immagine mostra le generazioni I–V. Le generazioni VI–${ROM(mxG)} ${nHid?'proseguono':'sono complete'} nelle pagine seguenti.`),PW/2,y,{align:'center'})}
+    const mxG=Math.max(...gens.filter(G=>G.ids.some(id=>!P(id).hid)).map(G=>G.no));let y=iy+h+7;if(mxG>5){doc.setFont(F,'italic');doc.setFontSize(9.5);col(st.soft);T(TF.L5(`Në pemë janë brezat I–V. Brezat VI–${ROM(mxG)} ${nHid?'vijojnë':'janë të plotë'} në faqet e tjera.`,`Im Bild stehen die Generationen I–V. Die Generationen VI–${ROM(mxG)} ${nHid?'folgen':'stehen vollständig'} auf den nächsten Seiten.`,`The picture shows generations I–V. Generations VI–${ROM(mxG)} ${nHid?'follow':'are listed in full'} on the next pages.`,`L’image montre les générations I à V. Les générations VI à ${ROM(mxG)} ${nHid?'figurent':'figurent en entier'} dans les pages suivantes.`,`L’immagine mostra le generazioni I–V. Le generazioni VI–${ROM(mxG)} ${nHid?'proseguono':'sono complete'} nelle pagine seguenti.`),PW/2,y,{align:'center'})}
     y+=9;doc.setFont(F,'bold');doc.setFontSize(13);col(st.acc);T(LB.gens,M+4,y);T(LB.members,PW-M-4,y,{align:'right'});y+=3;draw(st.gold);doc.setLineWidth(0.3);doc.line(M+4,y,PW-M-4,y);y+=6.5;
     const rowH=Math.min(9,(PH-30-y)/Math.max(1,gens.length));
     /* Namen erst nach dem längsten Wort «Generation …» beginnen, in jeder Sprache und Schrift */
     doc.setFont(F,'bold');doc.setFontSize(11);const labW=Math.max(...gens.map(G=>doc.getTextWidth(SAFE(LB.gen+' '+ROM(G.no)))));const nx=M+4+labW+5;
-    gens.forEach(G=>{const names=G.ids.filter(id=>!P(id).hid).slice().sort(byYear).map(id=>P(id).n);let nm=names.slice(0,6).join(', ')+(names.length>6?' …':'');
+    gens.forEach(G=>{const names=G.groups.flatMap(g=>g.ids).filter(id=>!P(id).hid).map(id=>P(id).n);let nm=names.slice(0,6).join(', ')+(names.length>6?' …':'');
       doc.setFont(F,'bold');doc.setFontSize(11);col(st.ink);T(LB.gen+' '+ROM(G.no),M+4,y);doc.setFont(F,'normal');doc.setFontSize(9.5);col(st.soft);
       const nl=doc.splitTextToSize(SAFE(nm),PW-M-16-nx)[0]||'';doc.text(nl,nx,y);doc.setFont(F,'bold');doc.setFontSize(11);col(st.ink);T(String(G.ids.length),PW-M-4,y,{align:'right'});
       draw(st.line||st.gold);doc.setLineWidth(0.1);doc.line(M+4,y+2.6,PW-M-4,y+2.6);y+=rowH});
@@ -397,7 +397,7 @@ async function makeBook(progress){FIX();
     const bl=e.lines.flatMap(l=>doc.splitTextToSize(SAFE(l),colW-3));return {hl,bl,h:hl.length*ES.nh+bl.length*ES.lh+ES.gap}};
   const fill2=(blocks,from,lim)=>{let j=from,hmax=0;for(let k=0;k<2;k++){let h=0;while(j<blocks.length&&(h===0||h+blocks[j].h<=lim)){h+=blocks[j].h;j++}hmax=Math.max(hmax,h)}return {done:j>=blocks.length,h:hmax}};
   const balH=(blocks,avail)=>{let tot=0;blocks.forEach(b=>tot+=b.h);for(let lim=Math.ceil(tot/2);lim<=avail;lim+=0.5){const r=fill2(blocks,0,lim);if(r.done)return r.h}return Infinity};
-  const mkGB=()=>gens.map(G=>{const blocks=[];for(const grp of G.groups)grp.ids.filter(id=>!P(id).hid).forEach((id,k,arr)=>{const m=measure(entry(id));const gh=k===0&&grp.parent?(TF.lang==='sq'?`Fëmijët e ${TF.fullGen(P(grp.parent))}`:(TF.frEl?TF.frEl(LB.kidsOf.replace('{0}',TF.fullName(P(grp.parent)))):LB.kidsOf.replace('{0}',TF.fullName(P(grp.parent))))):null;
+  const mkGB=()=>gens.map(G=>{const blocks=[];for(const grp of G.groups)grp.ids.filter(id=>!P(id).hid).forEach((id,k,arr)=>{const m=measure(entry(id));const gh=k===0&&grp.parent?(P(grp.parent).hid&&P(grp.parent).adu?TF.L5('Fëmijët e një anëtari të familjes','Kinder von einem Familienmitglied','Children of a family member'):TF.lang==='sq'?`Fëmijët e ${TF.fullGen(P(grp.parent))}`:(TF.frEl?TF.frEl(LB.kidsOf.replace('{0}',TF.fullName(P(grp.parent)))):LB.kidsOf.replace('{0}',TF.fullName(P(grp.parent))))):null;
       blocks.push({id,m,gh,gp:gh?grp.parent:null,h:(gh?6:0)+m.h+(k===arr.length-1?1.5:0)})});return {G,blocks}}).filter(x=>x.blocks.length);let GB=mkGB();
   const hdr={};
   const drawEntry=(b,x,y,G)=>{
@@ -409,7 +409,10 @@ async function makeBook(progress){FIX();
     doc.setFont(F,'normal');doc.setFontSize(ES.l);col(ES.c);bl.forEach((l,i)=>doc.text(l,x+3,yy+i*ES.lh-0.6));
     fill(st.acc);doc.rect(x-2.2,y-2.6,0.7,hl.length*ES.nh+bl.length*ES.lh-1,'F');
     {const hb={x:x-3,y:y-5,w:colW+3,h:hl.length*ES.nh+bl.length*ES.lh+2};index.push([TF.fullName(P(b.id)),G.no,pageNo,hb,b.id]);const pp=P(b.id);if(pp&&pp.sp&&!pp.spId&&!pp.hid){const sn=(TF.tidy?TF.tidy(pp.sp):String(pp.sp)).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])}if(pp&&!pp.hid&&window.TF_dlMode!=='none'&&Array.isArray(pp.spOld))pp.spOld.forEach(o=>{const sn=TF.tidy(String((o||{}).n||'')).trim();if(sn)index.push([sn+' *',G.no,pageNo,hb,b.id,1])})}};
-  const lay=(dry,extra)=>{let vp=0,fy=0;const plan=[];
+  /* Tabelle der Äste: dort, wo unter der Generation der Ast-Gründer sonst nur der blasse Baum stünde */
+  const brP=D().split,brK=brP&&P(brP)&&!P(brP).hid?TF.kidsOf(brP).filter(k=>ids.includes(k)&&!P(k).hid):[],brNo=(gens.find(G=>G.ids.includes(brK[0]))||{}).no;let brAt=null;
+  const foot=(y,no)=>{const rh=Math.min(6.4,(bottom+2-y-25)/Math.max(1,brK.length-1));if(no===brNo&&brK.length>2&&rh>=5.3){brAt={pg:pageNo,y:y+7,rh};return}wm(y)};
+  const lay=(dry,extra)=>{let vp=0,fy=0,pNo=0;const plan=[];
     const gp=()=>{vp++;if(!dry){newPage('');hdr[pageNo]=[]}};
     const cols=(blocks,start,G)=>{let i=0,colTop=start,bot=start;
       while(i<blocks.length){const avail=bottom-colTop;let tot=0;for(let j=i;j<blocks.length;j++)tot+=blocks[j].h;
@@ -425,13 +428,13 @@ async function makeBook(progress){FIX();
       else{const room=bottom-(fy+GAP);
         if(wholeH<=room)s=fy+GAP+(extra[G.no]||0);                               /* passt ganz auf den Rest der Seite */
         else if(!fitsPage&&room>=HEAD+42&&room>=HEAD+blocks[0].h+4)s=fy+GAP;    /* grosse Generation: beginnt gleich hier */
-        else{if(!dry)wm(fy);gp();s=top}}                                         /* sonst sauber auf neuer Seite */
+        else{if(!dry)foot(fy,pNo);gp();s=top}}                                         /* sonst sauber auf neuer Seite */
       if(!dry){hdr[pageNo].push({g:G.no,cont:false});toc.push([LB.gen+' '+ROM(G.no)+`  (${G.ids.length})`,pageNo]);
         if(s>top){draw(st.gold);doc.setLineWidth(0.2);doc.line(M+30,s-6,PW/2-6,s-6);doc.line(PW/2+6,s-6,PW-M-30,s-6);fill(st.gold);doc.triangle(PW/2-2,s-6,PW/2,s-8,PW/2+2,s-6,'F');doc.triangle(PW/2-2,s-6,PW/2,s-4,PW/2+2,s-6,'F')}
         col(st.acc);doc.setFont(F,'bold');doc.setFontSize(22);T(LB.gen+' '+ROM(G.no),PW/2,s+10,{align:'center'});ornament(s+16);
         doc.setFont(F,'normal');doc.setFontSize(10);col(st.soft);T(`${G.ids.length} ${G.ids.length===1?LB.m1:LB.mN}`,PW/2,s+23,{align:'center'});
-        const gh=G.ids.filter(id=>P(id)&&P(id).hid).length;if(gh){doc.setFont(F,'italic');doc.setFontSize(8.6);T(hidS(gh),PW/2,s+28,{align:'center'})}}
-      const p0=vp;fy=cols(blocks,s+HEAD,G);plan.push({g:G.no,p0,p1:vp,s,end:fy})}
+        const gh=G.ids.filter(id=>P(id)&&P(id).hid).length;if(gh){doc.setFont(F,'italic');doc.setFontSize(8.6);T(hidS(gh,G.ids),PW/2,s+28,{align:'center'})}}
+      const p0=vp;fy=cols(blocks,s+HEAD,G);pNo=G.no;plan.push({g:G.no,p0,p1:vp,s,end:fy})}
     if(!dry&&fy>0)wm(fy);
     return plan};
   /* Planen: Seiten mit nur ganzen Generationen (die nächste beginnt auf neuer Seite) bekommen den Rest als gleichmässigen Abstand */
@@ -445,6 +448,17 @@ async function makeBook(progress){FIX();
     const prevEndsHere=ix[0]>0&&plan[ix[0]-1].p1===first.p0;if(prevEndsHere)return;
     const free=bottom-last.end;const per=Math.min(24,Math.max(0,free-6)/(ix.length));ix.slice(1).forEach(i=>extra[plan[i].g]=per)});
   lay(false,extra);
+  if(brAt){const pg0=pageNo;doc.setPage(brAt.pg);let y=brAt.y;const RH=brAt.rh;const nm=TF.LS&&P(brP).nk?P(brP).nk:P(brP).n,nB=brK.length,N8={sq:['','','dy','tre','katër','pesë','gjashtë','shtatë','tetë','nëntë','dhjetë'],de:['','','zwei','drei','vier','fünf','sechs','sieben','acht','neun','zehn'],en:['','','two','three','four','five','six','seven','eight','nine','ten']},nw=(N8[TF.lang]||N8.de)[nB]||String(nB),up=s=>s[0].toUpperCase()+s.slice(1),gen=/[aeiouyë]$/i.test(nm)?nm:nm+'it';
+    draw(st.gold);doc.setLineWidth(0.2);doc.line(M+30,y-5,PW-M-30,y-5);
+    doc.setFont(F,'bold');doc.setFontSize(14);col(st.acc);T(TF.L5(`${up(nw)} degët e ${gen}`,`Die ${nw} Äste von ${nm}`,`The ${nw} branches of ${nm}`),PW/2,y+2,{align:'center'});
+    doc.setFont(F,'italic');doc.setFontSize(F==='IN'?8.4:9.6);col(st.soft);doc.splitTextToSize(SAFE(TF.L5(`Çdo degë fillon me një fëmijë të ${gen}. Gjej degën tënde: numrat djathtas janë faqet në libër.`,`Jeder Ast beginnt mit einem Kind von ${nm}. Such deinen Ast: Die Zahlen rechts sind die Seiten im Buch.`,`Each branch begins with a child of ${nm}. Find your branch: the numbers on the right are the pages in this book.`)),PW-2*M-30).forEach((l,i)=>T(l,PW/2,y+8+i*4.4,{align:'center'}));y+=17.5;
+    const at=new Map();index.forEach(e=>{if(e[4]&&!e[5])at.set(e[4],e[2])});const x1=M+18,x2=PW/2-4,x3=PW/2+22;
+    brK.forEach((k,i)=>{const all=[];const rec=id=>{all.push(id);TF.kidsOf(id).forEach(rec)};rec(k);const pgs=[...new Set(all.map(id=>at.get(id)).filter(Boolean))].sort((a,b)=>a-b);
+      if(i%2===0){fill(mix(st.gold,st.page,.14));doc.rect(M+12,y-RH*.7,PW-2*M-24,RH,'F')}
+      doc.setFont(F,'bold');doc.setFontSize(F==='IN'?9.7:11);col(st.ink);T(P(k).n,x1,y);const w=doc.getTextWidth(SAFE(P(k).n));if(pgs[0]){doc.link(x1,y-4.4,w,6,{pageNumber:pgs[0]});links.push({pg:brAt.pg-1,x:x1,y:y-4.4,w,h:6,to:pgs[0]})}
+      doc.setFont(F,'normal');col(st.soft);T(all.length+' '+(all.length===1?LB.m1:LB.mN),x2,y,{align:'center'});
+      const rs=[];pgs.forEach(p=>{const l=rs[rs.length-1];if(l&&l[1]===p-1)l[1]=p;else rs.push([p,p])});let x=x3;col(st.acc);rs.forEach((r,j)=>{const s=(r[0]===r[1]?String(r[0]):r[0]+'–'+r[1])+(j<rs.length-1?',':''),wd=doc.getTextWidth(SAFE(s));T(s,x,y);doc.link(x,y-4.4,wd,6,{pageNumber:r[0]});links.push({pg:brAt.pg-1,x,y:y-4.4,w:wd,h:6,to:r[0]});x+=wd+1.6});y+=RH});
+    doc.setPage(pg0)}
   Object.entries(hdr).forEach(([p,list])=>{if(!list.length)return;const a=list[0],z=list[list.length-1];
     const CONT={sq:'vazhdim',de:'Fortsetzung',en:'cont.',fr:'suite',it:'segue'}[TF.lang]||'vazhdim';const txt=`${LB.bookOf} · `+(a.g===z.g?`${LB.gen} ${ROM(a.g)}${a.cont?' ('+CONT+')':''}`:`${LB.gens||LB.gen} ${ROM(a.g)} – ${ROM(z.g)}`);
     doc.setPage(+p);doc.setFont(F,'italic');doc.setFontSize(9);col(st.soft);T(txt,PW/2,18.5,{align:'center'})});
@@ -492,7 +506,7 @@ async function makeBook(progress){FIX();
   if(B.thanks){newPage('');toc.push([LB.thanks,pageNo]);col(st.ink);doc.setFont(F,'bold');doc.setFontSize(20);T(LB.thanks,PW/2,44,{align:'center'});ornament(52);
     doc.setFont(F,'normal');let y=68;BX().thanks.forEach(pp=>{y=para(pp,M+12,y,PW-2*M-24,11.5,6.2)+4});
     if(B.author){doc.setFont(F,'italic');doc.setFontSize(12);T(B.author,PW-M-12,y+9,{align:'right'});y+=13}
-    if(B.village&&BX().srcs){y+=12;doc.setFont(F,'bold');doc.setFontSize(11);col(st.acc);T(LB.sources,M+12,y);draw(st.gold);doc.setLineWidth(0.2);doc.line(M+12,y+2,M+40,y+2);y+=7;doc.setFont(F,'normal');doc.setFontSize(9.5);col(st.soft);BX().srcs.forEach(x=>{doc.setFontSize(9.5);if(y+(doc.splitTextToSize(SAFE('· '+x),PW-2*M-24).length-1)*4.6>PH-26){newPage(LB.sources);y=34}y=para('· '+x,M+12,y,PW-2*M-24,9.5,4.6)+1})}
+    if(B.village&&BX().srcs){y+=12;doc.setFont(F,'bold');doc.setFontSize(11);col(st.acc);T(LB.sources,M+12,y);draw(st.gold);doc.setLineWidth(0.2);doc.line(M+12,y+2,M+40,y+2);y+=7;doc.setFont(F,'normal');const sz=F==='IN'?8.8:9.5,sl=F==='IN'?4.2:4.6;col(st.soft);BX().srcs.forEach((x,i)=>{x=(i+1)+'. '+x;doc.setFontSize(sz);if(y+(doc.splitTextToSize(SAFE(x),PW-2*M-24).length-1)*sl>PH-26){newPage(LB.sources);y=34}y=para(x,M+12,y,PW-2*M-24,sz,sl)+(F==='IN'?.8:1)})}
     wm(y+10)}
 
   /* «Meine Erinnerungen»: Seite zum Ausfüllen von Hand, nur auf Wunsch */

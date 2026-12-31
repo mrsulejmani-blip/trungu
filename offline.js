@@ -87,8 +87,11 @@ async function buildOffline(progress,opts){opts=opts||{};const SRC=window.TF_SRC
 }
 window.TF_buildOffline=buildOffline;
 /* «Zum Weitergeben»: Buch oder Bild kurz mit den bereinigten Daten der Familien-Version erzeugen (Kinder ohne Namen, bei Lebenden nur der Jahrgang) */
-TF.withShare=async fn=>{const save=S.P;const fd=familyData(false);const m=new Map(fd.persons.map(p=>[p.id,p.hid?{...p,n:TF.kidW(p)}:p]));S.P=m;TF.derive();
-  try{return await fn()}finally{if(S.P===m){S.P=save;TF.derive()}}};
+const shareMap=()=>new Map(familyData(false).persons.map(p=>[p.id,p.hid?{...p,n:TF.kidW(p)}:p]));
+TF.withShare=async fn=>{if(S.shareBusy)throw new Error('busy');const save=S.P;const m=shareMap();S.P=m;S.shareBusy=1;TF.derive();
+  try{return await fn()}finally{S.shareBusy=0;if(S.P===m){S.P=save;TF.derive()}}};
+/* das Gleiche ohne Warten: Bild zeichnen und sofort zurück zu den richtigen Daten */
+TF.shareNow=fn=>{const save=S.P;S.P=shareMap();TF.derive();try{return fn()}finally{S.P=save;TF.derive()}};
 /* Download in der Haupt-App: zwei Wege, damit nicht aus Versehen die Datei mit allen Namen weitergegeben wird */
 TF.askShare=()=>!window.TF_OFFLINE&&!window.TF_CHECK&&(S.canWrite||window.TF_dlMode==='limited');
 TF.shareChoice=(onShare,onPriv)=>{if(!TF.askShare()){onPriv();return}
