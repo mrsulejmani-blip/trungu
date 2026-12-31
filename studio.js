@@ -468,7 +468,7 @@ function contentSVG(C,T,photos){
   if(C.kind==='tidy'){
     o+=`<g fill="none" stroke="${T.line}" stroke-width="3">`+C.edges.map(d=>`<path d="${d}"/>`).join('')+`</g>`;
     for(const n of C.nodes){const p=P(n.id);const bi=D().br.get(n.id);const bc=T.br[(bi==null?0:bi)%T.br.length];const y=yearsOf(p);const nm=label(p);
-      const ph=O.photos&&p.ph&&photos[p.ph];
+      const ph=O.photos&&p.ph&&!p.av&&photos[p.ph];
       if(O.node!=='text')o+=`<rect x="${n.x}" y="${n.y}" width="${n.w}" height="${n.h}" rx="${O.node==='pill'?Math.min(n.w,n.h)/2:14}" fill="${T.node}" stroke="${T.stroke}" stroke-width="2.5"/>`;
       if(O.node==='box')o+=n.vert?`<rect x="${n.x+7}" y="${n.y+n.h-15}" width="${n.w-14}" height="6" rx="3" fill="${bc}"/>`:`<rect x="${n.x+8}" y="${n.y+8}" width="6" height="${n.h-16}" rx="3" fill="${bc}"/>`;
       const un=(p.um||0)+(p.uf||0);const plus=O.unnamed&&un?` <tspan fill="${T.acc}" font-size="${C.fs*0.7}">+${un}</tspan>`:'';
@@ -522,7 +522,7 @@ function contentSVG(C,T,photos){
   return o;
 }
 async function blobPhotos(){const out={};if(!O.photos)return out;const {set}=scopeSet();
-  for(const id of set){const p=P(id);if(!p.ph||out[p.ph])continue;try{const r=await window.TF_phLoad(p.ph);const b=await r.blob();out[p.ph]=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})}catch(e){}}
+  for(const id of set){const p=P(id);if(!p.ph||p.av||out[p.ph])continue;try{const r=await window.TF_phLoad(p.ph);const b=await r.blob();out[p.ph]=await new Promise(ok=>{const fr=new FileReader();fr.onload=()=>ok(fr.result);fr.readAsDataURL(b)})}catch(e){}}
   return out}
 function build(photos={},page=0){FANCAP=null;let pages=1,paged=false;
   const T0=theme();const T={cline:T0.line,pill:T0.node,pillInk:T0.nodeInk||T0.ink,pillLine:T0.stroke,halo:T0.bg,rad:T0.ink,...T0};const F=FMT[O.fmt]||FMT.a3l;const {set,root}=scopeSet();
@@ -720,7 +720,7 @@ function ctl(){
         <div class="g2" style="margin-top:6px"><label class="f"><span>${esc(t('po_node'))}</span><select id="po_node">${[['box','po_box'],['pill','po_pill'],['text','po_txtonly']].map(([k,l])=>`<option value="${k}"${O.node===k?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label>
         <label class="f"><span>${esc(t('po_edge'))}</span><select id="po_edge">${[['auto','po_auto'],['curve','po_curve'],['elbow','po_elbow']].map(([k,l])=>`<option value="${k}"${O.edge===k?' selected':''}>${esc(t(l))}</option>`).join('')}</select></label></div></section>
       <section><h4>${esc(t('po_texts'))}</h4><dl class="ptx">${[['ttl','po_ttl'],['sub','po_sub'],['foot','po_foot']].map(([k,l])=>`<dt>${esc(t(l))}</dt><dd data-ptx="${k}">…</dd>`).join('')}</dl></section>
-      <section><h4>${esc(t('po_photo'))}</h4><p class="muted" style="font-size:14px;margin-bottom:10px">${esc(t('po_photoT'))}</p>
+      <section><h4>${esc(t('po_photo'))}</h4><p class="muted" style="font-size:14px;margin-bottom:10px">${esc(t('po_photoT')+' '+TF.L5('Vendi dhe kamera hiqen nga fotoja.','Ort und Kamera werden aus dem Foto entfernt.','Location and camera details are removed from the photo.'))}</p>
         <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center"><label class="btn line sm" style="cursor:pointer">${ico('camera')}${esc(famPhoto?t('po_photo2'):t('po_photo1'))}<input type="file" accept="image/*" id="po_ph" hidden></label>
         ${famPhoto&&O.photoPos==='head'?`<button class="btn line sm" id="po_crop">${ico('camera')}${esc(TF.L5('Pjesa e fotos','Ausschnitt','Crop','Cadrage','Ritaglio'))}</button>`:''}${famPhoto?`<div class="seg">${[['head','po_head'],['bg','po_bg'],['none','po_none']].map(([k,l])=>`<button data-pp="${k}" class="${O.photoPos===k?'on':''}">${esc(t(l))}</button>`).join('')}</div>`:''}</div></section>
       </div></div>
@@ -797,7 +797,7 @@ TF.RV.posteri_after=v=>{
   v.querySelector('#po_edge').onchange=e=>{O.edge=e.target.value;save();preview()};
   v.querySelector('#po_pick')?.addEventListener('click',()=>TF.pickPerson({title:t('po_start'),onPick:id=>{O.from=id;if(O.scope!=='line')O.scope='from';re()}}));
   const setHead=d=>{if(d==='full'){famShape='full';famHead=null}else{famShape='round';famHead=d}re()};
-  v.querySelector('#po_ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=async()=>{try{const img=await createImageBitmap(f);const m=1600,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);famPhoto=c.toDataURL('image/jpeg',0.88)}catch(x){famPhoto=fr.result}famHead=null;try{const im2=new Image();im2.onload=()=>{famAR=im2.width/im2.height||1;famShape=famAR>1.15?'full':'round';if(O.photoPos==='none')O.photoPos='head';re();if(O.photoPos==='head'&&famShape==='round')setTimeout(()=>cropDlg(famPhoto,setHead),80)};im2.src=famPhoto}catch(x){re()}};fr.readAsDataURL(f)};
+  v.querySelector('#po_ph').onchange=e=>{const f=e.target.files[0];if(!f)return;const fr=new FileReader();fr.onload=async()=>{try{let img;try{img=await createImageBitmap(f)}catch(x){img=await new Promise((ok,no)=>{const i=new Image();i.onload=()=>i.width?ok(i):no(new Error('img'));i.onerror=()=>no(new Error('img'));i.src=fr.result})}const m=1600,sc=Math.min(1,m/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*sc);c.height=Math.round(img.height*sc);c.getContext('2d').drawImage(img,0,0,c.width,c.height);famPhoto=c.toDataURL('image/jpeg',0.88)}catch(x){TF.toast(TF.L5('Kjo foto nuk u hap. Provo një tjetër.','Dieses Foto ging nicht. Bitte nimm ein anderes.','This photo did not work. Please try another one.'),null,{err:1});return}famHead=null;try{const im2=new Image();im2.onload=()=>{famAR=im2.width/im2.height||1;famShape=famAR>1.15?'full':'round';if(O.photoPos==='none')O.photoPos='head';re();if(O.photoPos==='head'&&famShape==='round')setTimeout(()=>cropDlg(famPhoto,setHead),80)};im2.src=famPhoto}catch(x){re()}};fr.readAsDataURL(f)};
   v.querySelector('#po_crop')?.addEventListener('click',()=>{if(famPhoto)cropDlg(famPhoto,setHead)});
   v.querySelectorAll('[data-ex]').forEach(b=>b.onclick=()=>exportAs(b.dataset.ex,b));
   if(!TF.S.dl)v.querySelectorAll('[data-ex]').forEach(b=>b.title=t('dlFail'));

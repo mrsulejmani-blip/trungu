@@ -18,7 +18,7 @@ h3{font-size:21px}
 .chip.on{background:var(--red);color:#FFF8EC}
 .seg{background:var(--soft)}
 .seg button{font-weight:600}
-input[type=text],input[type=tel],input[type=email],input[type=search],input[type=number],input[type=date],select,textarea{background:var(--bg);border-color:var(--line2)}
+input[type=text],input[type=password],input[type=tel],input[type=email],input[type=search],input[type=number],input[type=date],select,textarea{background:var(--bg);border-color:var(--line2)}
 input:focus,select:focus,textarea:focus{border-color:var(--gold)}
 
 /* Rahmen: Seitenleiste in Weinrot mit Goldfiligran */
@@ -1261,3 +1261,21 @@ button.hbn,.hbn{min-height:40px;display:inline-flex;align-items:center}
 .ml-faces button{position:relative;z-index:1;display:flex;flex-direction:column;align-items:center;gap:3px;width:100%;min-height:44px;padding:4px 2px;border:0;background:none;color:var(--ink);font:600 13.5px/1.2 var(--fb);cursor:pointer;text-align:center}
 .ml-faces b{font-weight:600;overflow-wrap:anywhere}.ml-faces small{font-size:13px;opacity:.75;font-weight:500}.ml-faces .av{box-shadow:0 0 0 3px var(--bg)}.ml-faces .me .av{box-shadow:0 0 0 3px #D9A83A,0 0 0 5px var(--bg)}
 .portr figcaption small{display:block}
+
+/* Runde 34 */
+.lg-dsg{position:fixed;inset:0;z-index:60;overflow:auto;display:grid;justify-items:center;align-items:start;padding:24px 14px;background:rgba(20,4,5,.72)}.lg-dsg .lg-card{margin:auto}.lg-dsg dl{display:grid;gap:4px;text-align:left;margin:14px 0}.lg-dsg dt{font-weight:700;margin-top:10px}.lg-dsg dd{margin:0;line-height:1.5}
+.helps.dsg{list-style:none;padding:0;display:grid;gap:14px}.helps.dsg li{display:grid;gap:4px;padding:0;grid-template-columns:1fr}.helps.dsg li::before{display:none}
+.warnb{border-color:#c9822b!important;background:color-mix(in srgb,#e8a13a 14%,var(--card))!important}.warnb .btn{min-height:44px}
+.kidh,.kwho{display:grid;gap:6px;padding:12px 14px;margin:0 0 12px;border-radius:14px;background:color-mix(in srgb,var(--gold) 13%,transparent);font-size:14.5px;line-height:1.45}.kidh[hidden]{display:none}.kidh .btn{justify-self:start;min-height:44px}
+.f[hidden],.g2[hidden]{display:none!important}
+.qa-i>.btn{flex:none}.qa-i>div{min-width:0}
+.zview .zv-in .d3i,#pvbox .d3i,.pvmini .d3i{pointer-events:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+.gtil,.qs-t{font-size:14.5px;line-height:1.45;margin:8px 0}.pufull{margin-top:12px}
+.qlv{margin:14px 0;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.qlv>div{flex:1 1 220px;display:grid;gap:4px}.qlv .btn{min-height:44px}
+.nf{display:grid;gap:12px}.nfs{display:grid;gap:10px}.nfs h3{display:flex;gap:10px;align-items:center;margin:0}.nfs h3 i{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:15px;background:var(--red);color:#fff}.nfs p{margin:0;line-height:1.5}.nfs .btn{min-height:48px;justify-self:start}.nfs textarea{width:100%;min-height:130px}.nfs .ac{display:flex;gap:10px;flex-wrap:wrap}.nfok{font-weight:700;color:var(--green,#2e7d4f)}.nfl{margin:0 0 12px}
+@media(max-width:560px){.nfs .btn{justify-self:stretch;justify-content:center}.nfs .ac .btn{flex:1 1 140px}}
+.lkone{min-height:52px;width:100%;justify-content:center;margin-top:12px}#lk_grp{margin-top:14px;border-top:1px solid var(--line);padding-top:10px}#lk_grp>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-weight:600}
+.nfs .ac .btn{white-space:normal;padding-left:18px;padding-right:18px}@media(max-width:560px){.nfs .ac.col .btn{flex:1 1 100%}}
+#lk_grp>summary::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2px solid currentColor;border-bottom:2px solid currentColor;transform:rotate(45deg);transition:transform .2s}#lk_grp[open]>summary::after{transform:rotate(-135deg)}
+
+html[data-link] [data-go="plotesimi"]{display:none!important}

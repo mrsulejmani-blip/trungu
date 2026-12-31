@@ -8,7 +8,7 @@ const MON=['janar','shkurt','mars','prill','maj','qershor','korrik','gusht','sht
 const B=Object.assign({style:'filigran',scope:'family',village:true,about:true,tree:true,kuj:true,vmk:true,index:true,thanks:true,erin:false,author:'',photo:null},TF.LS.get('book',{}));B.photo=null;
 /* Inhalt, Name und Umschlag sind für alle fest: nichts lässt sich weglassen, auch frühere eigene Einstellungen gelten nicht mehr */
 const FIX=()=>{Object.assign(B,{scope:'family',village:true,about:true,tree:true,kuj:true,vmk:true,index:true,thanks:true,photo:null});B.author=(S.meta&&S.meta.author)||'Emri Mbiemri';
-  /* «Wer darf was?»: Kapitel und Vorlagen, die der Admin für die anderen eingeschaltet hat */const R=window.TF_BR;if(R){['village','about','kuj','vmk','index'].forEach(k=>{if(R[k]===false)B[k]=false});const l=stOk();if(!l.includes(B.style))B.style=l[0]}};
+  /* «Wer darf was?»: Kapitel und Vorlagen, die der Admin für die anderen eingeschaltet hat */const R=window.TF_BR;if(R){['village','about','kuj','vmk','index'].forEach(k=>{if(R[k]===false)B[k]=false});const l=stOk();if(!l.includes(B.style))B.style=l[0]}if(TF.bkOpen)B.vmk=false};
 const stOk=()=>{const R=window.TF_BR,l=Object.keys(STY),a=R&&Array.isArray(R.styles)?l.filter(k=>R.styles.includes(k)):[];return a.length?a:l};
 const bkDl=()=>window.TF_dlMode!=='none'&&(!window.TF_can||window.TF_can('dl_libri'));
 const noPriv=()=>!!(window.TF_BR&&window.TF_BR.priv===false&&TF.withShare&&!window.TF_OFFLINE);
@@ -74,7 +74,7 @@ const VMT=()=>TF.L5('Fshatrat e martesave','Die Dörfer der Heirat','The marriag
 const vmL=ids=>{const m=new Map();for(const id of ids){const p=P(id);if(!p||p.hid||p.g!=='f'||!String(p.vm||'').trim())continue;const v=String(p.vm).trim(),k=TF.norm(v);if(!m.has(k))m.set(k,{v,l:[]});const pn=TF.parentName(id);m.get(k).l.push(p.n+(pn?` (${pn})`:''))}return [...m.values()].sort((a,b)=>b.l.length-a.l.length||a.v.localeCompare(b.v,'sq'))};
 /* verheiratete Töchter, bei denen das Dorf noch fehlt */
 const vmMiss=ids=>[...ids].map(P).filter(p=>p&&p.g==='f'&&!p.hid&&!String(p.vm||'').trim()&&p.cs!=='ndare'&&p.cs!=='beqar'&&(p.sp||p.spId||p.cs==='martuar'||TF.kidsOf(p.id).length));
-function entry(id){const p=P(id);const par=P(p.p);const adP=!!(par&&par.hid&&par.adu),fat=adP?'':par&&par.g==='m'?par.n:(p.ft?p.ft.split(/\s+/)[0]:'');
+function entry(id){let p=P(id);/* «Für alle anderen»: bei Lebenden weder Orte noch Beruf */if(TF.bkOpen&&TF.alive(p))p={...p,pl:'',res:'',job:'',vm:'',nt:'',spBd:'',spOld:null,cs:'',fm:null};const par=P(p.p);const adP=!!(par&&par.hid&&par.adu),fat=adP?'':par&&par.g==='m'?par.n:(p.ft?p.ft.split(/\s+/)[0]:'');
   const head=TF.tidy([p.n,fat?`(${fat})`:'',p.ln].filter(Boolean).join(' '))+(p.nk?` «${p.nk}»`:'');
   const lines=[];const born=p.bd?TF.years(p):p.by;const est=!born&&/^Lindur rreth vitit \d{4} \(vlerësim, jo i dokumentuar\)\.?$/.test(String(p.nt||'').trim());if(est)lines.push(TF.trText(p.nt));const bl=[born?gl(BF,p,BL().born)+(p.bd?dateL(+p.bd.slice(8),+p.bd.slice(5,7),p.bd.slice(0,4)):p.by):'',p.pl?(born?'':TF.L5('Vendlindja: ','Geburtsort: ','Place of birth: '))+TF.place(p.pl):''].filter(Boolean).join(' · ');if(bl)lines.push(bl);
   const cp=adP?(p.g==='f'?TF.L5('Bija e një anëtari të familjes','Tochter von einem Familienmitglied','Daughter of a family member'):p.g==='m'?TF.L5('Djali i një anëtari të familjes','Sohn von einem Familienmitglied','Son of a family member'):TF.L5('Fëmija i një anëtari të familjes','Kind von einem Familienmitglied','Child of a family member')):TF.childPhrase(id);if(cp)lines.push(cp);
@@ -118,6 +118,11 @@ function entry(id){const p=P(id);const par=P(p.p);const adP=!!(par&&par.hid&&par
 /* ---------- PDF ---------- */
 /* Aufzeichnung der Zeichenbefehle: dieselben Seiten werden im Buch-Betrachter auf Canvas gezeichnet */
 const RECOPS=new Set(['setFont','setFontSize','setLineWidth','rect','line','circle','triangle','text','addImage','setLineDashPattern','setTextColor','setFillColor','setDrawColor']);
+/* Titel, Sprache und Kapitelliste im PDF */
+const pdfMeta=(d,name)=>{try{d.setProperties({title:String(name).replace(/\.pdf$/i,''),author:'JS',creator:'Trungu Familjar · '+MADE()});d.setLanguage(TF.lang==='tr'?'sq':TF.lang)}catch(e){}};
+const pdfToc=(d,list)=>{let top=null;list.forEach(([n,pg,sub])=>{const x=d.outline.add(sub?top:null,String(n).replace(/\s+/g,' ').trim(),{pageNumber:pg});if(!sub)top=x})};
+/* privates Buch: kleine Zeile auf dem Umschlag und auf jeder Seite */
+const privLn=book=>{const st=STY[B.style]||STY.filigran,tx=TF.L5('PRIVATE · me emrat e fëmijëve · mos e shpërndaj','PRIVAT · mit Namen der Kinder · nicht weitergeben','PRIVATE · includes children’s names · do not share');book.rec.forEach((p,i)=>{book.doc.setPage(i+1);[['setFont',[st.font,'bold']],['setFontSize',[i?8.5:11]],['setTextColor',i?[170,24,34]:st.coverInk],['text',[tx,105,i?7:276,{align:'center'}]]].forEach(([o,a])=>{try{book.doc[o](...a)}catch(e){}p.push([o,a])})});return book};
 function recorder(doc){const pages=[[]];let cur=0;
   const px=new Proxy(doc,{get(t,k){const v=t[k];if(typeof v!=='function')return v;
     if(k==='addPage')return(...a)=>{v.apply(t,a);pages.push([]);cur=pages.length-1;return px};
@@ -188,12 +193,12 @@ function viewer(book,pdfName,at=0){const LB=BL();const role=TF.S.role||'';const 
     if(a==='dl'&&innerWidth<=1199&&!e.tfPick){TF.dialog({title:TF.L5('Cilin skedar do?','Welche Datei möchtest du?','Which file do you want?'),stack:true,body:`<p class="muted" style="margin:0">${esc(TF.L5('PDF: A4, për ta lexuar ose printuar në shtëpi. Shtypshkronja: me 3 mm skaj për prerje.','PDF: A4, zum Lesen oder zu Hause drucken. Druckerei: mit 3 mm Rand zum Schneiden.','PDF: A4, to read or print at home. Print shop: with 3 mm bleed for trimming.'))}</p>`,
       actions:[{label:TF.L5('PDF për shtypshkronjën','PDF für die Druckerei','PDF for the print shop'),kind:'line',icon:'download',fn:()=>{setTimeout(()=>dl('dlp',b),80)}},{label:TF.L5('Shkarko PDF','PDF herunterladen','Download PDF'),icon:'download',fn:()=>{setTimeout(()=>dl('dl',b),80)}}]});return}
     if(a==='dl'||a==='dlp')dl(a,b)});
-  function dl(a,b){bkWm(book);
-    if(a==='dl'){const priv=async()=>{b.disabled=true;try{await TF.saveFile(TF.askShare&&TF.askShare()?TF.privName(pdfName):pdfName,book.doc.output('blob'));TF.confetti()}catch(x){TF.toast(t('dlFail'))}b.disabled=false};
-      const share=async()=>{b.disabled=true;try{const bk2=await TF.withShare(()=>makeBook(()=>{}));bkWm(bk2);await TF.saveFile(pdfName,bk2.doc.output('blob'));TF.confetti()}catch(x){TF.toast(t('dlFail'))}b.disabled=false};
-      if(TF.shareChoice&&!noPriv())TF.shareChoice(share,priv);else noPriv()?share():priv()}
-    if(a==='dlp'){const nm=pdfName.replace(/\.pdf$/i,'')+' - '+TF.L5('shtypshkronja','Druckerei','print shop')+'.pdf';const run=async(bk,fn=nm)=>{b.disabled=true;try{const d=await bleedBook(bk);await TF.saveFile(fn,d.output('blob'));TF.confetti()}catch(x){TF.toast(t('dlFail'))}b.disabled=false};
-      const own=TF.askShare&&TF.askShare();const priv=()=>run(book,own?TF.privName(nm):nm),share=async()=>{const bk2=await TF.withShare(()=>makeBook(()=>{}));bkWm(bk2);run(bk2)};if(noPriv())share();else if(TF.askShare&&TF.askShare())TF.shareChoice(share,priv);else priv()}}
+  async function dl(a,b){const own=TF.askShare&&TF.askShare(),pr=a==='dlp',nm0=pr?pdfName.replace(/\.pdf$/i,'')+' - '+TF.L5('shtypshkronja','Druckerei','print shop')+'.pdf':pdfName;
+    const out=async(mk,nm)=>{b.disabled=true;try{const bk=await mk();bkWm(bk);const d=pr?await bleedBook(bk):bk.doc;pdfMeta(d,nm);if(await TF.saveFile(nm,d.output('blob'))!==false)TF.confetti()}catch(x){console.warn(x);TF.toast(t('dlFail'),null,{err:1})}b.disabled=false};
+    /* «Nur für mich»: eigenes Buch mit der Zeile PRIVAT, das offene bleibt, wie es ist */
+    const priv=()=>out(async()=>own?privLn(await makeBook(()=>{})):book,own?TF.privName(nm0):nm0);
+    const share=k=>out(()=>TF.withShare(async()=>{TF.bkOpen=k==='open';try{return await makeBook(()=>{})}finally{TF.bkOpen=false}}),k==='open'?TF.openName(nm0):nm0);
+    if(TF.shareChoice)TF.shareChoice(share,priv,{book:1,noPriv:noPriv()});else priv()}
   el.querySelector('.bv-r').addEventListener('input',e=>{i=+e.target.value;render()});
   /* Zeile im Inhalt oder im Register getroffen: zur Seite springen und den Namen kurz zeigen */
   const flash=h=>{const cv=bk.querySelector(`canvas.bv-pg[data-k="${h.pg}"]`);if(!cv)return;const box=cv.parentElement;const f=document.createElement('i');f.className='bv-hl';const sx2=cv.clientWidth/210,sy2=cv.clientHeight/297;
@@ -234,7 +239,7 @@ const bornStat=(ids,village)=>{const L=BX().lind;if(!L||window.TF_dlMode==='none
   return n.some(r=>r[0]+r[1]+r[2])?{...L,n}:null};
 /* Erinnerungen der Familie: nur wer herunterladen darf (Gäste sehen sie nicht) */
 const KUJ=()=>TF.L5('Kujtime','Erinnerungen','Memories');
-const kujL=()=>window.TF_dlMode==='none'?[]:members().map(P).filter(p=>p&&!p.hid&&Array.isArray(p.kujtime)&&p.kujtime.some(k=>k&&String(k.tx||'').trim())).map(p=>({p,l:p.kujtime.filter(k=>k&&String(k.tx||'').trim())}));
+const kujL=()=>window.TF_dlMode==='none'?[]:members().map(P).filter(p=>p&&!p.hid&&!(TF.bkOpen&&TF.alive(p))&&Array.isArray(p.kujtime)&&p.kujtime.some(k=>k&&String(k.tx||'').trim())).map(p=>({p,l:p.kujtime.filter(k=>k&&String(k.tx||'').trim())}));
 async function makeBook(progress){FIX();
   const lib=await window.TF_loadJsPDF();const st=STY[B.style]||STY.filigran;const F=st.font;
   const raw=new lib.jsPDF({unit:'mm',format:'a4',compress:true});await addFonts(raw);try{raw.setProperties({author:'JS',creator:'Trungu Familjar · '+MADE()})}catch(e){}const REC=recorder(raw);const doc=REC.doc;const PW=210,PH=297,M=20;
@@ -523,6 +528,7 @@ async function makeBook(progress){FIX();
     doc.addPage('a4','p');coverFrame();let y=150;try{const im=await window.TF_artData(st.art),ar=st.art==='gold'?1056/1024:st.art==='ink'?1296/1024:1316/1024,w=st.plate?52:62,h=w/ar,x0=PW/2-w/2,y0=st.plate?104:102;doc.addImage(im,'JPEG',x0,y0,w,h);if(st.plate){draw(st.coverInk);doc.setLineWidth(.6);doc.rect(x0-1.8,y0-1.8,w+3.6,h+3.6);doc.setLineWidth(.2);doc.rect(x0-3,y0-3,w+6,h+6)}y=y0+h}catch(e){}
     if(BX().ende){col(st.coverInk);doc.setFont(F,'italic');doc.setFontSize(F==='IN'?15:18);T(BX().ende,PW/2,y+20,{align:'center'});ornament(y+29,st.coverInk)}
     ends.push(...REC.pages.splice(nBook));for(let k=0;k<4;k++)raw.deletePage(nBook+1);raw.setPage(1);pageNo=nBook}
+  try{pdfToc(raw,[[TF.L5('Kopertina','Umschlag','Cover','Couverture','Copertina'),1],[LB.toc,tocPage],...toc])}catch(e){}
   progress&&progress(t('bk_done'));
   return {doc:raw,rec:REC.pages,pages:pageNo,count:ids.length,gens:gens.length,links,tocPage,ends,erinPage};
 }
@@ -553,7 +559,7 @@ TF.RV.libri_after=v=>{
   const re=()=>{save();const y=scrollY;const sl=(v.querySelector('.bminis')||{}).scrollLeft||0;const op=[...v.querySelectorAll('details.bksec')].map(d=>d.open);TF.renderView(false);scrollTo(0,y);const v2=document.querySelector('.bminis');if(v2){v2.scrollLeft=sl;const on=v2.querySelector('.bmini.on');if(on){const l=on.offsetLeft-v2.offsetLeft,r=l+on.offsetWidth;if(l<v2.scrollLeft)v2.scrollLeft=l-8;else if(r>v2.scrollLeft+v2.clientWidth)v2.scrollLeft=r-v2.clientWidth+8}}document.querySelectorAll('details.bksec').forEach((d,i)=>{if(op[i]!=null)d.open=op[i]})};
   v.querySelectorAll('[data-bs]').forEach(b=>b.onclick=()=>{B.style=b.dataset.bs;re()});
   const er=v.querySelector('#bk_erin');if(er)er.onchange=()=>{B.erin=er.checked;re()};
-  const er1=v.querySelector('#bk_erin1');if(er1)er1.onclick=async()=>{er1.disabled=true;const o=B.erin;B.erin=true;try{const bk=await makeBook(()=>{});const d=await onePage(bk.rec[bk.erinPage-1],bk.erinPage);await TF.saveFile('Trungu Familjar - '+BX().erin.t+'.pdf',d.output('blob'));TF.confetti()}catch(x){console.warn(x);TF.toast(t('dlFail'))}B.erin=o;er1.disabled=false};
+  const er1=v.querySelector('#bk_erin1');if(er1)er1.onclick=async()=>{er1.disabled=true;const o=B.erin;B.erin=true;try{const bk=await makeBook(()=>{});const d=await onePage(bk.rec[bk.erinPage-1],bk.erinPage);pdfMeta(d,BX().erin.t);await TF.saveFile('Trungu Familjar - '+BX().erin.t+'.pdf',d.output('blob'));TF.confetti()}catch(x){console.warn(x);TF.toast(t('dlFail'))}B.erin=o;er1.disabled=false};
   /* Buch öffnen: oben, beim Umschlag oder unten – alle drei machen dasselbe */
   const goB=v.querySelector('#bk_go');v.querySelector('#bk_go2').onclick=()=>goB.click();const cov=v.querySelector('#bk_cov');cov.onclick=()=>goB.click();cov.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();goB.click()}};
   goB.onclick=async e=>{const btn=goB,b2=v.querySelector('#bk_go2');if(btn.disabled)return;const st1=v.querySelector('#bk_st'),st2=v.querySelector('#bk_st2');const stl={set textContent(x){st1.textContent=x;st2.textContent=x}};btn.disabled=true;b2.disabled=true;stl.textContent=BL().making;

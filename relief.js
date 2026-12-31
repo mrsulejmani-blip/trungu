@@ -22,9 +22,9 @@ let NZ=null;const noise=()=>{if(NZ)return NZ;const N=256,a=new Float32Array(N*N)
 return (C,Hr,Tr,w,n,o)=>{const q=o.q,A=w*n,tmp=new Float32Array(A),T=new Float32Array(A),H=new Float32Array(A);for(let i=0;i<A;i++){H[i]=Hr[i*4+1]/255;T[i]=Tr[i*4+1]/255}Hr=Tr=null;
   let nah=null;const TN=blur(T,w,n,1.6*q,tmp);
   if(o.art){/* gemalte Bäume und der Adler: Höhe aus dem Bild; unter den Namen bleibt es flach */
-    nah=blur(T,w,n,4.5*q,tmp);const B=new Float32Array(A),[br,bg,bb]=o.bg;for(let i=0;i<A;i++){const a=C[i*4]/255-br,b=C[i*4+1]/255-bg,c=C[i*4+2]/255-bb;const m=cl((Math.sqrt(a*a+b*b+c*c)-.05)/.3,0,1);B[i]=m*m*(3-2*m)}
+    nah=blur(T,w,n,4.5*q,tmp);const B=new Float32Array(A),[br,bg,bb]=o.bg;for(let i=0;i<A;i++){const a=C[i*4]/255-br,b=C[i*4+1]/255-bg,c=C[i*4+2]/255-bb;const m=cl((Math.sqrt(a*a+b*b+c*c)-.14)/.26,0,1);B[i]=m*m*(3-2*m)}
     const Y=new Float32Array(A);for(let i=0;i<A;i++)Y[i]=(C[i*4]+C[i*4+1]+C[i*4+2])/255;const Y2=blur(Y,w,n,3*q,tmp);for(let i=0;i<A;i++)Y[i]=Math.abs(Y[i]-Y2[i]);blur(Y,w,n,q,tmp,Y);blur(B,w,n,q,tmp,B);
-    for(let i=0;i<A;i++)if(H[i]<.02)H[i]=(B[i]*.42+Y[i]*.10)*o.amp*(1-cl(nah[i]*3.4,0,1))}
+    for(let i=0;i<A;i++)if(H[i]<.02)H[i]=(B[i]*.42+Y[i]*.10*cl(B[i]*3,0,1))*o.amp*(1-cl(nah[i]*3.4,0,1))}
   for(let i=0;i<A;i++)H[i]*=38*q*o.dep;blur(H,w,n,.9*q,tmp,H);
   {const a=blur(T,w,n,.7*q,tmp),b=blur(T,w,n,5*q,tmp);for(let i=0;i<A;i++)H[i]+=a[i]*o.tx*q*(.5+.5*o.dep)*cl(b[i]*2.6,.16,1)}
   const Hb=blur(H,w,n,.8*q,tmp),s=new Float32Array(A),oc=new Float32Array(A);

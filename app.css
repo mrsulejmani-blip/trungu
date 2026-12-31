@@ -38,7 +38,7 @@ svg{display:block}
 .seg{display:inline-flex;padding:4px;border-radius:999px;background:var(--soft);gap:2px}
 .seg button{min-height:38px;padding:0 16px;border-radius:999px;font-weight:700;font-size:14px;color:var(--muted)}
 .seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
-input[type=text],input[type=tel],input[type=email],input[type=search],input[type=number],input[type=date],select,textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--bg);font-size:16px;transition:border-color .2s}
+input[type=text],input[type=password],input[type=tel],input[type=email],input[type=search],input[type=number],input[type=date],select,textarea{width:100%;min-height:48px;padding:10px 14px;border-radius:14px;border:1.5px solid var(--line2);background:var(--bg);font-size:16px;transition:border-color .2s}
 textarea{min-height:96px;resize:vertical}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--red)}
 label.f{display:grid;gap:6px;font-size:14px;font-weight:600}
