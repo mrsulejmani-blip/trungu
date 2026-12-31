@@ -1249,7 +1249,7 @@ button.hbn,.hbn{min-height:40px;display:inline-flex;align-items:center}
 #tfLogin .lg-top{flex-wrap:wrap;gap:6px 10px}#tfLogin .lg-wm{white-space:nowrap}
 @media(max-width:389px){#tfLogin .lg-langs{gap:0}#tfLogin .lg-langs button{padding:6px 5px}}
 :root[data-zbig] .ms-f{flex-wrap:wrap}:root[data-zbig] .ms-f textarea,:root[data-zbig] .ms-f .btn{flex:1 1 100%}:root[data-zbig] .ms-f .btn{min-height:48px}:root[data-zbig] .ms-l{max-height:calc(30vh/var(--zf,1));min-height:96px}
-.ms-bk{margin:6px 0 0;font-size:13px}.en-note{margin:0 0 14px}.en-note p{margin:4px 0 0}.en-note .btn{margin-top:10px}
+.ms-bk{margin:6px 0 0;font-size:13px}.en-note{margin:10px 0 4px}.hero2 .h-txt>.en-note{order:2;align-self:stretch}.en-note p{margin:4px 0 0}.en-note .btn{margin-top:10px}
 .pf-acts>:only-child{grid-column:1/-1}
 .stt small{overflow-wrap:break-word;hyphens:auto}@media(max-width:600px){:root[data-zbig] .stt{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media (hover:hover) and (pointer:fine){.paz button{min-width:28px;padding:0 3px}}
